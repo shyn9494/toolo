@@ -30,20 +30,61 @@ export async function onRequestOptions() {
   return new Response(null, { headers: CORS });
 }
 
+// Актуальные версии на 09.12.2026 — опора, если страницу портала прочитать не удалось.
+// Функция всё равно проверяет, не вышла ли выгрузка новее (v+1, v+2, ...).
+const KNOWN = {
+  gbd_ul: 1,
+  darmensiz_boryshkerlerdin_tizi3: 154,
+  '01102016_zhylgy_kezenine_tuy': 69,
+  gosudarstvenniy_reestr_lekarst: 73,
+  advokattar_tizimi14: 15
+};
+const BROWSER_HEADERS = {
+  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36',
+  'Accept': 'text/html,application/json;q=0.9,*/*;q=0.8',
+  'Accept-Language': 'ru-RU,ru;q=0.9'
+};
+
+// Подписи полей из паспортов наборов (getmeta) — на случай, если паспорт недоступен.
+const FALLBACK_FIELDS = {
+  gbd_ul: [['bin','БИН'],['nameru','Наименование'],['namekz','Атауы (каз.)'],['director','Руководитель'],['statusru','Статус'],['datereg','Дата регистрации'],['okedru','Основной вид деятельности (ОКЭД)'],['addressru','Юридический адрес'],['addresskz','Мекенжайы (каз.)'],['okedkz','Қызмет түрі (каз.)'],['statuskz','Мәртебесі (каз.)'],['id','ID записи']],
+  darmensiz_boryshkerlerdin_tizi3: [['номер/нөмірі','Номер'],['2','РНН/БИН'],['3','БИН/БСН'],['4','Наименование банкрота'],['5','Борышкердің атауы'],['6','Область'],['7','Аймақ'],['8','Дата решения суда о признании должника банкротом'],['9','Дата вступления решения суда в законную силу'],['10','Вид деятельности'],['11','Қызмет түрі'],['12','Ф.И.О. руководителя'],['13','Басшының аты, тегі'],['14','Наименование (Ф.И.О.) учредителей'],['15','Құрылтайшының атауы']],
+  '01102016_zhylgy_kezenine_tuy': [['id','№ п/п'],['name1','Наименование плательщика'],['labelru','ИИН/БИН'],['name2','Ф.И.О. руководителя'],['name','Наименование ДГД'],['keden','Общая сумма задолженности по таможенным платежам, налогам и пеням (тенге)']]
+};
+
+async function versionExists(ds, n) {
+  try {
+    const r = await fetch(`${EGOV}/datasets/getmeta?index=${encodeURIComponent(ds)}&version=v${n}`, {
+      headers: BROWSER_HEADERS, cf: { cacheTtl: 21600, cacheEverything: true }
+    });
+    if (!r.ok) return false;
+    const j = await r.json();
+    return !!(j && j.fields && Object.keys(j.fields).length);
+  } catch (e) { return false; }
+}
+
 async function resolveLatest(ds) {
-  // Свежая версия указана на странице набора: ".../api/v4/<ds>/v154?apiKey=..."
-  const r = await fetch(`${EGOV}/datasets/view?index=${encodeURIComponent(ds)}`, {
-    cf: { cacheTtl: 21600, cacheEverything: true }
-  });
-  if (!r.ok) return null;
-  const html = await r.text();
-  const m = html.match(new RegExp('/api/v4/' + ds + '/(v\\d+)'));
-  return m ? m[1] : null;
+  let best = KNOWN[ds] || 0;
+  // 1) номер версии со страницы набора (".../api/v4/<ds>/v154?apiKey=...")
+  try {
+    const r = await fetch(`${EGOV}/datasets/view?index=${encodeURIComponent(ds)}`, {
+      headers: BROWSER_HEADERS, cf: { cacheTtl: 21600, cacheEverything: true }
+    });
+    if (r.ok) {
+      const m = (await r.text()).match(new RegExp('/api/v4/' + ds + '/v(\\d+)'));
+      if (m) best = Math.max(best, parseInt(m[1], 10));
+    }
+  } catch (e) { /* страница недоступна — остаёмся на известной версии */ }
+  // 2) не вышла ли новая выгрузка после известной версии
+  for (let i = 0; i < 3 && best > 1; i++) {
+    if (await versionExists(ds, best + 1)) best += 1; else break;
+  }
+  return best ? 'v' + best : null;
 }
 
 async function getMeta(ds, v) {
   const r = await fetch(`${EGOV}/datasets/getmeta?index=${encodeURIComponent(ds)}&version=${encodeURIComponent(v)}`, {
-    cf: { cacheTtl: 21600, cacheEverything: true }
+    headers: BROWSER_HEADERS, cf: { cacheTtl: 21600, cacheEverything: true }
   });
   if (!r.ok) return null;
   try { return await r.json(); } catch (e) { return null; }
@@ -91,7 +132,7 @@ export async function onRequestGet({ request, env }) {
           .map(([k, f]) => ({ key: k, label: (f.labelRu || k).trim(), order: f.orderNumber || 0 }))
           .sort((a, b) => a.order - b.order)
           .map(({ key, label }) => ({ key, label }))
-      : null;
+      : (FALLBACK_FIELDS[ds] || []).map(([key, label]) => ({ key, label }));
     return json({
       version: v,
       updated: meta ? meta.modifiedDate : null,
