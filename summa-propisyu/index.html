@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сумма прописью онлайн (тенге) — для счетов и договоров | toolo</title>
+<meta name="description" content="Перевод суммы в пропись онлайн: тенге и тиын прописью для счетов, договоров и актов. Введите число — получите текст. Казахстан, бесплатно, мгновенно.">
+<meta name="claude:search" content="SEO-страница перевода суммы прописью в тенге: онлайн-инструмент, который превращает число в текст для счетов и договоров, с примерами и FAQ. Лендинг портала toolo под запрос «сумма прописью».">
+<link rel="canonical" href="https://toolo-kz.pages.dev/summa-propisyu">
+<link rel="stylesheet" href="/assets/seo.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"toolo","item":"https://toolo-kz.pages.dev/"},{"@type":"ListItem","position":2,"name":"Сумма прописью","item":"https://toolo-kz.pages.dev/summa-propisyu"}]},
+ {"@type":"SoftwareApplication","name":"Сумма прописью toolo","applicationCategory":"BusinessApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"KZT"}},
+ {"@type":"FAQPage","mainEntity":[
+   {"@type":"Question","name":"Зачем писать сумму прописью?","acceptedAnswer":{"@type":"Answer","text":"Сумма прописью в счетах, договорах и актах защищает от ошибок и подделок: словами сумму сложнее исказить, чем цифрами. Это стандартная практика в первичных документах."}},
+   {"@type":"Question","name":"Как пишется сумма с тиынами?","acceptedAnswer":{"@type":"Answer","text":"Тенге пишут прописью, а тиын — цифрами: например, «Сто тысяч тенге 00 тиын». Это удобно и однозначно."}}]}
+]}
+</script>
+</head>
+<body>
+<header class="top"><a href="/">toolo<small>рабочий портал Казахстана</small></a></header>
+<div class="wrap">
+  <nav class="crumb"><a href="/">Главная</a> / Документы / Сумма прописью</nav>
+  <h1>Сумма прописью онлайн (тенге)</h1>
+  <p class="lead">Введите число — получите сумму прописью для счёта, договора или акта.</p>
+  <div class="tool">
+    <label for="num">Сумма, ₸</label><input id="num" type="number" value="1557000" oninput="go()">
+    <div id="res" class="res"></div>
+  </div>
+  <h2>Зачем нужна сумма прописью</h2>
+  <p>В первичных документах (счёт, счёт-фактура, акт выполненных работ, договор) сумму дублируют словами. Прописью её сложнее подделать или ошибиться, поэтому банки и бухгалтерия требуют именно такой записи.</p>
+  <h2>Как правильно записывать</h2>
+  <p>Тенге пишут прописью, тиын — цифрами. Пример: <b>«Один миллион пятьсот пятьдесят семь тысяч тенге 00 тиын»</b>. Первая буква — заглавная.</p>
+  <h2 id="faq">Частые вопросы</h2>
+  <div class="faq">
+    <details><summary>Зачем сумма прописью?</summary><p>Защита от ошибок и подделок в документах. Стандарт для счетов и договоров.</p></details>
+    <details><summary>Как писать тиын?</summary><p>Цифрами после слова «тенге»: «… тенге 00 тиын».</p></details>
+  </div>
+  <div class="related"><b>Другие инструменты toolo:</b><br>
+    <a href="/kalkulyator-nds">Калькулятор НДС</a>
+    <a href="/kalkulyator-zarplaty">Калькулятор зарплаты</a>
+    <a href="/#text">Транслитерация и даты</a>
+    <a href="/">Все инструменты →</a></div>
+  <footer>© 2026 toolo · Бесплатный рабочий портал Казахстана · <a href="/">toolo-kz.pages.dev</a></footer>
+</div>
+<script>
+const O=['','один','два','три','четыре','пять','шесть','семь','восемь','девять'],OF=['','одна','две','три','четыре','пять','шесть','семь','восемь','девять'],
+TE=['десять','одиннадцать','двенадцать','тринадцать','четырнадцать','пятнадцать','шестнадцать','семнадцать','восемнадцать','девятнадцать'],
+TN=['','','двадцать','тридцать','сорок','пятьдесят','шестьдесят','семьдесят','восемьдесят','девяносто'],
+H=['','сто','двести','триста','четыреста','пятьсот','шестьсот','семьсот','восемьсот','девятьсот'];
+function tri(n,f){let o=[];const h=Math.floor(n/100),r=n%100;if(h)o.push(H[h]);if(r>=10&&r<20)o.push(TE[r-10]);else{const t=Math.floor(r/10),u=r%10;if(t)o.push(TN[t]);if(u)o.push((f?OF:O)[u]);}return o;}
+function pl(n,f){n=Math.abs(n)%100;if(n>=11&&n<=19)return f[2];n%=10;if(n===1)return f[0];if(n>=2&&n<=4)return f[1];return f[2];}
+function words(a){const t=Math.floor(a),ti=Math.round((a-t)*100);let w=[];
+  if(t===0)w=['ноль'];else{const mil=Math.floor(t/1e6),rem=t%1e6,th=Math.floor(rem/1e3),un=rem%1e3;
+    if(mil){w=w.concat(tri(mil,false));w.push(pl(mil,['миллион','миллиона','миллионов']));}
+    if(th){w=w.concat(tri(th,true));w.push(pl(th,['тысяча','тысячи','тысяч']));}
+    if(un)w=w.concat(tri(un,false));}
+  let s=w.filter(Boolean).join(' ');s=s.charAt(0).toUpperCase()+s.slice(1);
+  return `${s} тенге ${String(ti).padStart(2,'0')} тиын`;}
+function go(){const v=+document.getElementById('num').value||0;document.getElementById('res').textContent=words(v);}
+go();
+</script>
+</body>
+</html>

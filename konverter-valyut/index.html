@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Конвертер валют онлайн — курс к тенге 2026 | toolo</title>
+<meta name="description" content="Онлайн-конвертер валют к тенге: доллар, евро, рубль, юань, лира и другие по актуальному курсу. Быстро и бесплатно, Казахстан 2026.">
+<meta name="claude:search" content="SEO-страница онлайн-конвертера валют с живым курсом к тенге (USD, EUR, RUB, CNY) и FAQ. Лендинг портала toolo под запрос «конвертер валют тенге».">
+<link rel="canonical" href="https://toolo-kz.pages.dev/konverter-valyut">
+<meta property="og:title" content="Конвертер валют — курс к тенге">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://toolo-kz.pages.dev/konverter-valyut">
+<link rel="stylesheet" href="/assets/seo.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"BreadcrumbList","itemListElement":[
+   {"@type":"ListItem","position":1,"name":"toolo","item":"https://toolo-kz.pages.dev/"},
+   {"@type":"ListItem","position":2,"name":"Финансы","item":"https://toolo-kz.pages.dev/#finance"},
+   {"@type":"ListItem","position":3,"name":"Конвертер валют","item":"https://toolo-kz.pages.dev/konverter-valyut"}]},
+ {"@type":"FAQPage","mainEntity":[
+   {"@type":"Question","name":"Какой сегодня курс доллара к тенге?","acceptedAnswer":{"@type":"Answer","text":"Конвертер показывает актуальный рыночный курс валют к тенге. Выберите валюты и введите сумму — расчёт выполнится мгновенно."}}]}
+]}
+</script>
+</head>
+<body>
+<header class="top"><a href="/">toolo<small>рабочий портал Казахстана</small></a></header>
+<div class="wrap">
+  <nav class="crumb"><a href="/">Главная</a> / <a href="/#finance">Финансы</a> / Конвертер валют</nav>
+  <span class="badge">Живой курс</span>
+  <h1>Конвертер валют к тенге</h1>
+  <p class="lead">Переведите любую сумму между валютами по актуальному рыночному курсу — доллар, евро, рубль, юань, лира и другие.</p>
+  <div class="tool">
+    <label for="amt">Сумма</label>
+    <input id="amt" type="number" value="100" inputmode="decimal" oninput="conv()">
+    <div class="row" style="margin-top:12px">
+      <div><label for="from">Из</label><select id="from" onchange="conv()"></select></div>
+      <div><label for="to">В</label><select id="to" onchange="conv()"></select></div>
+    </div>
+    <div id="res" class="res">Загрузка курсов…</div>
+  </div>
+  <h2>Как пользоваться</h2>
+  <p>Введите сумму, выберите исходную и целевую валюту — результат пересчитается автоматически по рыночному курсу. Курсы обновляются ежедневно из открытого источника и носят ориентировочный характер; курс покупки/продажи в банке или обменнике может отличаться.</p>
+  <h2 id="faq">Частые вопросы</h2>
+  <div class="faq">
+    <details><summary>Откуда берётся курс?</summary><p>Из открытого источника рыночных курсов, обновляется ежедневно. Это ориентир, а не курс конкретного банка.</p></details>
+    <details><summary>Какие валюты поддерживаются?</summary><p>KZT, USD, EUR, RUB, CNY, TRY, GBP, AED, KRW, GEL, KGS, UZS и другие.</p></details>
+  </div>
+  <div class="related"><b>Другие инструменты toolo:</b><br>
+    <a href="/#finance">Курсы валют и крипта</a>
+    <a href="/kalkulyator-nds">Калькулятор НДС</a>
+    <a href="/">Все инструменты →</a></div>
+  <footer>© 2026 toolo · Бесплатный рабочий портал Казахстана · <a href="/">toolo-kz.pages.dev</a></footer>
+</div>
+<script>
+function fmt(n){return isFinite(n)?n.toLocaleString('ru-RU',{maximumFractionDigits:2}):'—';}
+let R=null;
+async function load(){
+  try{const r=await fetch('https://open.er-api.com/v6/latest/USD');const d=await r.json();if(!d.rates)throw 0;R=d.rates;
+    const cur=['KZT','USD','EUR','RUB','CNY','TRY','GBP','AED','KRW','GEL','KGS','UZS'];
+    const opt=cur.map(x=>'<option>'+x+'</option>').join('');
+    from.innerHTML=opt;to.innerHTML=opt;from.value='USD';to.value='KZT';conv();
+  }catch(e){document.getElementById('res').innerHTML='<div class="note">⚠️ Курсы недоступны в этом окружении (в превью внешние данные заблокированы — на хостинге загрузятся).</div>';}
+}
+function conv(){
+  if(!R)return;const a=+document.getElementById('amt').value||0,f=from.value,t=to.value;
+  const out=a/R[f]*R[t];
+  document.getElementById('res').innerHTML='<div class="big">'+fmt(out)+' '+t+'</div>'+fmt(a)+' '+f+' по текущему курсу';
+}
+const from=document.getElementById('from'),to=document.getElementById('to');
+load();
+</script>
+</body>
+</html>

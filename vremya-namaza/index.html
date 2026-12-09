@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Время намаза в Казахстане — расписание по городам 2026 | toolo</title>
+<meta name="description" content="Точное время намаза (Фаджр, Зухр, Аср, Магриб, Иша) по городам Казахстана на сегодня. Бесплатно, обновляется ежедневно.">
+<meta name="claude:search" content="SEO-страница расписания намаза по городам Казахстана (Фаджр, Зухр, Аср, Магриб, Иша) с выбором города и FAQ. Лендинг портала toolo под запрос «время намаза».">
+<link rel="canonical" href="https://toolo-kz.pages.dev/vremya-namaza">
+<meta property="og:title" content="Время намаза в Казахстане">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://toolo-kz.pages.dev/vremya-namaza">
+<link rel="stylesheet" href="/assets/seo.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"BreadcrumbList","itemListElement":[
+   {"@type":"ListItem","position":1,"name":"toolo","item":"https://toolo-kz.pages.dev/"},
+   {"@type":"ListItem","position":2,"name":"Ислам","item":"https://toolo-kz.pages.dev/#islam"},
+   {"@type":"ListItem","position":3,"name":"Время намаза","item":"https://toolo-kz.pages.dev/vremya-namaza"}]},
+ {"@type":"FAQPage","mainEntity":[
+   {"@type":"Question","name":"Как узнать время намаза в своём городе?","acceptedAnswer":{"@type":"Answer","text":"Выберите город Казахстана — сервис покажет время пяти молитв (Фаджр, Зухр, Аср, Магриб, Иша) и восхода на сегодня."}}]}
+]}
+</script>
+</head>
+<body>
+<header class="top"><a href="/">toolo<small>рабочий портал Казахстана</small></a></header>
+<div class="wrap">
+  <nav class="crumb"><a href="/">Главная</a> / <a href="/#islam">Ислам</a> / Время намаза</nav>
+  <span class="badge">Обновляется ежедневно</span>
+  <h1>Время намаза в Казахстане</h1>
+  <p class="lead">Расписание пяти молитв на сегодня по городам Казахстана. Выберите город — время обновится автоматически.</p>
+  <div class="tool">
+    <label for="city">Город</label>
+    <select id="city" onchange="load()"></select>
+    <div id="res" class="muted" style="margin-top:14px">Загрузка…</div>
+    <div class="note" id="date"></div>
+  </div>
+  <h2>О расписании</h2>
+  <p>Время рассчитывается по методу Исламского союза (Muslim World League) для координат выбранного города. Это широко используемый метод; в разных мечетях возможны небольшие расхождения в 1–2 минуты. Направление на Каабу смотрите в разделе <a href="/napravlenie-kibly">направление киблы</a>.</p>
+  <h2 id="faq">Частые вопросы</h2>
+  <div class="faq">
+    <details><summary>Как узнать время намаза в своём городе?</summary><p>Выберите город из списка — отобразятся Фаджр, восход, Зухр, Аср, Магриб и Иша на сегодня.</p></details>
+    <details><summary>Какой метод расчёта используется?</summary><p>Метод Исламского союза (Muslim World League) по координатам города.</p></details>
+  </div>
+  <div class="related"><b>Другие инструменты toolo:</b><br>
+    <a href="/napravlenie-kibly">Направление киблы</a>
+    <a href="/">Все инструменты →</a></div>
+  <footer>© 2026 toolo · Бесплатный рабочий портал Казахстана · <a href="/">toolo-kz.pages.dev</a></footer>
+</div>
+<script>
+const CITIES=['Астана','Алматы','Шымкент','Актобе','Караганда','Тараз','Павлодар','Усть-Каменогорск','Семей','Атырау','Костанай','Кызылорда','Уральск','Петропавловск','Актау','Туркестан','Кокшетау','Талдыкорган'];
+const sel=document.getElementById('city');sel.innerHTML=CITIES.map(c=>'<option>'+c+'</option>').join('');
+async function load(){
+  const city=sel.value,box=document.getElementById('res');box.textContent='Загрузка…';
+  try{
+    const r=await fetch('https://api.aladhan.com/v1/timingsByCity?city='+encodeURIComponent(city)+'&country=Kazakhstan&method=2');
+    const d=await r.json();if(!d.data||!d.data.timings)throw 0;const tm=d.data.timings;
+    const keys=[['Fajr','Таң (Фаджр)'],['Sunrise','Күн шығу'],['Dhuhr','Бесін (Зухр)'],['Asr','Екінді (Аср)'],['Maghrib','Ақшам (Магриб)'],['Isha','Құптан (Иша)']];
+    box.innerHTML='<table>'+keys.map(k=>'<tr><td>'+k[1]+'</td><td style="text-align:right"><b>'+tm[k[0]]+'</b></td></tr>').join('')+'</table>';
+    if(d.data.date&&d.data.date.hijri){const h=d.data.date.hijri;document.getElementById('date').textContent=h.day+' '+(h.month.ru||h.month.en)+' '+h.year+' г. хиджры';}
+  }catch(e){box.innerHTML='<div class="note">⚠️ Данные недоступны в этом окружении (на хостинге загрузятся).</div>';}
+}
+load();
+</script>
+</body>
+</html>

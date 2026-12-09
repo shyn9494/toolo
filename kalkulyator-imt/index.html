@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Калькулятор ИМТ онлайн — индекс массы тела по росту и весу | toolo</title>
+<meta name="description" content="Калькулятор индекса массы тела (ИМТ) онлайн: введите рост и вес — узнайте ИМТ и категорию (норма, избыток, недостаток). Таблица значений. Бесплатно, ориентир для самоконтроля.">
+<meta name="claude:search" content="SEO-страница калькулятора ИМТ: онлайн-расчёт индекса массы тела по росту и весу с категорией и таблицей значений, FAQ. Лендинг портала toolo под запрос «калькулятор ИМТ».">
+<link rel="canonical" href="https://toolo-kz.pages.dev/kalkulyator-imt">
+<link rel="stylesheet" href="/assets/seo.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"toolo","item":"https://toolo-kz.pages.dev/"},{"@type":"ListItem","position":2,"name":"Калькулятор ИМТ","item":"https://toolo-kz.pages.dev/kalkulyator-imt"}]},
+ {"@type":"SoftwareApplication","name":"Калькулятор ИМТ toolo","applicationCategory":"HealthApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"KZT"}},
+ {"@type":"FAQPage","mainEntity":[
+   {"@type":"Question","name":"Как рассчитать ИМТ?","acceptedAnswer":{"@type":"Answer","text":"ИМТ = вес (кг) ÷ рост² (м). Например, при весе 75 кг и росте 1,75 м: 75 ÷ (1,75×1,75) = 24,5."}},
+   {"@type":"Question","name":"Какой ИМТ считается нормой?","acceptedAnswer":{"@type":"Answer","text":"Норма — от 18,5 до 24,9. Ниже 18,5 — недостаток веса, 25–29,9 — избыток, 30 и выше — ожирение. Это ориентир, не диагноз."}}]}
+]}
+</script>
+</head>
+<body>
+<header class="top"><a href="/">toolo<small>рабочий портал Казахстана</small></a></header>
+<div class="wrap">
+  <nav class="crumb"><a href="/">Главная</a> / Здоровье / Калькулятор ИМТ</nav>
+  <h1>Калькулятор ИМТ (индекс массы тела)</h1>
+  <p class="lead">Введите рост и вес — узнайте индекс массы тела и категорию. Это ориентир, не медицинский диагноз.</p>
+  <div class="tool">
+    <div class="row"><div><label for="h">Рост, см</label><input id="h" type="number" value="175" oninput="calc()"></div>
+      <div><label for="w">Вес, кг</label><input id="w" type="number" value="75" oninput="calc()"></div></div>
+    <div id="res" class="res"></div>
+  </div>
+  <h2>Как считается ИМТ</h2>
+  <p>Формула: <b>ИМТ = вес (кг) ÷ рост² (м)</b>. Рост переводим в метры. Например, 75 кг и 1,75 м → 75 ÷ 3,06 = 24,5.</p>
+  <h2>Таблица значений</h2>
+  <table>
+    <tr><th>ИМТ</th><th>Категория</th></tr>
+    <tr><td>до 18,5</td><td>Недостаток веса</td></tr>
+    <tr><td>18,5–24,9</td><td>Норма</td></tr>
+    <tr><td>25–29,9</td><td>Избыток веса</td></tr>
+    <tr><td>30 и выше</td><td>Ожирение</td></tr>
+  </table>
+  <p class="note">ИМТ — упрощённый ориентир и не учитывает долю мышц, возраст и другие факторы. При вопросах о здоровье обращайтесь к врачу.</p>
+  <h2 id="faq">Частые вопросы</h2>
+  <div class="faq">
+    <details><summary>Как рассчитать ИМТ?</summary><p>Вес в кг разделить на квадрат роста в метрах.</p></details>
+    <details><summary>Какой ИМТ нормальный?</summary><p>От 18,5 до 24,9. Это ориентир.</p></details>
+  </div>
+  <div class="related"><b>Другие инструменты toolo:</b><br>
+    <a href="/kalkulyator-kalorij">Калькулятор калорий</a>
+    <a href="/#calc">Все калькуляторы</a>
+    <a href="/">Все инструменты →</a></div>
+  <footer>© 2026 toolo · Бесплатный рабочий портал Казахстана · <a href="/">toolo-kz.pages.dev</a></footer>
+</div>
+<script>
+function calc(){
+  const h=(+document.getElementById('h').value||0)/100, w=+document.getElementById('w').value||0, res=document.getElementById('res');
+  if(h<=0||w<=0){res.innerHTML='';return;}
+  const b=w/(h*h); let cat,cls;
+  if(b<18.5){cat='недостаток веса';cls='bad';}else if(b<25){cat='норма';cls='ok';}else if(b<30){cat='избыток веса';cls='bad';}else{cat='ожирение';cls='bad';}
+  res.className='res '+cls; res.innerHTML=`<div class="big">ИМТ ${b.toFixed(1)}</div>${cat}`;
+}
+calc();
+</script>
+</body>
+</html>

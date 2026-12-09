@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Калькулятор калорий и БЖУ онлайн — норма в день | toolo</title>
+<meta name="description" content="Калькулятор калорий и БЖУ онлайн: рассчитайте суточную норму калорий по формуле Миффлина-Сан Жеора. Учитывает пол, возраст, рост, вес и активность. Нормы для похудения и набора. Бесплатно.">
+<meta name="claude:search" content="SEO-страница калькулятора калорий и БЖУ: онлайн-расчёт суточной нормы калорий по формуле Миффлина с учётом активности, нормы для похудения и набора, FAQ. Лендинг портала toolo под запрос «калькулятор калорий».">
+<link rel="canonical" href="https://toolo-kz.pages.dev/kalkulyator-kalorij">
+<link rel="stylesheet" href="/assets/seo.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"toolo","item":"https://toolo-kz.pages.dev/"},{"@type":"ListItem","position":2,"name":"Калькулятор калорий","item":"https://toolo-kz.pages.dev/kalkulyator-kalorij"}]},
+ {"@type":"SoftwareApplication","name":"Калькулятор калорий toolo","applicationCategory":"HealthApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"KZT"}},
+ {"@type":"FAQPage","mainEntity":[
+   {"@type":"Question","name":"Как рассчитать норму калорий?","acceptedAnswer":{"@type":"Answer","text":"Сначала базовый обмен по формуле Миффлина-Сан Жеора: 10×вес + 6,25×рост − 5×возраст + 5 (муж.) или −161 (жен.). Затем умножают на коэффициент активности от 1,2 до 1,725."}},
+   {"@type":"Question","name":"Сколько калорий для похудения?","acceptedAnswer":{"@type":"Answer","text":"Обычно от суточной нормы отнимают 10–20%. Для набора массы — прибавляют столько же. Это ориентир, индивидуально лучше уточнить у специалиста."}}]}
+]}
+</script>
+</head>
+<body>
+<header class="top"><a href="/">toolo<small>рабочий портал Казахстана</small></a></header>
+<div class="wrap">
+  <nav class="crumb"><a href="/">Главная</a> / Здоровье / Калькулятор калорий</nav>
+  <h1>Калькулятор калорий и БЖУ</h1>
+  <p class="lead">Суточная норма калорий и белков-жиров-углеводов по формуле Миффлина-Сан Жеора.</p>
+  <div class="tool">
+    <div class="row3">
+      <div><label for="pol">Пол</label><select id="pol" onchange="calc()"><option value="m">Муж.</option><option value="f">Жен.</option></select></div>
+      <div><label for="age">Возраст</label><input id="age" type="number" value="30" oninput="calc()"></div>
+      <div><label for="act">Активность</label><select id="act" onchange="calc()"><option value="1.2">Низкая</option><option value="1.375">Лёгкая</option><option value="1.55" selected>Средняя</option><option value="1.725">Высокая</option></select></div>
+    </div>
+    <div class="row" style="margin-top:12px"><div><label for="h">Рост, см</label><input id="h" type="number" value="175" oninput="calc()"></div>
+      <div><label for="w">Вес, кг</label><input id="w" type="number" value="75" oninput="calc()"></div></div>
+    <div id="res" class="res"></div>
+  </div>
+  <h2>Как считается норма</h2>
+  <p>Базовый обмен (BMR) по формуле Миффлина-Сан Жеора: <b>10×вес + 6,25×рост − 5×возраст + 5</b> (муж.) или <b>−161</b> (жен.). Умножаем на коэффициент активности (1,2 — низкая … 1,725 — высокая) и получаем суточную норму для поддержания веса.</p>
+  <h2>Похудение и набор</h2>
+  <p>Для снижения веса от нормы отнимают 10–20%, для набора — прибавляют. БЖУ в калькуляторе дан в ориентире 30/30/40.</p>
+  <p class="note">Это ориентир, не замена консультации диетолога. При особых состояниях обратитесь к врачу.</p>
+  <h2 id="faq">Частые вопросы</h2>
+  <div class="faq">
+    <details><summary>Как рассчитать норму калорий?</summary><p>BMR по Миффлину × коэффициент активности. Или введите данные в калькулятор.</p></details>
+    <details><summary>Сколько для похудения?</summary><p>Минус 10–20% от нормы.</p></details>
+  </div>
+  <div class="related"><b>Другие инструменты toolo:</b><br>
+    <a href="/kalkulyator-imt">Калькулятор ИМТ</a>
+    <a href="/#calc">Все калькуляторы</a>
+    <a href="/">Все инструменты →</a></div>
+  <footer>© 2026 toolo · Бесплатный рабочий портал Казахстана · <a href="/">toolo-kz.pages.dev</a></footer>
+</div>
+<script>
+function fmt(n){return isFinite(n)?n.toLocaleString('ru-RU',{maximumFractionDigits:0}):'—';}
+function calc(){
+  const pol=document.getElementById('pol').value, age=+document.getElementById('age').value||0, act=+document.getElementById('act').value,
+    h=+document.getElementById('h').value||0, w=+document.getElementById('w').value||0;
+  const bmr=10*w+6.25*h-5*age+(pol==='m'?5:-161), tdee=bmr*act;
+  document.getElementById('res').innerHTML=`<div class="big">${fmt(tdee)} ккал/день</div>
+    Белки ~${fmt(tdee*0.3/4)} г · Жиры ~${fmt(tdee*0.3/9)} г · Углеводы ~${fmt(tdee*0.4/4)} г<br>
+    <span class="note">Похудение: ${fmt(tdee*0.85)} · Набор: ${fmt(tdee*1.15)}</span>`;
+}
+calc();
+</script>
+</body>
+</html>

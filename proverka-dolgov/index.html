@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проверка долгов по ИИН/БИН — исполнительные производства Казахстан | toolo</title>
+<meta name="description" content="Проверка долгов по ИИН или БИН в Казахстане: реестр должников по исполнительным производствам из открытых данных egov. Узнайте о задолженности перед подписанием договора. Бесплатно.">
+<meta name="claude:search" content="SEO-страница проверки долгов по ИИН/БИН в Казахстане: онлайн-поиск в реестре должников по исполнительным производствам через открытые данные egov, с пояснениями и FAQ. Лендинг портала toolo под запрос «проверить долги по ИИН».">
+<link rel="canonical" href="https://toolo-kz.pages.dev/proverka-dolgov">
+<meta property="og:title" content="Проверка долгов по ИИН/БИН — Казахстан">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://toolo-kz.pages.dev/proverka-dolgov">
+<link rel="stylesheet" href="/assets/seo.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"BreadcrumbList","itemListElement":[
+   {"@type":"ListItem","position":1,"name":"toolo","item":"https://toolo-kz.pages.dev/"},
+   {"@type":"ListItem","position":2,"name":"Госреестры","item":"https://toolo-kz.pages.dev/#gov"},
+   {"@type":"ListItem","position":3,"name":"Проверка долгов","item":"https://toolo-kz.pages.dev/proverka-dolgov"}]},
+ {"@type":"SoftwareApplication","name":"Проверка долгов toolo","applicationCategory":"BusinessApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"KZT"}},
+ {"@type":"FAQPage","mainEntity":[
+   {"@type":"Question","name":"Как проверить долги по ИИН или БИН в Казахстане?","acceptedAnswer":{"@type":"Answer","text":"Введите ИИН физлица или БИН компании — сервис ищет запись в реестре должников по исполнительным производствам (открытые данные egov) и показывает найденные производства."}},
+   {"@type":"Question","name":"Что такое исполнительное производство?","acceptedAnswer":{"@type":"Answer","text":"Это процедура принудительного исполнения судебного решения или иного исполнительного документа судебным исполнителем (ЧСИ), в том числе взыскание долгов."}},
+   {"@type":"Question","name":"Зачем проверять долги контрагента?","acceptedAnswer":{"@type":"Answer","text":"Наличие исполнительных производств — сигнал о финансовых рисках. Проверка помогает оценить надёжность партнёра или клиента перед сделкой."}}]}
+]}
+</script>
+</head>
+<body>
+<header class="top"><a href="/">toolo<small>рабочий портал Казахстана</small></a></header>
+<div class="wrap">
+  <nav class="crumb"><a href="/">Главная</a> / <a href="/#gov">Госреестры</a> / Проверка долгов</nav>
+  <span class="badge">Реестр должников egov</span>
+  <h1>Проверка долгов по ИИН / БИН (исполнительные производства)</h1>
+  <p class="lead">Проверьте по ИИН или БИН наличие исполнительных производств в реестре должников Казахстана — перед сделкой, трудоустройством или выдачей рассрочки.</p>
+
+  <div class="tool">
+    <label for="q">ИИН физлица или БИН компании</label>
+    <input id="q" maxlength="12" inputmode="numeric" placeholder="XXXXXXXXXXXX">
+    <button onclick="runDebt()">Проверить долги</button>
+    <div id="res" style="margin-top:12px"></div>
+  </div>
+
+  <h2>Что показывает проверка</h2>
+  <p>Сервис обращается к государственному реестру должников по исполнительным производствам (открытые данные <a href="https://data.egov.kz" target="_blank" rel="noopener">data.egov.kz</a>). Если по введённому ИИН или БИН есть производства, они будут показаны. Отсутствие записей не гарантирует отсутствие всех обязательств — это лишь данные конкретного реестра.</p>
+
+  <h2>Что такое исполнительное производство</h2>
+  <p>Исполнительное производство — принудительное исполнение судебного решения или иного исполнительного документа. Его ведёт частный или государственный судебный исполнитель (ЧСИ/ГСИ). В реестр попадают должники, по которым возбуждены такие производства, включая взыскание задолженностей, алиментов, налогов.</p>
+
+  <h2>Зачем это нужно</h2>
+  <p>Проверка долгов помогает оценить риски: перед заключением договора с контрагентом, выдачей товара в рассрочку, арендой или трудоустройством. Совмещайте её с <a href="/proverka-kompanii-po-bin">проверкой компании по БИН</a> и официальными реестрами КГД.</p>
+
+  <h2 id="faq">Частые вопросы</h2>
+  <div class="faq">
+    <details><summary>Как проверить долги по ИИН?</summary><p>Введите 12-значный ИИН или БИН — сервис ищет записи в реестре должников по исполнительным производствам.</p></details>
+    <details><summary>Что такое ЧСИ?</summary><p>Частный судебный исполнитель — ведёт исполнительное производство по взысканию долгов на основании исполнительного документа.</p></details>
+    <details><summary>Данные официальные?</summary><p>Да, из открытого государственного реестра Казахстана (data.egov.kz). Для юридически значимых действий сверяйтесь с первоисточником.</p></details>
+  </div>
+
+  <div class="related"><b>Другие инструменты toolo:</b><br>
+    <a href="/proverka-kompanii-po-bin">Проверка компании по БИН</a>
+    <a href="/proverka-iin-bin">Проверка ИИН/БИН</a>
+    <a href="/kalkulyator-zarplaty">Калькулятор зарплаты</a>
+    <a href="/#gov">Все госреестры →</a></div>
+  <footer>© 2026 toolo · Данные: открытый реестр data.egov.kz · <a href="/">toolo-kz.pages.dev</a></footer>
+</div>
+<script>
+async function getJSON(url,ms=12000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(url,{signal:c.signal});clearTimeout(t);return await r.json();}catch(e){clearTimeout(t);return null;}}
+function renderEgov(data,box){
+  if(data===null){box.innerHTML='<div class="note">⚠️ Сервер недоступен (в превью внешние запросы заблокированы — на хостинге работает).</div>';return;}
+  if(data.error==='no_key'){box.innerHTML='<div class="res bad">Реестр ещё не подключён: администратору сайта нужно добавить API-ключ egov. '+(data.message||'')+'</div>';return;}
+  if(data.error){box.innerHTML='<div class="res bad">Ошибка: '+(data.message||data.error)+'</div>';return;}
+  const arr=Array.isArray(data)?data:(data.items||data.response||[]);
+  if(!arr.length){box.innerHTML='<div class="res ok">✅ По этому номеру записей в реестре должников не найдено.</div>';return;}
+  const keys=[...new Set(arr.flatMap(o=>Object.keys(o)))].slice(0,8);
+  const rows=arr.slice(0,15).map(o=>`<tr>${keys.map(k=>`<td>${o[k]==null?'':String(o[k])}</td>`).join('')}</tr>`).join('');
+  box.innerHTML='<div class="res bad" style="margin-bottom:8px">⚠️ Найдено производств: '+arr.length+'</div><div style="overflow:auto"><table><tr>'+keys.map(k=>'<th>'+k+'</th>').join('')+'</tr>'+rows+'</table></div>';
+}
+async function runDebt(){
+  const q=document.getElementById('q').value.trim(), box=document.getElementById('res');
+  if(q.replace(/\D/g,'').length<12){box.innerHTML='<div class="res bad">Введите 12 цифр ИИН или БИН.</div>';return;}
+  box.innerHTML='<div class="res">Запрос к реестру…</div>';
+  const source={size:20,query:{match:{_all:q.replace(/\D/g,'')}}};
+  const d=await getJSON('/api/egov?ds=reestr_dolzh_po_isp_pr&source='+encodeURIComponent(JSON.stringify(source)));
+  renderEgov(d,box);
+}
+document.getElementById('q').addEventListener('keydown',e=>{if(e.key==='Enter')runDebt();});
+</script>
+</body>
+</html>

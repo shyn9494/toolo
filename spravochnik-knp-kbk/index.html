@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Справочник КНП, КБК и БИК банков Казахстана 2026 | toolo</title>
+<meta name="description" content="Справочник кодов назначения платежа (КНП), бюджетной классификации (КБК) и БИК банков Казахстана. Поиск по таблице, 2026 год. Бесплатно.">
+<meta name="claude:search" content="SEO-страница справочника КНП, КБК и БИК банков Казахстана с таблицами и поиском, 2026. Лендинг портала toolo под запросы «КНП коды», «КБК», «БИК банка».">
+<link rel="canonical" href="https://toolo-kz.pages.dev/spravochnik-knp-kbk">
+<meta property="og:title" content="Справочник КНП, КБК и БИК банков">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://toolo-kz.pages.dev/spravochnik-knp-kbk">
+<link rel="stylesheet" href="/assets/seo.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","itemListElement":[
+ {"@type":"ListItem","position":1,"name":"toolo","item":"https://toolo-kz.pages.dev/"},
+ {"@type":"ListItem","position":2,"name":"Справочник КНП/КБК","item":"https://toolo-kz.pages.dev/spravochnik-knp-kbk"}],"@type":"BreadcrumbList"}
+</script>
+</head>
+<body>
+<header class="top"><a href="/">toolo<small>рабочий портал Казахстана</small></a></header>
+<div class="wrap">
+  <nav class="crumb"><a href="/">Главная</a> / <a href="/#ref">Справочники</a> / КНП, КБК, банки</nav>
+  <span class="badge">Платёжные коды</span>
+  <h1>Справочник КНП, КБК и БИК банков Казахстана</h1>
+  <p class="lead">Коды назначения платежа (КНП), коды бюджетной классификации (КБК) и БИК банков — для платёжных поручений. Начните вводить в поиск.</p>
+  <div class="tool">
+    <label for="q">Поиск по коду или названию</label>
+    <input id="q" placeholder="Например: зарплата, 101101, Kaspi" oninput="flt()">
+  </div>
+  <h2>КНП — коды назначения платежа</h2>
+  <div id="knp"></div>
+  <h2>КБК — коды бюджетной классификации</h2>
+  <div id="kbk"></div>
+  <h2>БИК банков Казахстана</h2>
+  <div id="banks"></div>
+  <p class="note">Справочные данные. Актуальные коды уточняйте в приложениях Налогового кодекса и у банка. Перечень банков приведён для основных БВУ.</p>
+  <div class="related"><b>Другие инструменты toolo:</b><br>
+    <a href="/kalkulyator-zarplaty">Калькулятор зарплаты</a>
+    <a href="/kalkulyator-nds">Калькулятор НДС</a>
+    <a href="/#ref">Все справочники →</a></div>
+  <footer>© 2026 toolo · Бесплатный рабочий портал Казахстана · <a href="/">toolo-kz.pages.dev</a></footer>
+</div>
+<script>
+const KNP=[['010','Заработная плата'],['011','Компенсационные выплаты'],['012','Социальные пособия'],['019','Прочие выплаты работникам'],['021','Пенсионные выплаты'],['033','Объединённая пенсионная выплата'],['110','Налоги'],['119','Прочие платежи в бюджет'],['121','Таможенные платежи'],['341','Алименты'],['343','Удержания по исполнительным документам']];
+const KBK=[['101101','КПН с юридических лиц-резидентов'],['101201','КПН с юридических лиц-нерезидентов'],['101202','ИПН с доходов, облагаемых у источника'],['103101','Социальный налог'],['104309','Налог на транспортные средства с физлиц'],['105101','Налог на имущество юрлиц'],['105115','Земельный налог с физлиц']];
+const BANKS=[['HSBKKZKX','Народный банк (Halyk)'],['CASPKZKA','Kaspi Bank'],['TSESKZKA','ЦентрКредит (БЦК)'],['IRTYKZKA','ForteBank'],['HCSTKZKA','Отбасы банк'],['KINCKZKA','Bereke Bank'],['ALFAKZKA','Bank RBK'],['JSRBKZKA','Jusan Bank'],['EABRKZKA','Freedom Bank'],['ALMNKZKA','Alatau City Bank']];
+function tbl(head,rows){return '<table><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</table>';}
+function render(q){
+  q=(q||'').toLowerCase();
+  const f=rows=>rows.filter(r=>!q||r.join(' ').toLowerCase().includes(q));
+  document.getElementById('knp').innerHTML=tbl(['КНП','Назначение'],f(KNP));
+  document.getElementById('kbk').innerHTML=tbl(['КБК','Назначение'],f(KBK));
+  document.getElementById('banks').innerHTML=tbl(['БИК','Банк'],f(BANKS));
+}
+function flt(){render(document.getElementById('q').value);}
+render('');
+</script>
+</body>
+</html>

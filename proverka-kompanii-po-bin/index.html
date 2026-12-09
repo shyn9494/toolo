@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проверка компании по БИН онлайн — Казахстан 2026 | toolo</title>
+<meta name="description" content="Проверка компании по БИН в Казахстане: название, адрес, вид деятельности (ОКЭД), регистрация и статус юрлица из официального реестра data.egov.kz. Бесплатно и мгновенно.">
+<meta name="claude:search" content="SEO-страница проверки казахстанской компании по БИН: онлайн-поиск юрлица в государственном реестре (название, адрес, ОКЭД, статус) через открытые данные egov, с пояснениями и FAQ. Лендинг портала toolo под запрос «проверить компанию по БИН».">
+<link rel="canonical" href="https://toolo-kz.pages.dev/proverka-kompanii-po-bin">
+<meta property="og:title" content="Проверка компании по БИН — Казахстан">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://toolo-kz.pages.dev/proverka-kompanii-po-bin">
+<link rel="stylesheet" href="/assets/seo.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"BreadcrumbList","itemListElement":[
+   {"@type":"ListItem","position":1,"name":"toolo","item":"https://toolo-kz.pages.dev/"},
+   {"@type":"ListItem","position":2,"name":"Госреестры","item":"https://toolo-kz.pages.dev/#gov"},
+   {"@type":"ListItem","position":3,"name":"Проверка компании по БИН","item":"https://toolo-kz.pages.dev/proverka-kompanii-po-bin"}]},
+ {"@type":"SoftwareApplication","name":"Проверка компании по БИН toolo","applicationCategory":"BusinessApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"KZT"}},
+ {"@type":"FAQPage","mainEntity":[
+   {"@type":"Question","name":"Как проверить компанию по БИН в Казахстане?","acceptedAnswer":{"@type":"Answer","text":"Введите 12-значный БИН компании — сервис найдёт запись в государственном реестре юридических лиц (data.egov.kz) и покажет наименование, адрес, вид деятельности по ОКЭД и статус."}},
+   {"@type":"Question","name":"Что означает БИН?","acceptedAnswer":{"@type":"Answer","text":"БИН — бизнес-идентификационный номер, 12 цифр, присваивается юридическим лицам и индивидуальным предпринимателям при регистрации. Аналог ИИН для бизнеса."}},
+   {"@type":"Question","name":"Бесплатна ли проверка?","acceptedAnswer":{"@type":"Answer","text":"Да. Данные берутся из открытого государственного реестра Казахстана и предоставляются бесплатно."}}]}
+]}
+</script>
+</head>
+<body>
+<header class="top"><a href="/">toolo<small>рабочий портал Казахстана</small></a></header>
+<div class="wrap">
+  <nav class="crumb"><a href="/">Главная</a> / <a href="/#gov">Госреестры</a> / Проверка компании по БИН</nav>
+  <span class="badge">Официальный реестр egov</span>
+  <h1>Проверка компании по БИН (Казахстан)</h1>
+  <p class="lead">Узнайте по БИН наименование, адрес, вид деятельности (ОКЭД) и статус юридического лица из государственного реестра Казахстана.</p>
+
+  <div class="tool">
+    <label for="bin">БИН компании (12 цифр)</label>
+    <input id="bin" maxlength="12" inputmode="numeric" placeholder="XXXXXXXXXXXX">
+    <button onclick="runBin()">Проверить компанию</button>
+    <div id="res" style="margin-top:12px"></div>
+  </div>
+
+  <h2>Что показывает проверка</h2>
+  <p>Сервис обращается к государственному реестру юридических лиц (открытые данные <a href="https://data.egov.kz" target="_blank" rel="noopener">data.egov.kz</a>) и показывает по БИН: наименование компании, адрес регистрации, основной вид деятельности по ОКЭД, размер предприятия и регистрационные сведения.</p>
+
+  <h2>Что такое БИН</h2>
+  <p>БИН — бизнес-идентификационный номер, 12 цифр, присваивается юридическим лицам, филиалам и индивидуальным предпринимателям. По 5-й цифре можно определить тип: 4 — ТОО/АО-резидент, 5 — нерезидент, 6 — ИП или крестьянское хозяйство. Проверить саму структуру номера можно в <a href="/proverka-iin-bin">проверке ИИН/БИН</a>.</p>
+
+  <h2>Где ещё проверить контрагента</h2>
+  <p>Для полной проверки контрагента сверьте данные в официальных источниках: <a href="https://kgd.gov.kz/ru/app/culs-taxpayer-search-web" target="_blank" rel="noopener">реестр налогоплательщиков КГД</a>, <a href="https://stat.gov.kz" target="_blank" rel="noopener">Бюро национальной статистики</a>, а также проверьте <a href="/proverka-dolgov">долги по исполнительным производствам</a>.</p>
+
+  <h2 id="faq">Частые вопросы</h2>
+  <div class="faq">
+    <details><summary>Как проверить компанию по БИН?</summary><p>Введите 12-значный БИН — сервис найдёт запись в реестре юрлиц и покажет наименование, адрес, ОКЭД и статус.</p></details>
+    <details><summary>Что означает БИН?</summary><p>Бизнес-идентификационный номер из 12 цифр — присваивается юрлицам и ИП при регистрации.</p></details>
+    <details><summary>Проверка бесплатна?</summary><p>Да, данные из открытого государственного реестра Казахстана.</p></details>
+  </div>
+
+  <div class="related"><b>Другие инструменты toolo:</b><br>
+    <a href="/proverka-dolgov">Проверка долгов по ИИН/БИН</a>
+    <a href="/proverka-iin-bin">Проверка ИИН/БИН</a>
+    <a href="/kalkulyator-nds">Калькулятор НДС</a>
+    <a href="/#gov">Все госреестры →</a></div>
+  <footer>© 2026 toolo · Данные: открытый реестр data.egov.kz · <a href="/">toolo-kz.pages.dev</a></footer>
+</div>
+<script>
+async function getJSON(url,ms=12000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(url,{signal:c.signal});clearTimeout(t);return await r.json();}catch(e){clearTimeout(t);return null;}}
+function renderEgov(data,box){
+  if(data===null){box.innerHTML='<div class="note">⚠️ Сервер недоступен (в превью внешние запросы заблокированы — на хостинге работает).</div>';return;}
+  if(data.error==='no_key'){box.innerHTML='<div class="res bad">Реестр ещё не подключён: администратору сайта нужно добавить API-ключ egov. '+(data.message||'')+'</div>';return;}
+  if(data.error){box.innerHTML='<div class="res bad">Ошибка: '+(data.message||data.error)+'</div>';return;}
+  const arr=Array.isArray(data)?data:(data.items||data.response||[]);
+  if(!arr.length){box.innerHTML='<div class="res">По этому БИН записей не найдено.</div>';return;}
+  const keys=[...new Set(arr.flatMap(o=>Object.keys(o)))].slice(0,10);
+  const rows=arr.slice(0,10).map(o=>keys.map(k=>`<tr><td class="note">${k}</td><td><b>${o[k]==null?'':String(o[k])}</b></td></tr>`).join('')).join('<tr><td colspan="2" style="border:0;height:8px"></td></tr>');
+  box.innerHTML='<div class="res ok" style="margin-bottom:8px">Найдено записей: '+arr.length+'</div><div style="overflow:auto"><table>'+rows+'</table></div>';
+}
+async function runBin(){
+  const q=document.getElementById('bin').value.replace(/\D/g,''), box=document.getElementById('res');
+  if(q.length<12){box.innerHTML='<div class="res bad">Введите 12 цифр БИН.</div>';return;}
+  box.innerHTML='<div class="res">Запрос к реестру…</div>';
+  const source={size:5,query:{match:{bin:q}}};
+  const d=await getJSON('/api/egov?ds=gbd_ul&v=v2&source='+encodeURIComponent(JSON.stringify(source)));
+  renderEgov(d,box);
+}
+document.getElementById('bin').addEventListener('keydown',e=>{if(e.key==='Enter')runBin();});
+</script>
+</body>
+</html>

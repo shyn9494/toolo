@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Реестр лекарственных средств — Казахстан | toolo</title>
+<meta name="description" content="Поиск по государственному реестру лекарственных средств Казахстана: проверьте, зарегистрирован ли препарат. Открытые данные egov, бесплатно.">
+<meta name="claude:search" content="SEO-страница поиска по госреестру лекарств Казахстана через открытые данные egov, поиск по названию препарата и FAQ. Лендинг портала toolo.">
+<link rel="canonical" href="https://toolo-kz.pages.dev/reestr-lekarstv">
+<meta property="og:title" content="Реестр лекарств — Казахстан">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://toolo-kz.pages.dev/reestr-lekarstv">
+<link rel="stylesheet" href="/assets/seo.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"BreadcrumbList","itemListElement":[
+   {"@type":"ListItem","position":1,"name":"toolo","item":"https://toolo-kz.pages.dev/"},
+   {"@type":"ListItem","position":2,"name":"Госреестры","item":"https://toolo-kz.pages.dev/#gov"},
+   {"@type":"ListItem","position":3,"name":"Реестр лекарств","item":"https://toolo-kz.pages.dev/reestr-lekarstv"}]},
+ {"@type":"FAQPage","mainEntity":[
+   {"@type":"Question","name":"Как проверить, зарегистрирован ли препарат в Казахстане?","acceptedAnswer":{"@type":"Answer","text":"Введите название лекарственного средства — сервис ищет его в государственном реестре лекарств (открытые данные egov)."}}]}
+]}
+</script>
+</head>
+<body>
+<header class="top"><a href="/">toolo<small>рабочий портал Казахстана</small></a></header>
+<div class="wrap">
+  <nav class="crumb"><a href="/">Главная</a> / <a href="/#gov">Госреестры</a> / Реестр лекарств</nav>
+  <span class="badge">Реестр egov</span>
+  <h1>Реестр лекарственных средств Казахстана</h1>
+  <p class="lead">Проверьте по названию, зарегистрирован ли препарат в государственном реестре лекарственных средств РК.</p>
+  <div class="tool">
+    <label for="q">Название препарата</label>
+    <input id="q" placeholder="Например: парацетамол">
+    <button onclick="go()">Найти</button>
+    <div id="res" style="margin-top:12px"></div>
+  </div>
+  <h2>Что показывает поиск</h2>
+  <p>Сервис обращается к государственному реестру лекарственных средств (открытые данные <a href="https://data.egov.kz" target="_blank" rel="noopener">data.egov.kz</a>) и показывает найденные препараты с их регистрационными сведениями. Регистрация означает, что препарат допущен к обращению на территории Казахстана.</p>
+  <p class="note">Страница носит справочный характер и не является медицинской консультацией. По применению препаратов обращайтесь к врачу или фармацевту.</p>
+  <h2 id="faq">Частые вопросы</h2>
+  <div class="faq">
+    <details><summary>Как проверить препарат?</summary><p>Введите название — сервис ищет его в госреестре лекарственных средств РК.</p></details>
+    <details><summary>Данные официальные?</summary><p>Да, из открытого государственного реестра Казахстана.</p></details>
+  </div>
+  <div class="related"><b>Другие инструменты toolo:</b><br>
+    <a href="/medorganizacii">Медорганизации рядом</a>
+    <a href="/#gov">Все госреестры →</a></div>
+  <footer>© 2026 toolo · Данные: data.egov.kz · <a href="/">toolo-kz.pages.dev</a></footer>
+</div>
+<script src="/assets/egov.js"></script>
+<script>
+function go(){const q=document.getElementById('q').value.trim();if(!q)return;tEgovSearch('gosudarstvenniy_reestr_lekarst','',q,document.getElementById('res'),{empty:'Препарат с таким названием не найден.'});}
+document.getElementById('q').addEventListener('keydown',e=>{if(e.key==='Enter')go();});
+</script>
+</body>
+</html>

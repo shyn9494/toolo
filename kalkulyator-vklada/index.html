@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Калькулятор вклада (депозита) онлайн 2026 — проценты и доход | toolo</title>
+<meta name="description" content="Калькулятор вклада онлайн: рассчитайте доход по депозиту с капитализацией или без. Введите сумму, ставку и срок — узнайте итоговую сумму и проценты. Для Казахстана, 2026, бесплатно.">
+<meta name="claude:search" content="SEO-страница калькулятора вклада (депозита): онлайн-расчёт дохода по депозиту с капитализацией процентов и без, с формулой и FAQ. Лендинг портала toolo под запрос «калькулятор вклада».">
+<link rel="canonical" href="https://toolo-kz.pages.dev/kalkulyator-vklada">
+<link rel="stylesheet" href="/assets/seo.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"toolo","item":"https://toolo-kz.pages.dev/"},{"@type":"ListItem","position":2,"name":"Калькулятор вклада","item":"https://toolo-kz.pages.dev/kalkulyator-vklada"}]},
+ {"@type":"SoftwareApplication","name":"Калькулятор вклада toolo","applicationCategory":"FinanceApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"KZT"}},
+ {"@type":"FAQPage","mainEntity":[
+   {"@type":"Question","name":"Что такое капитализация процентов?","acceptedAnswer":{"@type":"Answer","text":"Капитализация — это начисление процентов не только на сумму вклада, но и на ранее начисленные проценты. При ежемесячной капитализации итоговый доход выше, чем при выплате процентов в конце срока."}},
+   {"@type":"Question","name":"Как рассчитать доход по вкладу?","acceptedAnswer":{"@type":"Answer","text":"Без капитализации: Сумма × (1 + ставка × срок/12). С ежемесячной капитализацией: Сумма × (1 + ставка/12)^число_месяцев."}}]}
+]}
+</script>
+</head>
+<body>
+<header class="top"><a href="/">toolo<small>рабочий портал Казахстана</small></a></header>
+<div class="wrap">
+  <nav class="crumb"><a href="/">Главная</a> / Финансы / Калькулятор вклада</nav>
+  <h1>Калькулятор вклада (депозита) онлайн</h1>
+  <p class="lead">Посчитайте доход по вкладу с капитализацией процентов или без неё.</p>
+  <div class="tool">
+    <label for="s">Сумма вклада, ₸</label><input id="s" type="number" value="500000" oninput="calc()">
+    <div class="row3" style="margin-top:12px">
+      <div><label for="r">Ставка, % год</label><input id="r" type="number" value="14" oninput="calc()"></div>
+      <div><label for="n">Срок, месяцев</label><input id="n" type="number" value="12" oninput="calc()"></div>
+      <div><label for="c">Капитализация</label><select id="c" onchange="calc()"><option value="1">Да (ежемес.)</option><option value="0">Нет</option></select></div>
+    </div>
+    <div id="res" class="res"></div>
+  </div>
+  <h2>Как считается доход</h2>
+  <table>
+    <tr><th>Вариант</th><th>Формула</th></tr>
+    <tr><td>Без капитализации</td><td>Сумма × (1 + ставка × срок/12)</td></tr>
+    <tr><td>С капитализацией (ежемес.)</td><td>Сумма × (1 + ставка/12)^месяцев</td></tr>
+  </table>
+  <h2>Капитализация — в чём выгода</h2>
+  <p>При капитализации проценты начисляются и на тело вклада, и на уже накопленные проценты. На длинном сроке это заметно увеличивает доход по сравнению с выплатой процентов в конце.</p>
+  <p class="note">Расчёт ориентировочный: реальная доходность зависит от условий банка и налога на доход по депозиту, если он применяется.</p>
+  <h2 id="faq">Частые вопросы</h2>
+  <div class="faq">
+    <details><summary>Что такое капитализация?</summary><p>Начисление процентов на проценты. Ежемесячная капитализация даёт больший доход.</p></details>
+    <details><summary>Как посчитать доход?</summary><p>По формуле выше или просто введите данные в калькулятор.</p></details>
+  </div>
+  <div class="related"><b>Другие инструменты toolo:</b><br>
+    <a href="/kreditnyy-kalkulyator">Кредитный калькулятор</a>
+    <a href="/ipotechnyy-kalkulyator">Ипотечный калькулятор</a>
+    <a href="/kalkulyator-nds">Калькулятор НДС</a>
+    <a href="/">Все инструменты →</a></div>
+  <footer>© 2026 toolo · Бесплатный рабочий портал Казахстана · <a href="/">toolo-kz.pages.dev</a></footer>
+</div>
+<script>
+function fmt(n){return isFinite(n)?n.toLocaleString('ru-RU',{maximumFractionDigits:2}):'—';}
+function calc(){
+  const S=+document.getElementById('s').value||0, r=(+document.getElementById('r').value||0)/100, n=+document.getElementById('n').value||0, cap=+document.getElementById('c').value;
+  let end=cap?S*Math.pow(1+r/12,n):S*(1+r*n/12);
+  document.getElementById('res').innerHTML=`<div class="big">Итог: ${fmt(end)} ₸</div>Доход: ${fmt(end-S)} ₸ за ${n} мес`;
+}
+calc();
+</script>
+</body>
+</html>
