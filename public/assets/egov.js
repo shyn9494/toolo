@@ -1,6 +1,31 @@
 // Общий модуль госреестров toolo (data.egov.kz через /api/egov)
 // Данные показываются без изменений, со ссылкой на источник, версией и датой обновления.
 
+// Только отображение: даты в виде ДД.ММ.ГГГГ (сами данные портала не меняются).
+function tFmtVal(f, v) {
+  if (v == null) return v;
+  const s = String(v).trim(), lbl = (f.label || '').toLowerCase();
+  // «5/5/2026 12:00:00 AM» → 05.05.2026
+  let m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(\s+\d{1,2}:\d{2}:\d{2}\s*[AP]M)?$/i);
+  if (m) return m[2].padStart(2, '0') + '.' + m[1].padStart(2, '0') + '.' + m[3];
+  // «1997-12-04» / «1997-12-04+06:00» → 04.12.1997
+  m = s.match(/^(\d{4})-(\d{2})-(\d{2})([T+ ].*)?$/);
+  if (m) return m[3] + '.' + m[2] + '.' + m[1];
+  // дата как число Excel (36236) в поле «дата …»
+  if (/^\d{5}$/.test(s) && lbl.includes('дата')) {
+    const n = +s;
+    if (n > 10000 && n < 60000) {
+      const d = new Date(Date.UTC(1899, 11, 30) + n * 86400000);
+      return String(d.getUTCDate()).padStart(2, '0') + '.' + String(d.getUTCMonth() + 1).padStart(2, '0') + '.' + d.getUTCFullYear();
+    }
+  }
+  // сумма в тенге
+  if (/^-?\d{4,}(\.\d+)?$/.test(s) && lbl.includes('тенге')) {
+    return Number(s).toLocaleString('ru-RU') + ' ₸';
+  }
+  return v;
+}
+
 function tEsc(s) {
   return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
@@ -54,7 +79,7 @@ function tRenderEgov(data, box, opts) {
   const cards = items.slice(0, max).map(o => {
     const rows = known
       .filter(f => o[f.key] != null && String(o[f.key]).trim() !== '')
-      .map(f => `<tr><td class="lbl">${tEsc(f.label)}</td><td><b>${tEsc(o[f.key])}</b></td></tr>`)
+      .map(f => `<tr><td class="lbl">${tEsc(f.label)}</td><td><b>${tEsc(tFmtVal(f, o[f.key]))}</b></td></tr>`)
       .join('');
     return `<div class="rec"><table>${rows}</table></div>`;
   }).join('');
