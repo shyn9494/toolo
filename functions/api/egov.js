@@ -24,7 +24,11 @@ const CORS = {
   'Content-Type': 'application/json; charset=utf-8',
   'Cache-Control': 'public, max-age=300'
 };
-const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: CORS });
+// Ошибки не кэшируем, чтобы временный сбой портала не «залипал» на 5 минут.
+const json = (obj, status = 200) => new Response(JSON.stringify(obj), {
+  status,
+  headers: (status === 200 && !obj.error) ? CORS : { ...CORS, 'Cache-Control': 'no-store' }
+});
 
 export async function onRequestOptions() {
   return new Response(null, { headers: CORS });
@@ -63,7 +67,22 @@ async function versionExists(ds, n) {
   } catch (e) { return false; }
 }
 
+// Наборы, у которых новые выгрузки на портале пустые: берём последнюю полную.
+// Реестр лекарств: v61–v73 опубликованы без записей, полный реестр — v60.
+const PINNED = { gosudarstvenniy_reestr_lekarst: 'v60' };
+
+// Портал местами даёт технические подписи (или ошибочные) — показываем понятные.
+const LABEL_FIX = {
+  gosudarstvenniy_reestr_lekarst: {
+    number: 'Регистрационный номер', tradename: 'Торговое наименование', 'сountry': 'Страна',
+    registrationdate: 'Дата регистрации', term: 'Срок действия регистрации', id: 'Тип',
+    type: 'Лекарственная форма', manufacturer: 'Производитель'
+  },
+  advokattar_tizimi14: { 'datavstupleniyavкоllegiyu': 'Дата вступления в коллегию адвокатов' }
+};
+
 async function resolveLatest(ds) {
+  if (PINNED[ds]) return PINNED[ds];
   let best = KNOWN[ds] || 0;
   // 1) номер версии со страницы набора (".../api/v4/<ds>/v154?apiKey=...")
   try {
@@ -133,6 +152,8 @@ export async function onRequestGet({ request, env }) {
           .sort((a, b) => a.order - b.order)
           .map(({ key, label }) => ({ key, label }))
       : (FALLBACK_FIELDS[ds] || []).map(([key, label]) => ({ key, label }));
+    const fix = LABEL_FIX[ds] || {};
+    fields.forEach(f => { if (fix[f.key]) f.label = fix[f.key]; });
     return json({
       version: v,
       updated: meta ? meta.modifiedDate : null,
