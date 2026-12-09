@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>toolo — рабочий портал Казахстана</title>
+<meta name="claude:search" content="toolo — единый рабочий портал для Казахстана: калькуляторы зарплаты, кредитов, процентов, НДС и налогов; проверка ИИН, БИН, IMEI, почты и телефона; госреестры egov (компания по БИН, долги, банкроты, лекарства); справочники КНП, КБК, банков, МРП и МЗП; сумма прописью и транслитерация; сводка курсов валют, биткоина и погоды; время намаза и направление киблы.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* design: dark sidebar + light content, blue accent; tokens with dark-mode variants */
+  :root{--bg:#eef2f7;--panel:#ffffff;--side:#0b1324;--side2:#18233c;--ink:#0b1220;--muted:#64748b;--line:#e4e9f0;--accent:#1d4ed8;--accent2:#3b82f6;--teal:#0ea5a4;--ok:#16a34a;--bad:#dc2626;--warn:#d97706;--chip:#eef4ff;--shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.06);--radius:16px}
+  html[data-theme="dark"]{--bg:#070c16;--panel:#0f1a2d;--side:#05090f;--side2:#131f33;--ink:#e6edf6;--muted:#93a1b5;--line:#1c2941;--chip:#132742;--shadow:0 1px 2px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.35)}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Manrope",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);display:flex;min-height:100vh;-webkit-font-smoothing:antialiased}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  a{color:var(--accent)}
+  /* sidebar */
+  aside{width:252px;background:linear-gradient(185deg,#0b1324 0%,#0e1b33 60%,#0a1526 100%);color:#e2e8f0;flex-shrink:0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto;border-right:1px solid rgba(255,255,255,.05)}
+  .brand{padding:20px 18px 14px;font-size:24px;font-weight:800;letter-spacing:-.5px;display:flex;flex-direction:column}
+  .brand .logo{display:inline-flex;align-items:center;gap:9px}
+  .brand .dot{width:11px;height:11px;border-radius:3px;background:linear-gradient(135deg,var(--accent2),var(--teal));box-shadow:0 0 14px rgba(59,130,246,.6)}
+  .brand small{display:block;font-size:11px;font-weight:500;color:#8595ad;letter-spacing:.2px;margin-top:3px}
+  nav{padding:6px}
+  nav button{display:flex;gap:11px;align-items:center;width:100%;border:0;background:transparent;color:#aab6c9;padding:11px 14px;border-radius:11px;font-size:14px;font-weight:500;cursor:pointer;text-align:left;transition:all .15s}
+  nav button:hover{background:rgba(255,255,255,.06);color:#fff}
+  nav button.active{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 6px 16px rgba(29,78,216,.35)}
+  nav .ico{width:20px;text-align:center}
+  .side-foot{margin-top:auto;padding:12px;color:#64748b;font-size:11px}
+  /* content */
+  main{flex:1;min-width:0;display:flex;flex-direction:column}
+  header.top{display:flex;align-items:center;gap:12px;padding:12px 22px;background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  .top .burger{display:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:6px 10px;cursor:pointer}
+  .search{flex:1;max-width:620px;padding:9px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:14px}
+  .top .sp{flex:1}
+  .lang,.theme{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:7px 11px;cursor:pointer;font-size:13px}
+  .wrap{padding:22px;max-width:1150px;width:100%}
+  h1.ttl{font-size:24px;margin:0 0 4px}
+  .sub{color:var(--muted);margin:0 0 18px}
+  section.page{display:none}
+  section.page.active{display:block}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px;box-shadow:var(--shadow);transition:transform .15s,box-shadow .15s}
+  .card:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(16,24,40,.06),0 14px 32px rgba(16,24,40,.1)}
+  .card .k{color:var(--muted);font-size:12px;font-weight:500}
+  .card .v{font-size:23px;font-weight:800;margin-top:4px;letter-spacing:-.5px}
+  .card .d{color:var(--muted);font-size:12px;margin-top:2px}
+  .box{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-bottom:16px;box-shadow:var(--shadow)}
+  .box h3{margin:0 0 12px;font-size:16px;font-weight:700}
+  label.f{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+  input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font-size:14px;font-family:inherit}
+  textarea{min-height:90px;resize:vertical}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+  button.btn{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:0;border-radius:11px;padding:12px 18px;font-size:14px;font-weight:600;cursor:pointer;margin-top:14px;box-shadow:0 6px 16px rgba(29,78,216,.28);transition:transform .12s,box-shadow .12s}
+  button.btn:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(29,78,216,.36)}
+  button.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--accent);box-shadow:none}
+  .hero{position:relative;overflow:hidden;border-radius:20px;padding:30px 28px;margin-bottom:20px;color:#fff;background:linear-gradient(135deg,#0b1324 0%,#15317a 55%,#1d4ed8 100%)}
+  .hero h1{font-size:30px;margin:0 0 6px;font-weight:800;letter-spacing:-.6px}
+  .hero p{margin:0;color:#c9d6ef;max-width:560px}
+  .hero::after{content:"";position:absolute;right:-60px;top:-60px;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(14,165,164,.45),transparent 70%)}
+  .res{margin-top:14px;padding:14px;border-radius:10px;background:var(--chip);font-size:15px;line-height:1.6}
+  .res.ok{background:rgba(22,163,74,.12);color:var(--ok)}
+  .res.bad{background:rgba(220,38,38,.12);color:var(--bad)}
+  .big{font-size:22px;font-weight:700}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}
+  th{color:var(--muted);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.3px}
+  .muted{color:var(--muted)}
+  .pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600}
+  .pill.soon{background:var(--warn);color:#fff}
+  .pill.live{background:var(--ok);color:#fff}
+  .copy{float:right;font-size:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:7px;padding:4px 9px;cursor:pointer}
+  .note{font-size:12px;color:var(--muted);margin-top:8px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .tabs button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer}
+  .tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:880px){
+    aside{position:fixed;left:-260px;z-index:20;transition:left .2s}
+    aside.open{left:0}
+    .top .burger{display:block}
+    .row,.row3,.grid2{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<aside id="side">
+  <div class="brand"><span class="logo"><span class="dot"></span>toolo</span><small>Рабочий портал Казахстана</small></div>
+  <nav id="nav"></nav>
+  <div class="side-foot">© 2026 toolo · собрано бесплатно</div>
+</aside>
+
+<main>
+  <header class="top">
+    <button class="burger" onclick="document.getElementById('side').classList.toggle('open')">☰</button>
+    <input class="search" id="globalSearch" placeholder="Поиск по инструментам…" oninput="doSearch(this.value)">
+    <button class="theme" onclick="toggleTheme()" id="themeBtn">🌙 Тема</button>
+    <button class="lang" onclick="cycleLang()" id="langBtn">RU</button>
+  </header>
+  <div class="wrap" id="content"></div>
+</main>
+
+<script>
+/* ---------- constants (edit here when laws change) ---------- */
+const MRP = 4325;     // 2026 (Закон РК № 239-VIII)
+const MZP = 85000;    // 2026 (не изменился с 2024)
+const NDS = 16;       // % базовая ставка с 01.01.2026 (новый НК, Закон № 214-VIII). Льготные: 5% медикаменты, 10% печать
+const DED_MRP = 30;   // базовый вычет ИПН 2026: 30 МРП (было 14)
+const IPN_HI_YEAR_MRP = 8500; // порог ставки ИПН 15% — годовой доход свыше 8500 МРП
+const PM_2026 = 50851; // прожиточный минимум 2026
+const ASTANA = {lat:51.1605, lon:71.4704};
+const MECCA  = {lat:21.4225, lon:39.8262};
+
+/* ---------- sections ---------- */
+const SECTIONS = [
+  {id:'home',  ico:'🏠', t:'Главная',          render:renderHome},
+  {id:'calc',  ico:'🧮', t:'Калькуляторы',     render:renderCalc},
+  {id:'checks',ico:'✅', t:'Проверки и статусы',render:renderChecks},
+  {id:'gov',   ico:'🏛️', t:'Госреестры',         render:renderGov},
+  {id:'ref',   ico:'📚', t:'Справочники',       render:renderRef},
+  {id:'text',  ico:'🔤', t:'Текст и язык',      render:renderText},
+  {id:'finance',ico:'📈',t:'Финансы и рынки',   render:renderFinance},
+  {id:'islam', ico:'🕌', t:'Ислам',            render:renderIslam},
+  {id:'docs',  ico:'📄', t:'Документы (PDF)',   render:renderDocs},
+  {id:'info',  ico:'📰', t:'Инфо-панель',       render:renderInfo},
+  {id:'ai',    ico:'🤖', t:'ИИ-инструменты',    render:renderAI},
+  {id:'travel',ico:'✈️', t:'Путешествия',       render:renderTravel},
+  {id:'sport', ico:'⚽', t:'Спорт',            render:renderSport},
+];
+
+/* ---------- helpers ---------- */
+const $ = (s,el=document)=>el.querySelector(s);
+const fmt = n => (isFinite(n)? n.toLocaleString('ru-RU',{maximumFractionDigits:2}) : '—');
+const el = (tag,html)=>{const e=document.createElement(tag); if(html!=null)e.innerHTML=html; return e;};
+function card(k,v,d){return `<div class="card"><div class="k">${k}</div><div class="v">${v}</div>${d?`<div class="d">${d}</div>`:''}</div>`;}
+async function getJSON(url,ms=7000){
+  const c=new AbortController(); const t=setTimeout(()=>c.abort(),ms);
+  try{const r=await fetch(url,{signal:c.signal}); clearTimeout(t); if(!r.ok)throw 0; return await r.json();}
+  catch(e){clearTimeout(t); return null;}
+}
+const OFFLINE_NOTE='<div class="note">⚠️ В превью на claude.ai внешние данные заблокированы. На твоём хостинге (Cloudflare) этот блок загрузится.</div>';
+async function loadFeed(elId, query){
+  const box=$('#'+elId);
+  const url='https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent('https://news.google.com/rss/search?q='+encodeURIComponent(query)+'&hl=ru&gl=KZ&ceid=KZ:ru');
+  const d=await getJSON(url,9000);
+  if(d&&d.status==='ok'&&d.items&&d.items.length){
+    box.innerHTML=d.items.slice(0,12).map(it=>{
+      const parts=it.title.split(' - '); const src=parts.length>1?parts.pop():'';
+      const t=parts.join(' - '); const date=(it.pubDate||'').slice(0,16);
+      return `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><a href="${it.link}" target="_blank" rel="noopener">${t}</a><div class="muted" style="font-size:12px">${src} · ${date}</div></div>`;
+    }).join('');
+  }else box.innerHTML=OFFLINE_NOTE;
+}
+async function loadScript(src){return new Promise((res,rej)=>{if(document.querySelector(`script[src="${src}"]`)){res();return;}const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
+
+/* ---------- navigation ---------- */
+let CUR='home';
+function buildNav(){
+  const nav=$('#nav');
+  SECTIONS.forEach(s=>{
+    const b=el('button', `<span class="ico">${s.ico}</span><span>${s.t}</span>`);
+    b.dataset.id=s.id; b.onclick=()=>go(s.id);
+    nav.appendChild(b);
+  });
+}
+function go(id){
+  CUR=id;
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.id===id));
+  const s=SECTIONS.find(x=>x.id===id);
+  $('#content').innerHTML='';
+  s.render($('#content'));
+  if(location.hash.slice(1)!==id) history.replaceState(null,'',(location.pathname+'#'+id));
+  $('#side').classList.remove('open');
+  window.scrollTo(0,0);
+}
+
+/* ---------- theme / lang ---------- */
+function toggleTheme(){
+  const d=document.documentElement;
+  const n=d.getAttribute('data-theme')==='dark'?'light':'dark';
+  d.setAttribute('data-theme',n);
+  $('#themeBtn').textContent = n==='dark'?'☀️ Тема':'🌙 Тема';
+  try{localStorage.setItem('toolo_theme',n)}catch(e){}
+}
+const LANGS=['RU','ҚАЗ','EN']; let li=0;
+function cycleLang(){ li=(li+1)%3; $('#langBtn').textContent=LANGS[li];
+  if(li>0) alert('Казахская и английская версии будут добавлены следующим шагом — пока интерфейс на русском.');
+  li=0; $('#langBtn').textContent='RU';
+}
+
+/* ================= PAGES ================= */
+
+/* ---- HOME ---- */
+function renderHome(c){
+  c.innerHTML=`<div class="hero">
+     <h1>toolo</h1>
+     <p>Единый рабочий портал Казахстана: калькуляторы, проверки, госреестры и справочники — быстро, бесплатно и по актуальным данным 2026 года.</p>
+   </div>
+   <div class="cards" id="homeCards">
+     ${card('USD','<span id="cUSD">…</span>','тенге')}
+     ${card('EUR','<span id="cEUR">…</span>','тенге')}
+     ${card('RUB · 100','<span id="cRUB">…</span>','тенге')}
+     ${card('Bitcoin','<span id="cBTC">…</span>','USD')}
+     ${card('Погода · Астана','<span id="cW">…</span>','сейчас')}
+     ${card('МРП / МЗП 2026',MRP.toLocaleString('ru-RU')+' / '+MZP.toLocaleString('ru-RU'),'тенге')}
+   </div>
+   <div id="homeNote"></div>
+   <div class="box" style="margin-top:16px"><h3>Быстрый доступ</h3>
+     <div class="tabs">
+       <button onclick="go('calc')">🧮 Калькулятор ЗП 2026</button>
+       <button onclick="go('gov')">🏛️ Компания по БИН</button>
+       <button onclick="go('checks')">✅ Проверка ИИН/БИН</button>
+       <button onclick="go('text')">🔤 Сумма прописью</button>
+       <button onclick="go('islam')">🕌 Намаз и кибла</button>
+     </div>
+   </div>`;
+  loadHome();
+}
+async function loadHome(){
+  const fx=await getJSON('https://open.er-api.com/v6/latest/USD');
+  if(fx&&fx.rates&&fx.rates.KZT){
+    const kzt=fx.rates.KZT;
+    $('#cUSD').textContent=fmt(kzt);
+    $('#cEUR').textContent=fmt(kzt/fx.rates.EUR);
+    $('#cRUB').textContent=fmt(kzt/fx.rates.RUB*100);
+  }else{$('#cUSD').textContent='—';$('#cEUR').textContent='—';$('#cRUB').textContent='—';$('#homeNote').innerHTML=OFFLINE_NOTE;}
+  const btc=await getJSON('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd');
+  $('#cBTC').textContent = btc&&btc.bitcoin? '$'+fmt(btc.bitcoin.usd):'—';
+  const w=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${ASTANA.lat}&longitude=${ASTANA.lon}&current=temperature_2m`);
+  $('#cW').textContent = w&&w.current? Math.round(w.current.temperature_2m)+'°C':'—';
+  if((!fx||!btc||!w) && !$('#homeNote').innerHTML) $('#homeNote').innerHTML=OFFLINE_NOTE;
+}
+
+/* ---- CALCULATORS ---- */
+function renderCalc(c){
+  c.innerHTML=`<h1 class="ttl">Калькуляторы</h1><p class="sub">Проценты, зарплата, кредиты, налоги — всё считается прямо в браузере</p>
+  <div class="tabs" id="calcTabs">
+    <button class="on" data-t="zp">Зарплата</button>
+    <button data-t="credit">Кредит</button>
+    <button data-t="mortgage">Ипотека</button>
+    <button data-t="deposit">Вклад</button>
+    <button data-t="nds">НДС</button>
+    <button data-t="bmi">ИМТ</button>
+    <button data-t="cal">Калории</button>
+  </div>
+  <div id="calcBody"></div>`;
+  const tabs=c.querySelectorAll('#calcTabs button');
+  tabs.forEach(b=>b.onclick=()=>{tabs.forEach(x=>x.classList.remove('on'));b.classList.add('on');calcTab(b.dataset.t);});
+  calcTab('zp');
+}
+function calcTab(t){
+  const b=$('#calcBody');
+  if(t==='zp'){
+    b.innerHTML=`<div class="box"><h3>Зарплата: из «грязной» в «чистую» (2026)</h3>
+      <label class="f">Оклад начисленный (gross), ₸</label><input id="zpG" type="number" value="300000" oninput="calcZP()">
+      <div class="row">
+        <div><label class="f">Применить вычет 30 МРП</label><select id="zpDed" onchange="calcZP()"><option value="30">Да — резидент, осн. место (30 МРП)</option><option value="14">Пенсионер (14 МРП)</option><option value="0">Без вычета</option></select></div>
+        <div><label class="f">Режим работодателя</label><select id="zpMode" onchange="calcZP()"><option value="our">ОУР (общий)</option><option value="simple">Упрощёнка</option></select></div>
+      </div>
+      <button class="btn" onclick="calcZP()">Рассчитать</button>
+      <div id="zpRes"></div>
+      <div class="note" style="margin-top:12px">📄 <a href="/kalkulyator-zarplaty" style="color:var(--accent)">Подробная статья: как считается зарплата в Казахстане →</a></div>
+      <div class="note">2026: ОПВ 10%, ВОСМС 2%, ИПН 10% (15% с годового дохода свыше 8500 МРП), базовый вычет 30 МРП = ${(DED_MRP*MRP).toLocaleString('ru-RU')} ₸. Работодатель сверху: ОПВР 3,5%, СО 5%, ОСМС 3%, СН 6%.</div></div>`;
+  }else if(t==='credit'){
+    b.innerHTML=`<div class="box"><h3>Кредит (аннуитет)</h3>
+      <label class="f">Сумма кредита, ₸</label><input id="crS" type="number" value="1000000">
+      <div class="row">
+        <div><label class="f">Ставка, % годовых</label><input id="crR" type="number" value="18"></div>
+        <div><label class="f">Срок, месяцев</label><input id="crN" type="number" value="24"></div>
+      </div>
+      <button class="btn" onclick="calcCredit()">Рассчитать</button>
+      <div id="crRes"></div>
+      <div class="note" style="margin-top:12px">📄 <a href="/kreditnyy-kalkulyator" style="color:var(--accent)">Подробная статья: аннуитет и переплата по кредиту →</a></div></div>`;
+  }else if(t==='deposit'){
+    b.innerHTML=`<div class="box"><h3>Вклад / проценты</h3>
+      <label class="f">Сумма, ₸</label><input id="dpS" type="number" value="500000">
+      <div class="row3">
+        <div><label class="f">Ставка, % год</label><input id="dpR" type="number" value="14"></div>
+        <div><label class="f">Срок, месяцев</label><input id="dpN" type="number" value="12"></div>
+        <div><label class="f">Капитализация</label><select id="dpC"><option value="1">Да (ежемес.)</option><option value="0">Нет</option></select></div>
+      </div>
+      <button class="btn" onclick="calcDep()">Рассчитать</button>
+      <div id="dpRes"></div>
+      <div class="note" style="margin-top:12px">📄 <a href="/kalkulyator-vklada" style="color:var(--accent)">Статья: калькулятор вклада →</a></div></div>`;
+  }else if(t==='nds'){
+    b.innerHTML=`<div class="box"><h3>НДС (Казахстан 2026)</h3>
+      <label class="f">Сумма, ₸</label><input id="ndsS" type="number" value="116000" oninput="calcNDS()">
+      <label class="f">Ставка</label><select id="ndsR" onchange="calcNDS()">
+        <option value="16">16% — базовая (с 01.01.2026)</option>
+        <option value="10">10% — печатные издания</option>
+        <option value="5">5% — медикаменты и медуслуги</option>
+        <option value="0">0% — экспорт</option>
+        <option value="12">12% — старая ставка (до 2026)</option>
+      </select>
+      <button class="btn" onclick="calcNDS()">Посчитать</button>
+      <div id="ndsRes"></div>
+      <div class="note" style="margin-top:12px">С 1 января 2026 базовая ставка выросла с 12% до <b>16%</b> (новый Налоговый кодекс). Порог обязательной регистрации — 10 000 МРП (${(10000*MRP).toLocaleString('ru-RU')} ₸).</div>
+      <div class="note">📄 <a href="/kalkulyator-nds" style="color:var(--accent)">Подробная статья: как считать НДС в Казахстане →</a></div></div>`;
+  }else if(t==='mortgage'){
+    b.innerHTML=`<div class="box"><h3>Ипотечный калькулятор</h3>
+      <div class="row">
+        <div><label class="f">Стоимость жилья, ₸</label><input id="mkS" type="number" value="25000000"></div>
+        <div><label class="f">Первый взнос, ₸</label><input id="mkD" type="number" value="5000000"></div>
+      </div>
+      <div class="row">
+        <div><label class="f">Ставка, % годовых</label><input id="mkR" type="number" value="7"></div>
+        <div><label class="f">Срок, лет</label><input id="mkY" type="number" value="20"></div>
+      </div>
+      <button class="btn" onclick="calcMortgage()">Рассчитать</button>
+      <div id="mkRes"></div>
+      <div class="note">Аннуитет. Для программ «7-20-25», Отбасы и др. подставь их ставку и срок.</div>
+      <div class="note">📄 <a href="/ipotechnyy-kalkulyator" style="color:var(--accent)">Статья: ипотека в Казахстане →</a></div></div>`;
+  }else if(t==='bmi'){
+    b.innerHTML=`<div class="box"><h3>Индекс массы тела (ИМТ)</h3>
+      <div class="row">
+        <div><label class="f">Рост, см</label><input id="bmiH" type="number" value="175"></div>
+        <div><label class="f">Вес, кг</label><input id="bmiW" type="number" value="75"></div>
+      </div>
+      <button class="btn" onclick="calcBMI()">Посчитать</button>
+      <div id="bmiRes"></div>
+      <div class="note">Ориентир, не медицинский диагноз. 📄 <a href="/kalkulyator-imt" style="color:var(--accent)">Статья про ИМТ →</a></div></div>`;
+  }else if(t==='cal'){
+    b.innerHTML=`<div class="box"><h3>Калории и БЖУ (норма в день)</h3>
+      <div class="row3">
+        <div><label class="f">Пол</label><select id="cPol"><option value="m">Муж.</option><option value="f">Жен.</option></select></div>
+        <div><label class="f">Возраст</label><input id="cAge" type="number" value="30"></div>
+        <div><label class="f">Активность</label><select id="cAct"><option value="1.2">Низкая</option><option value="1.375">Лёгкая</option><option value="1.55" selected>Средняя</option><option value="1.725">Высокая</option></select></div>
+      </div>
+      <div class="row">
+        <div><label class="f">Рост, см</label><input id="cH" type="number" value="175"></div>
+        <div><label class="f">Вес, кг</label><input id="cW" type="number" value="75"></div>
+      </div>
+      <button class="btn" onclick="calcCalories()">Рассчитать</button>
+      <div id="cRes"></div>
+      <div class="note">Формула Миффлина-Сан Жеора. 📄 <a href="/kalkulyator-kalorij" style="color:var(--accent)">Статья про калории и БЖУ →</a></div></div>`;
+  }
+}
+function calcZP(){
+  const g=+$('#zpG').value||0;
+  const dedMrp=+($('#zpDed')?$('#zpDed').value:30);
+  const mode=$('#zpMode')?$('#zpMode').value:'our';
+  const pensioner=dedMrp===14;
+  const capOPV=50*MZP, capVO=20*MZP;
+  const opvS=pensioner?0:Math.min(g,capOPV)*0.10;
+  const voS =pensioner?0:Math.min(g,capVO)*0.02;
+  const ded=dedMrp*MRP;
+  let base=g-opvS-voS-ded; if(base<0)base=0;
+  const hiM=IPN_HI_YEAR_MRP*MRP/12;
+  const ipnS=base<=hiM? base*0.10 : hiM*0.10+(base-hiM)*0.15;
+  const net=g-opvS-voS-ipnS;
+  // работодатель сверху
+  let opvr=0,so=0,osms=0,sn=0;
+  if(!pensioner){
+    opvr=Math.min(g,capOPV)*0.035;
+    const soBase=Math.min(Math.max(g-opvS,MZP),7*MZP); so=soBase*0.05;
+    osms=Math.min(g,10*MZP)*0.03;
+    if(mode==='our'){ const snBase=Math.max(g-opvS-voS,14*MRP); sn=Math.max(snBase*0.06-so,0); }
+  }
+  const cost=g+opvr+so+osms+sn;
+  const hi = base>hiM? `<div class="note">⚠️ Доход превысил порог — часть ИПН посчитана по ставке 15% (свыше 8500 МРП/год).</div>`:'';
+  $('#zpRes').innerHTML=`<div class="res"><div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:.3px;margin-bottom:4px">Удержания с работника</div><table>
+    <tr><td>ОПВ 10%</td><td style="text-align:right">−${fmt(opvS)} ₸</td></tr>
+    <tr><td>ВОСМС 2%</td><td style="text-align:right">−${fmt(voS)} ₸</td></tr>
+    <tr><td>ИПН ${base>hiM?'10/15%':'10%'} (вычет ${dedMrp} МРП)</td><td style="text-align:right">−${fmt(ipnS)} ₸</td></tr>
+    <tr><td><b>На руки</b></td><td style="text-align:right"><b class="big">${fmt(net)} ₸</b></td></tr>
+  </table>
+  <div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:.3px;margin:14px 0 4px">Платит работодатель сверх оклада</div><table>
+    <tr><td>ОПВР 3,5%</td><td style="text-align:right">${fmt(opvr)} ₸</td></tr>
+    <tr><td>СО 5%</td><td style="text-align:right">${fmt(so)} ₸</td></tr>
+    <tr><td>ОСМС 3%</td><td style="text-align:right">${fmt(osms)} ₸</td></tr>
+    <tr><td>СН ${mode==='our'?'6% (−СО)':'(упрощёнка — 0)'}</td><td style="text-align:right">${fmt(sn)} ₸</td></tr>
+    <tr><td><b>Стоимость сотрудника</b></td><td style="text-align:right"><b>${fmt(cost)} ₸</b></td></tr>
+  </table></div>${hi}`;
+}
+function calcCredit(){
+  const S=+$('#crS').value, r=(+$('#crR').value)/12/100, n=+$('#crN').value;
+  const m = r===0? S/n : S*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1);
+  const total=m*n, over=total-S;
+  let rows='', bal=S;
+  for(let i=1;i<=n;i++){const int=bal*r, prin=m-int; bal-=prin; rows+=`<tr><td>${i}</td><td style="text-align:right">${fmt(m)}</td><td style="text-align:right">${fmt(prin)}</td><td style="text-align:right">${fmt(int)}</td><td style="text-align:right">${fmt(Math.max(bal,0))}</td></tr>`;}
+  $('#crRes').innerHTML=`<div class="res"><div class="big">Платёж: ${fmt(m)} ₸ / мес</div>
+    Переплата: ${fmt(over)} ₸ · Всего выплат: ${fmt(total)} ₸</div>
+    <details style="margin-top:12px"><summary class="muted" style="cursor:pointer">График платежей</summary>
+    <table style="margin-top:8px"><tr><th>№</th><th style="text-align:right">Платёж</th><th style="text-align:right">Долг</th><th style="text-align:right">%</th><th style="text-align:right">Остаток</th></tr>${rows}</table></details>`;
+}
+function calcDep(){
+  const S=+$('#dpS').value, r=(+$('#dpR').value)/100, n=+$('#dpN').value, cap=+$('#dpC').value;
+  let end;
+  if(cap){const mr=r/12; end=S*Math.pow(1+mr,n);} else {end=S*(1+r*n/12);}
+  $('#dpRes').innerHTML=`<div class="res"><div class="big">Итог: ${fmt(end)} ₸</div>Доход: ${fmt(end-S)} ₸ за ${n} мес</div>`;
+}
+function calcNDS(){
+  const s=+$('#ndsS').value||0, rate=+($('#ndsR')?$('#ndsR').value:NDS), k=rate/100;
+  $('#ndsRes').innerHTML=`<div class="res">
+    Начислить ${rate}% сверху: <b>${fmt(s*(1+k))} ₸</b> (НДС ${fmt(s*k)} ₸)<br>
+    Выделить ${rate}% из суммы: <b>${fmt(s/(1+k)*k)} ₸</b> (без НДС ${fmt(s/(1+k))} ₸)</div>`;
+}
+function calcMortgage(){
+  const S=+$('#mkS').value-+$('#mkD').value, r=(+$('#mkR').value)/12/100, n=(+$('#mkY').value)*12;
+  if(S<=0){$('#mkRes').innerHTML='<div class="res bad">Первый взнос больше стоимости</div>';return;}
+  const m=r===0?S/n:S*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1), total=m*n;
+  $('#mkRes').innerHTML=`<div class="res"><div class="big">Платёж: ${fmt(m)} ₸ / мес</div>
+    Сумма кредита: ${fmt(S)} ₸ · Переплата: ${fmt(total-S)} ₸ · Всего: ${fmt(total)} ₸ за ${+$('#mkY').value} лет</div>`;
+}
+function calcBMI(){
+  const h=(+$('#bmiH').value)/100, w=+$('#bmiW').value; const b=w/(h*h);
+  let cat,cls; if(b<18.5){cat='недостаток веса';cls='bad';}else if(b<25){cat='норма';cls='ok';}else if(b<30){cat='избыток';cls='bad';}else{cat='ожирение';cls='bad';}
+  $('#bmiRes').innerHTML=`<div class="res ${cls}"><div class="big">ИМТ ${b.toFixed(1)}</div>${cat}</div>`;
+}
+function calcCalories(){
+  const pol=$('#cPol').value, age=+$('#cAge').value, act=+$('#cAct').value, h=+$('#cH').value, w=+$('#cW').value;
+  let bmr=10*w+6.25*h-5*age+(pol==='m'?5:-161);
+  const tdee=bmr*act;
+  $('#cRes').innerHTML=`<div class="res"><div class="big">${fmt(Math.round(tdee))} ккал/день</div>
+    Белки ~${Math.round(tdee*0.3/4)} г · Жиры ~${Math.round(tdee*0.3/9)} г · Углеводы ~${Math.round(tdee*0.4/4)} г<br>
+    <span class="muted">Похудение: −15% (${fmt(Math.round(tdee*0.85))}) · Набор: +15% (${fmt(Math.round(tdee*1.15))})</span></div>`;
+}
+
+/* ---- CHECKS ---- */
+function renderChecks(c){
+  c.innerHTML=`<h1 class="ttl">Проверки и статусы</h1><p class="sub">ИИН/БИН, IMEI, почта, телефон — проверка прямо в браузере, без отправки данных</p>
+  <div class="grid2">
+   <div class="box"><h3>ИИН / БИН (контрольный разряд)</h3>
+     <label class="f">12 цифр</label><input id="iin" maxlength="12" placeholder="XXXXXXXXXXXX" oninput="chkIIN()">
+     <div id="iinRes"></div>
+     <div class="note">Проверяется длина, дата (для ИИН) и контрольная цифра по алгоритму РК.</div>
+     <div class="note">📄 <a href="/proverka-iin-bin" style="color:var(--accent)">Статья: структура ИИН/БИН →</a></div></div>
+   <div class="box"><h3>IMEI (алгоритм Луна)</h3>
+     <label class="f">15 цифр</label><input id="imei" maxlength="15" oninput="chkIMEI()">
+     <div id="imeiRes"></div></div>
+   <div class="box"><h3>E-mail</h3>
+     <label class="f">Адрес</label><input id="mail" oninput="chkMail()">
+     <div id="mailRes"></div></div>
+   <div class="box"><h3>Телефон (KZ)</h3>
+     <label class="f">Номер</label><input id="phone" placeholder="+7 701 …" oninput="chkPhone()">
+     <div id="phoneRes"></div></div>
+  </div>`;
+}
+function iinChecksum(d){
+  const w1=[1,2,3,4,5,6,7,8,9,10,11], w2=[3,4,5,6,7,8,9,10,11,1,2];
+  let s=0; for(let i=0;i<11;i++)s+=d[i]*w1[i]; let c=s%11;
+  if(c===10){s=0;for(let i=0;i<11;i++)s+=d[i]*w2[i];c=s%11;if(c===10)return -1;}
+  return c;
+}
+function chkIIN(){
+  const v=$('#iin').value.replace(/\D/g,''); const r=$('#iinRes');
+  if(v.length<12){r.innerHTML='';return;}
+  const d=v.split('').map(Number); const cs=iinChecksum(d);
+  const okCs = cs!==-1 && cs===d[11];
+  const mm=+v.slice(2,4), dd=+v.slice(4,6); const dateOk = mm>=1&&mm<=12&&dd>=1&&dd<=31;
+  if(okCs&&dateOk){
+    const c=+v[6]; let info='';
+    if(c>=1&&c<=6){
+      const cent=c<=2?1800:(c<=4?1900:2000), year=cent+ +v.slice(0,2), sex=(c%2)?'Мужской':'Женский';
+      info=`<table style="margin-top:8px"><tr><td>Тип</td><td style="text-align:right"><b>ИИН (физлицо)</b></td></tr><tr><td>Дата рождения</td><td style="text-align:right"><b>${String(dd).padStart(2,'0')}.${String(mm).padStart(2,'0')}.${year}</b></td></tr><tr><td>Пол</td><td style="text-align:right"><b>${sex}</b></td></tr></table>`;
+    }else{
+      const ty={4:'ТОО/АО-резидент',5:'нерезидент',6:'ИП/КХ'}[+v[4]]||'юрлицо/ИП';
+      info=`<table style="margin-top:8px"><tr><td>Тип</td><td style="text-align:right"><b>БИН (${ty})</b></td></tr></table>`;
+    }
+    r.innerHTML=`<div class="res ok">✅ Номер корректен по контрольной цифре.${info}</div>
+      <div class="note">Проверить в реестрах: <a href="https://kgd.gov.kz/ru/app/culs-taxpayer-search-web" target="_blank" rel="noopener">КГД (налогоплательщик)</a> · <a href="https://stat.gov.kz" target="_blank" rel="noopener">Бюро нацстатистики</a> · <a href="https://egov.kz" target="_blank" rel="noopener">eGov</a></div>`;
+  }else{
+    r.innerHTML=`<div class="res bad">❌ Неверно${cs!==-1&&cs!==d[11]?' (контрольная цифра не сходится)':''}${!dateOk?' / дата некорректна':''}.</div>`;
+  }
+}
+function chkIMEI(){
+  const v=$('#imei').value.replace(/\D/g,''); const r=$('#imeiRes');
+  if(v.length<15){r.innerHTML='';return;}
+  let sum=0;
+  for(let i=0;i<15;i++){let n=+v[i]; if(i%2===1){n*=2; if(n>9)n-=9;} sum+=n;}
+  r.innerHTML = sum%10===0? `<div class="res ok">✅ IMEI проходит проверку Луна.</div>`:`<div class="res bad">❌ IMEI не проходит проверку.</div>`;
+}
+function chkMail(){
+  const v=$('#mail').value.trim();
+  const ok=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+  $('#mailRes').innerHTML=v? (ok?'<div class="res ok">✅ Формат корректный.</div>':'<div class="res bad">❌ Неверный формат.</div>'):'';
+}
+function chkPhone(){
+  const v=$('#phone').value.replace(/\D/g,'');
+  const ok=/^(7|8)7\d{9}$/.test(v);
+  $('#phoneRes').innerHTML=v? (ok?`<div class="res ok">✅ Похоже на казахстанский номер: +7 ${v.slice(1,4)} ${v.slice(4,7)} ${v.slice(7)}</div>`:'<div class="res bad">❌ Не похоже на номер KZ (нужно 11 цифр, 87xx / +77xx).</div>'):'';
+}
+
+/* ---- GOV REGISTRIES (data.egov.kz via /api/egov proxy) ---- */
+const GOV_SERVICES=[
+  {k:'company',ico:'🏢',t:'Компания по БИН',d:'Название, адрес, ОКЭД, статус юрлица',ph:'БИН (12 цифр)',ds:'gbd_ul',v:'v2',mode:'bin',page:'/proverka-kompanii-po-bin'},
+  {k:'debt',ico:'⚖️',t:'Долги по исполнительным производствам',d:'Проверка должника по ИИН/БИН (ЧСИ)',ph:'ИИН или БИН',ds:'reestr_dolzh_po_isp_pr',v:'',mode:'search',page:'/proverka-dolgov'},
+  {k:'bankrupt',ico:'📉',t:'Банкроты и несостоятельные должники',d:'Реестр несостоятельных должников',ph:'ИИН/БИН или имя',ds:'darmensiz_boryshkerlerdin_tizi3',v:'',mode:'search',page:'/bankroty'},
+  {k:'customs',ico:'🛃',t:'Должники по таможенным платежам',d:'Непогашенная задолженность по таможне',ph:'БИН или наименование',ds:'01102016_zhylgy_kezenine_tuy',v:'',mode:'search',page:'/tamozhennye-dolzhniki'},
+  {k:'med',ico:'🏥',t:'Медорганизации рядом',d:'Поликлиники и больницы по вашим координатам',ph:'',ds:'medorg',v:'v1',mode:'geo',page:'/medorganizacii'},
+  {k:'drug',ico:'💊',t:'Реестр лекарств',d:'Госреестр лекарственных средств РК',ph:'Название препарата',ds:'gosudarstvenniy_reestr_lekarst',v:'',mode:'search',page:'/reestr-lekarstv'},
+  {k:'oked',ico:'🗂️',t:'Классификаторы (ОКЭД/КАТО)',d:'Поиск по видам деятельности и территориям',ph:'Код или слово',ds:'mugedekter_kongil',v:'',mode:'search'},
+  {k:'lawyer',ico:'👨‍⚖️',t:'Адвокаты',d:'Список адвокатов РК',ph:'Имя или регион',ds:'advokattar_tizimi14',v:'',mode:'search',page:'/spisok-advokatov'},
+];
+function renderGov(c){
+  c.innerHTML=`<h1 class="ttl">Госреестры Казахстана</h1>
+   <p class="sub">Официальные открытые данные <b>data.egov.kz</b> — просто и кликабельно, без мудрёного интерфейса оригинала</p>
+   <div id="govSetup"></div>
+   <div class="cards" id="govCards">
+     ${GOV_SERVICES.map(s=>`<div class="card" style="cursor:pointer" onclick="openGov('${s.k}')"><div class="v" style="font-size:26px">${s.ico}</div><div style="font-weight:700;margin-top:6px">${s.t}</div><div class="d">${s.d}</div></div>`).join('')}
+   </div>
+   <div id="govTool" style="margin-top:16px"></div>`;
+  checkGovKey();
+}
+async function checkGovKey(){
+  const r=await getJSON('/api/egov?ds=gbd_ul&v=v2&source='+encodeURIComponent('{"size":1}'));
+  const box=$('#govSetup');
+  if(r&&r.error==='no_key'){
+    box.innerHTML=`<div class="box" style="border-color:var(--warn)"><h3>⚙️ Нужен бесплатный ключ egov (один раз)</h3>
+      <ol style="margin:0;padding-left:20px;line-height:1.7;font-size:14px">
+        <li>Зайди на <a href="https://data.egov.kz" target="_blank" rel="noopener">data.egov.kz</a> → «Кіру», авторизуйся через ЭЦП.</li>
+        <li>В личном кабинете сгенерируй <b>API-ключ</b>.</li>
+        <li>Cloudflare → проект toolo-kz → <b>Settings → Variables and Secrets</b> → добавь переменную <code>EGOV_API_KEY</code> со значением ключа.</li>
+        <li>Сделай новый деплой — и все сервисы ниже оживут.</li>
+      </ol>
+      <div class="note">Ключ хранится на сервере Cloudflare, в код сайта не попадает.</div></div>`;
+  }else if(r===null){
+    box.innerHTML=`<div class="note">⚠️ В превью на claude.ai серверный прокси недоступен. На хостинге Cloudflare госреестры заработают.</div>`;
+  }
+}
+function openGov(k){
+  const s=GOV_SERVICES.find(x=>x.k===k); const box=$('#govTool');
+  if(s.mode==='geo'){
+    box.innerHTML=`<div class="box"><h3>${s.ico} ${s.t}</h3>
+      <button class="btn" onclick="govGeo('${k}')">📍 Найти рядом со мной</button>
+      <div id="govRes" style="margin-top:12px"></div>
+      ${s.page?`<div class="note" style="margin-top:10px">📄 <a href="${s.page}" style="color:var(--accent)">Подробная страница →</a></div>`:''}</div>`;
+  }else{
+    box.innerHTML=`<div class="box"><h3>${s.ico} ${s.t}</h3>
+      <label class="f">${s.ph}</label>
+      <input id="govQ" placeholder="${s.ph}" onkeydown="if(event.key==='Enter')runGov('${k}')">
+      <button class="btn" onclick="runGov('${k}')">Найти</button>
+      <div id="govRes" style="margin-top:12px"></div>
+      ${s.page?`<div class="note" style="margin-top:10px">📄 <a href="${s.page}" style="color:var(--accent)">Подробная страница с описанием →</a></div>`:''}</div>`;
+  }
+  box.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function renderEgovResult(data){
+  const box=$('#govRes'); if(!box)return;
+  if(data===null){box.innerHTML=OFFLINE_NOTE;return;}
+  if(data.error==='no_key'){box.innerHTML='<div class="res bad">Сначала добавь API-ключ egov (инструкция вверху).</div>';return;}
+  if(data.error){box.innerHTML='<div class="res bad">Ошибка: '+(data.message||data.error)+'</div>';return;}
+  const arr=Array.isArray(data)?data:(data.items||data.response||[]);
+  if(!arr.length){box.innerHTML='<div class="res">Ничего не найдено по этому запросу.</div>';return;}
+  const keys=[...new Set(arr.flatMap(o=>Object.keys(o)))].slice(0,8);
+  const rows=arr.slice(0,15).map(o=>`<tr>${keys.map(k=>`<td>${o[k]==null?'':String(o[k])}</td>`).join('')}</tr>`).join('');
+  box.innerHTML=`<div class="res ok" style="margin-bottom:8px">Найдено записей: ${arr.length}</div>
+    <div style="overflow:auto"><table><tr>${keys.map(k=>`<th>${k}</th>`).join('')}</tr>${rows}</table></div>`;
+}
+async function runGov(k){
+  const s=GOV_SERVICES.find(x=>x.k===k), q=$('#govQ').value.trim();
+  if(!q){return;}
+  $('#govRes').innerHTML='<div class="res">Запрос к реестру…</div>';
+  let source;
+  if(s.mode==='bin'){ source={size:5,query:{match:{bin:q.replace(/\D/g,'')}}}; }
+  else { source={size:20,query:{match:{_all:q}}}; }
+  const d=await getJSON('/api/egov?ds='+s.ds+(s.v?'&v='+s.v:'')+'&source='+encodeURIComponent(JSON.stringify(source)),12000);
+  renderEgovResult(d);
+}
+function govGeo(k){
+  const s=GOV_SERVICES.find(x=>x.k===k);
+  $('#govRes').innerHTML='<div class="res">Определяю координаты…</div>';
+  const run=(lat,lon)=>{
+    const source={size:30,query:{filtered:{query:{match_all:{}},filter:{geo_distance:{distance:'15km',geoposition:{lat,lon}}}}},sort:[{_geo_distance:{geoposition:{lat,lon},order:'asc',unit:'km'}}]};
+    getJSON('/api/egov?ds='+s.ds+(s.v?'&v='+s.v:'')+'&source='+encodeURIComponent(JSON.stringify(source)),12000).then(renderEgovResult);
+  };
+  if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>run(p.coords.latitude,p.coords.longitude),()=>run(ASTANA.lat,ASTANA.lon),{timeout:7000});
+  else run(ASTANA.lat,ASTANA.lon);
+}
+
+/* ---- REFERENCE ---- */
+const KNP=[['010','Заработная плата'],['011','Компенсационные выплаты'],['012','Социальные пособия'],['019','Прочие выплаты работникам'],['021','Пенсионные выплаты'],['033','Объединённая пенсионная выплата'],['110','Налоги'],['119','Прочие платежи в бюджет'],['121','Таможенные платежи'],['341','Алименты'],['343','Удержания по исполнительным документам']];
+const KBK=[['101101','КПН с юридических лиц-резидентов'],['101201','КПН с юридических лиц-нерезидентов'],['101202','ИПН с доходов, облагаемых у источника'],['103101','Социальный налог'],['104309','Налог на транспортные средства с физлиц'],['105101','Налог на имущество юрлиц'],['105115','Земельный налог с физлиц']];
+const BANKS=[['HSBKKZKX','Народный банк (Halyk)'],['CASPKZKA','Kaspi Bank'],['TSESKZKA','ЦентрКредит (БЦК)'],['IRTYKZKA','ForteBank'],['HCSTKZKA','Отбасы банк'],['KINCKZKA','Bereke Bank'],['ALFAKZKA','Bank RBK'],['JSRBKZKA','Jusan Bank'],['EABRKZKA','Freedom Bank'],['ALMNKZKA','Alatau City Bank']];
+function renderRef(c){
+  c.innerHTML=`<h1 class="ttl">Справочники</h1><p class="sub">КНП, КБК, банки, базовые показатели и шаблоны</p>
+  <div class="tabs" id="rTabs">
+    <button class="on" data-t="base">Показатели 2026</button>
+    <button data-t="hist">История по годам</button>
+    <button data-t="knp">КНП</button>
+    <button data-t="kbk">КБК</button>
+    <button data-t="banks">Банки (BIC)</button>
+    <button data-t="tpl">Шаблоны</button>
+  </div><div id="rBody"></div>
+  <div class="note" style="margin-top:12px">📄 <a href="/spravochnik-knp-kbk" style="color:var(--accent)">Отдельная страница: справочник КНП, КБК и БИК банков →</a></div>`;
+  const tb=c.querySelectorAll('#rTabs button');
+  tb.forEach(b=>b.onclick=()=>{tb.forEach(x=>x.classList.remove('on'));b.classList.add('on');refTab(b.dataset.t);});
+  refTab('base');
+}
+function tbl(head,rows){return `<div class="box"><table><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;}
+function refTab(t){
+  const b=$('#rBody');
+  if(t==='base'){
+    b.innerHTML=`<div class="cards">
+      ${card('МРП','4 325 ₸','2026')}
+      ${card('МЗП','85 000 ₸','2026')}
+      ${card('Прожит. минимум','50 851 ₸','2026')}
+      ${card('НДС','16%','база · 5/10% льгот.')}
+      ${card('Базовый вычет ИПН','30 МРП','129 750 ₸/мес')}
+      ${card('Порог рег. по НДС','10 000 МРП','43 250 000 ₸')}
+      ${card('Базовая пенсия','35 596 ₸','2026')}
+    </div><div class="note">Данные на 2026 год (Закон РК № 239-VIII о бюджете, новый Налоговый кодекс). Обновляются в константах кода.</div>`;
+  }else if(t==='hist'){
+    const H=[['2026','4 325','85 000','16%','50 851'],['2025','3 932','85 000','12%','43 407'],['2024','3 692','85 000','12%','43 407'],['2023','3 450','70 000','12%','40 567'],['2022','3 063','60 000','12%','36 018'],['2021','2 917','42 500','12%','34 302'],['2020','2 651','42 500','12%','32 668']];
+    b.innerHTML=tbl(['Год','МРП, ₸','МЗП, ₸','НДС','Прож. мин., ₸'],H)+`<div class="note">Динамика ключевых показателей РК. МРП и МЗП устанавливаются ежегодным законом о республиканском бюджете; НДС вырос с 12% до 16% с 2026 года.</div>`;
+  }else if(t==='knp') b.innerHTML=tbl(['КНП','Назначение'],KNP);
+  else if(t==='kbk') b.innerHTML=tbl(['КБК','Назначение'],KBK);
+  else if(t==='banks') b.innerHTML=tbl(['BIC','Банк'],BANKS);
+  else if(t==='tpl'){
+    const t1=`Прошу Вас произвести оплату по счёту №___ от __.__.2026 г. на сумму _______ тенге за _______.`;
+    b.innerHTML=`<div class="box"><h3>Письмо на оплату <button class="copy" onclick="copyTxt('tpl1')">Копировать</button></h3><textarea id="tpl1">${t1}</textarea></div>
+    <div class="box"><h3>Шапка АВР <button class="copy" onclick="copyTxt('tpl2')">Копировать</button></h3><textarea id="tpl2">АКТ выполненных работ (оказанных услуг) № ___ от __.__.2026 г.\nИсполнитель: ______ (БИН/ИИН ______)\nЗаказчик: ______ (БИН/ИИН ______)</textarea></div>
+    <div class="note">Полноценный генератор АВР/счёта в Word — в десктоп-версии «АвтоБух».</div>`;
+  }
+}
+function copyTxt(id){const t=$('#'+id); t.select(); navigator.clipboard&&navigator.clipboard.writeText(t.value).then(()=>{},()=>{});}
+
+/* ---- TEXT ---- */
+function renderText(c){
+  c.innerHTML=`<h1 class="ttl">Текст и язык</h1><p class="sub">Сумма прописью, транслитерация, калькулятор дат</p>
+  <div class="box"><h3>Сумма прописью (тенге)</h3>
+    <label class="f">Сумма</label><input id="numW" type="number" value="1557000" oninput="toWords()">
+    <div id="numWRes" class="res"></div>
+    <div class="note">📄 <a href="/summa-propisyu" style="color:var(--accent)">Статья: сумма прописью для документов →</a></div></div>
+  <div class="box"><h3>Транслитерация (кириллица → латиница)</h3>
+    <label class="f">Текст</label><textarea id="trIn" oninput="translit()">Құрметті әріптестер</textarea>
+    <div id="trRes" class="res"></div></div>
+  <div class="box"><h3>Калькулятор дат</h3>
+    <div class="row"><div><label class="f">От</label><input id="d1" type="date"></div><div><label class="f">До</label><input id="d2" type="date"></div></div>
+    <button class="btn" onclick="dateDiff()">Посчитать разницу</button>
+    <div id="dRes"></div></div>
+  <div class="box"><h3>Возраст и день недели</h3>
+    <label class="f">Дата рождения / дата</label><input id="bd" type="date" oninput="calcAge()">
+    <div id="bdRes" class="res"></div></div>
+  <div class="note">📄 Отдельные страницы: <a href="/summa-propisyu" style="color:var(--accent)">сумма прописью</a> · <a href="/transliteraciya" style="color:var(--accent)">транслитерация</a> · <a href="/kalkulyator-vozrasta" style="color:var(--accent)">калькулятор возраста</a></div>`;
+  toWords(); translit();
+}
+function calcAge(){
+  const v=$('#bd').value; if(!v){$('#bdRes').innerHTML='';return;}
+  const b=new Date(v), now=new Date();
+  let y=now.getFullYear()-b.getFullYear(), m=now.getMonth()-b.getMonth(), d=now.getDate()-b.getDate();
+  if(d<0)m--; if(m<0){y--;m+=12;}
+  const days=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'][b.getDay()];
+  $('#bdRes').innerHTML=`<div class="big">${y} лет ${Math.max(m,0)} мес</div>Это был(а): <b>${days}</b>`;
+}
+const ONES=['','один','два','три','четыре','пять','шесть','семь','восемь','девять'];
+const ONESF=['','одна','две','три','четыре','пять','шесть','семь','восемь','девять'];
+const TEENS=['десять','одиннадцать','двенадцать','тринадцать','четырнадцать','пятнадцать','шестнадцать','семнадцать','восемнадцать','девятнадцать'];
+const TENS=['','','двадцать','тридцать','сорок','пятьдесят','шестьдесят','семьдесят','восемьдесят','девяносто'];
+const HUND=['','сто','двести','триста','четыреста','пятьсот','шестьсот','семьсот','восемьсот','девятьсот'];
+function triple(n,f){let o=[];const h=Math.floor(n/100),r=n%100;if(h)o.push(HUND[h]);if(r>=10&&r<20)o.push(TEENS[r-10]);else{const t=Math.floor(r/10),u=r%10;if(t)o.push(TENS[t]);if(u)o.push((f?ONESF:ONES)[u]);}return o;}
+function plural(n,f){n=Math.abs(n)%100;if(n>=11&&n<=19)return f[2];n%=10;if(n===1)return f[0];if(n>=2&&n<=4)return f[1];return f[2];}
+function words(amount){
+  const t=Math.floor(amount), ti=Math.round((amount-t)*100);
+  let w=[];
+  if(t===0)w=['ноль'];
+  else{const mil=Math.floor(t/1e6),rem=t%1e6,th=Math.floor(rem/1e3),un=rem%1e3;
+    if(mil){w=w.concat(triple(mil,false));w.push(plural(mil,['миллион','миллиона','миллионов']));}
+    if(th){w=w.concat(triple(th,true));w.push(plural(th,['тысяча','тысячи','тысяч']));}
+    if(un)w=w.concat(triple(un,false));}
+  let s=w.filter(Boolean).join(' ');s=s.charAt(0).toUpperCase()+s.slice(1);
+  return `${s} тенге ${String(ti).padStart(2,'0')} тиын`;
+}
+function toWords(){const v=+$('#numW').value||0;$('#numWRes').textContent=words(v);}
+const TRMAP={'а':'a','ә':'a','б':'b','в':'v','г':'g','ғ':'g','д':'d','е':'e','ё':'yo','ж':'zh','з':'z','и':'i','й':'y','к':'k','қ':'q','л':'l','м':'m','н':'n','ң':'n','о':'o','ө':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ұ':'u','ү':'u','ф':'f','х':'h','һ':'h','ц':'ts','ч':'ch','ш':'sh','щ':'sch','ъ':'','ы':'y','і':'i','ь':'','э':'e','ю':'yu','я':'ya'};
+function translit(){const s=$('#trIn').value;let o='';for(const ch of s){const l=ch.toLowerCase();const m=TRMAP[l];if(m!==undefined){o+= ch===l?m:(m.charAt(0).toUpperCase()+m.slice(1));}else o+=ch;}$('#trRes').textContent=o;}
+function dateDiff(){const a=$('#d1').value,b=$('#d2').value;if(!a||!b){$('#dRes').innerHTML='<div class="res bad">Укажи обе даты</div>';return;}const diff=Math.round((new Date(b)-new Date(a))/864e5);$('#dRes').innerHTML=`<div class="res"><div class="big">${diff} дн.</div>≈ ${(diff/7).toFixed(1)} нед · ${(diff/30.44).toFixed(1)} мес</div>`;}
+
+/* ---- FINANCE ---- */
+function renderFinance(c){
+  c.innerHTML=`<h1 class="ttl">Финансы и рынки</h1><p class="sub">Курсы валют к тенге <span class="pill live">бесплатно</span></p>
+   <div class="grid2">
+     <div class="box"><h3>Валюты → тенге <span class="pill live">live</span></h3>
+       <table id="fxTbl"><tr><td class="muted">Загрузка…</td></tr></table></div>
+     <div class="box"><h3>Криптовалюты <span class="pill live">live</span></h3>
+       <table id="crTbl"><tr><td class="muted">Загрузка…</td></tr></table></div>
+   </div>
+   <div class="box"><h3>Драгметаллы <span class="pill live">live</span></h3>
+     <table id="mtTbl"><tr><td class="muted">Загрузка…</td></tr></table>
+     <div class="note">Цена за 1 грамм в тенге (мировая цена × курс USD/₸). Биржевой ориентир, не цена скупки.</div></div>
+   <div class="box"><h3>Калькулятор топлива (расход на поездку)</h3>
+     <div class="row3">
+       <div><label class="f">Расстояние, км</label><input id="fuKm" type="number" value="500" oninput="calcFuel()"></div>
+       <div><label class="f">Расход, л/100км</label><input id="fuC" type="number" value="8" oninput="calcFuel()"></div>
+       <div><label class="f">Цена за литр, ₸</label><input id="fuP" type="number" value="245" oninput="calcFuel()"></div>
+     </div>
+     <div id="fuRes" class="res"></div>
+     <div class="note">Нефть Brent/WTI и live-цены АЗС подключим отдельным источником — а расход на поездку считается здесь.</div></div>
+   <div id="fxNote"></div>`;
+  loadFX(); loadCrypto(); loadMetals(); calcFuel();
+}
+async function loadCrypto(){
+  const t=$('#crTbl');
+  const d=await getJSON('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,binancecoin,solana,ripple,the-open-network,dogecoin&vs_currencies=usd&include_24hr_change=true');
+  if(d&&d.bitcoin){
+    const rows=[['bitcoin','BTC'],['ethereum','ETH'],['binancecoin','BNB'],['solana','SOL'],['ripple','XRP'],['the-open-network','TON'],['dogecoin','DOGE']];
+    t.innerHTML=`<tr><th>Монета</th><th style="text-align:right">USD</th><th style="text-align:right">24ч</th></tr>`+
+      rows.filter(r=>d[r[0]]).map(r=>{const o=d[r[0]],ch=o.usd_24h_change||0;return `<tr><td>${r[1]}</td><td style="text-align:right">$${fmt(o.usd)}</td><td style="text-align:right;color:${ch>=0?'var(--ok)':'var(--bad)'}">${ch>=0?'+':''}${ch.toFixed(1)}%</td></tr>`;}).join('');
+  }else{t.innerHTML='<tr><td class="muted">Нет данных</td></tr>';}
+}
+async function loadMetals(){
+  const t=$('#mtTbl');
+  const fx=await getJSON('https://open.er-api.com/v6/latest/USD');
+  const kzt=fx&&fx.rates?fx.rates.KZT:null;
+  const g=await getJSON('https://api.gold-api.com/price/XAU');
+  const s=await getJSON('https://api.gold-api.com/price/XAG');
+  if(kzt&&g&&g.price){
+    const perG=oz=>oz/31.1035*kzt;
+    let rows=`<tr><th>Металл</th><th style="text-align:right">₸ / грамм</th></tr>`;
+    rows+=`<tr><td>Золото (XAU)</td><td style="text-align:right">${fmt(perG(g.price))}</td></tr>`;
+    if(s&&s.price)rows+=`<tr><td>Серебро (XAG)</td><td style="text-align:right">${fmt(perG(s.price))}</td></tr>`;
+    t.innerHTML=rows;
+  }else{t.innerHTML='<tr><td class="muted">Источник недоступен</td></tr>';}
+}
+function calcFuel(){
+  const km=+$('#fuKm').value||0, c=+$('#fuC').value||0, p=+$('#fuP').value||0;
+  const liters=km*c/100, cost=liters*p;
+  const el=$('#fuRes'); if(el)el.innerHTML=`<div class="big">${fmt(cost)} ₸</div>Нужно ${fmt(liters)} л на ${fmt(km)} км`;
+}
+async function loadFX(){
+  const fx=await getJSON('https://open.er-api.com/v6/latest/USD');
+  const t=$('#fxTbl');
+  if(fx&&fx.rates&&fx.rates.KZT){
+    const kzt=fx.rates.KZT, list=['USD','EUR','RUB','CNY','TRY','GBP','AED','KGS','UZS'];
+    t.innerHTML=`<tr><th>Валюта</th><th style="text-align:right">1 ед. → ₸</th></tr>`+
+      list.map(cu=>`<tr><td>${cu}</td><td style="text-align:right">${cu==='USD'?fmt(kzt):fmt(kzt/fx.rates[cu])}</td></tr>`).join('');
+  }else{t.innerHTML=`<tr><td class="muted">Нет данных</td></tr>`;$('#fxNote').innerHTML=OFFLINE_NOTE;}
+}
+
+/* ---- ISLAM ---- */
+const KZ_CITIES={'Астана':[51.1605,71.4704],'Алматы':[43.2389,76.8897],'Шымкент':[42.3,69.59],'Актобе':[50.2797,57.2072],'Караганда':[49.806,73.0858],'Тараз':[42.9,71.3667],'Павлодар':[52.2873,76.9674],'Усть-Каменогорск':[49.9489,82.6279],'Семей':[50.4111,80.2275],'Атырау':[47.0945,51.9238],'Костанай':[53.2144,63.6246],'Кызылорда':[44.8488,65.4823],'Уральск':[51.2333,51.3667],'Петропавловск':[54.8667,69.15],'Актау':[43.65,51.1667],'Туркестан':[43.2973,68.2517],'Кокшетау':[53.2833,69.3833],'Талдыкорган':[45.0156,78.3739]};
+function renderIslam(c){
+  c.innerHTML=`<h1 class="ttl">Ислам</h1><p class="sub">Время намаза и направление киблы по всему Казахстану</p>
+   <div class="grid2">
+     <div class="box"><h3>Время намаза <span class="pill live">бесплатно</span></h3>
+       <label class="f">Город</label>
+       <select id="namazCity" onchange="loadNamaz();setQiblaCity()">${Object.keys(KZ_CITIES).map(c=>`<option>${c}</option>`).join('')}</select>
+       <div id="namaz" class="muted" style="margin-top:12px">Загрузка…</div>
+       <div class="note" id="namazDate"></div></div>
+     <div class="box"><h3>Кибла — компас 🧭</h3>
+       <div id="kiblaInfo" class="muted">Определяю направление…</div>
+       <div id="compassWrap" style="position:relative;width:220px;height:220px;margin:14px auto">
+         <div id="rose" style="position:absolute;inset:0;transition:transform .12s linear"></div>
+         <div style="position:absolute;top:-6px;left:50%;transform:translateX(-50%);font-size:22px;color:var(--accent);line-height:1">▼</div>
+       </div>
+       <button class="btn" style="width:100%;margin-top:0" onclick="enableCompass()">Включить компас телефона</button>
+       <div id="kiblaMap" style="height:180px;border-radius:10px;margin-top:12px;background:var(--bg)"></div>
+       <div class="note" id="kiblaNote">Поверни телефон так, чтобы зелёная метка 🕋 совпала со стрелкой ▼ наверху — это и есть направление на Каабу.</div></div>
+   </div>
+   <div class="note" style="margin-top:12px">📄 Отдельные страницы: <a href="/vremya-namaza" style="color:var(--accent)">время намаза</a> · <a href="/napravlenie-kibly" style="color:var(--accent)">направление киблы</a></div>`;
+  loadNamaz(); initKibla();
+}
+async function loadNamaz(){
+  const city=$('#namazCity')?$('#namazCity').value:'Астана';
+  const d=await getJSON(`https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(city)}&country=Kazakhstan&method=2`);
+  const box=$('#namaz');
+  if(d&&d.data&&d.data.timings){
+    const tm=d.data.timings, keys=[['Fajr','Таң (Фаджр)'],['Sunrise','Күн шығу'],['Dhuhr','Бесін (Зухр)'],['Asr','Екінді (Аср)'],['Maghrib','Ақшам (Магриб)'],['Isha','Құптан (Иша)']];
+    box.innerHTML='<table>'+keys.map(k=>`<tr><td>${k[1]}</td><td style="text-align:right"><b>${tm[k[0]]}</b></td></tr>`).join('')+'</table>';
+    if(d.data.date&&d.data.date.hijri){const h=d.data.date.hijri;$('#namazDate').textContent=`${h.day} ${h.month.ru||h.month.en} ${h.year} г. хиджры · метод: Исламский союз`;}
+  }else box.innerHTML=OFFLINE_NOTE;
+}
+let QIBLA={bearing:0,dist:0,lat:ASTANA.lat,lon:ASTANA.lon};
+function initKibla(){
+  setQibla(ASTANA.lat,ASTANA.lon);
+  if(navigator.geolocation){navigator.geolocation.getCurrentPosition(p=>setQibla(p.coords.latitude,p.coords.longitude),()=>{},{timeout:6000});}
+}
+function setQiblaCity(){const c=$('#namazCity').value, k=KZ_CITIES[c]; if(k)setQibla(k[0],k[1]);}
+function setQibla(lat,lon){
+  const toR=x=>x*Math.PI/180,toD=x=>x*180/Math.PI;
+  const dLon=toR(MECCA.lon-lon),l1=toR(lat),l2=toR(MECCA.lat);
+  let b=toD(Math.atan2(Math.sin(dLon),Math.cos(l1)*Math.tan(l2)-Math.sin(l1)*Math.cos(dLon)));b=(b+360)%360;
+  const R=6371,dLat=toR(MECCA.lat-lat),a=Math.sin(dLat/2)**2+Math.cos(l1)*Math.cos(l2)*Math.sin(dLon/2)**2;
+  const dist=R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+  QIBLA={bearing:b,dist,lat,lon};
+  const ki=$('#kiblaInfo'); if(ki)ki.innerHTML=`<div class="big">${b.toFixed(1)}° от севера</div>До Каабы ≈ ${fmt(Math.round(dist))} км`;
+  drawRose(0); drawKiblaMap();
+}
+function ptC(a,r){const t=a*Math.PI/180;return [100+r*Math.sin(t),100-r*Math.cos(t)];}
+function drawRose(heading){
+  const rose=$('#rose'); if(!rose)return;
+  rose.style.transform=`rotate(${-heading}deg)`;
+  const q=QIBLA.bearing, [qx,qy]=ptC(q,76);
+  const dirs=[['С',0,'var(--bad)'],['В',90,'var(--muted)'],['Ю',180,'var(--muted)'],['З',270,'var(--muted)']];
+  let ticks='';for(let a=0;a<360;a+=30){const [x1,y1]=ptC(a,96),[x2,y2]=ptC(a,86);ticks+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--line)" stroke-width="2"/>`;}
+  const labels=dirs.map(d=>{const [x,y]=ptC(d[1],68);return `<text x="${x}" y="${y+6}" text-anchor="middle" font-size="18" font-weight="800" fill="${d[2]}">${d[0]}</text>`;}).join('');
+  rose.innerHTML=`<svg viewBox="0 0 200 200" width="100%" height="100%">
+    <circle cx="100" cy="100" r="96" fill="var(--panel)" stroke="var(--line)" stroke-width="2"/>
+    ${ticks}${labels}
+    <line x1="100" y1="100" x2="${qx}" y2="${qy}" stroke="var(--ok)" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="${qx}" cy="${qy}" r="13" fill="var(--ok)"/>
+    <text x="${qx}" y="${qy+5}" text-anchor="middle" font-size="14">🕋</text>
+    <circle cx="100" cy="100" r="5" fill="var(--muted)"/>
+  </svg>`;
+}
+function enableCompass(){
+  const note=$('#kiblaNote');
+  const handler=e=>{let h=(e.webkitCompassHeading!=null)?e.webkitCompassHeading:(e.alpha!=null?360-e.alpha:null); if(h!=null)drawRose(h);};
+  if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
+    DeviceOrientationEvent.requestPermission().then(s=>{if(s==='granted'){window.addEventListener('deviceorientation',handler,true);note.textContent='Компас включён — поворачивай телефон, следи за меткой 🕋.';}else note.textContent='Доступ к компасу не разрешён в настройках браузера.';}).catch(()=>note.textContent='Компас недоступен на этом устройстве.');
+  }else if('ondeviceorientationabsolute' in window){window.addEventListener('deviceorientationabsolute',handler,true);note.textContent='Компас включён — поворачивай телефон.';}
+  else if('ondeviceorientation' in window){window.addEventListener('deviceorientation',handler,true);note.textContent='Компас включён — поворачивай телефон.';}
+  else note.textContent='На этом устройстве нет датчика компаса (обычно он есть на телефоне). Направление показано на карте ниже.';
+}
+function destPoint(lat,lon,brng,dkm){const R=6371,b=brng*Math.PI/180,l1=lat*Math.PI/180,o1=lon*Math.PI/180,dr=dkm/R;const l2=Math.asin(Math.sin(l1)*Math.cos(dr)+Math.cos(l1)*Math.sin(dr)*Math.cos(b));const o2=o1+Math.atan2(Math.sin(b)*Math.sin(dr)*Math.cos(l1),Math.cos(dr)-Math.sin(l1)*Math.sin(l2));return [l2*180/Math.PI,o2*180/Math.PI];}
+let KMAP=null;
+async function drawKiblaMap(){
+  const box=$('#kiblaMap'); if(!box)return;
+  try{
+    if(!window.L){
+      if(!document.querySelector('link[data-leaflet]')){const l=document.createElement('link');l.rel='stylesheet';l.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';l.setAttribute('data-leaflet','1');document.head.appendChild(l);}
+      await loadScript('https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js');
+    }
+    if(KMAP){KMAP.remove();KMAP=null;} box.innerHTML='';
+    const map=L.map(box,{zoomControl:false,attributionControl:false,dragging:true}).setView([QIBLA.lat,QIBLA.lon],5); KMAP=map;
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18}).addTo(map);
+    L.circleMarker([QIBLA.lat,QIBLA.lon],{radius:6,color:'#2563eb',fillColor:'#2563eb',fillOpacity:1}).addTo(map);
+    const end=destPoint(QIBLA.lat,QIBLA.lon,QIBLA.bearing,600);
+    L.polyline([[QIBLA.lat,QIBLA.lon],end],{color:'#16a34a',weight:3}).addTo(map);
+    setTimeout(()=>map.invalidateSize(),250);
+  }catch(e){box.innerHTML='<div class="note" style="padding:12px">Мини-карта загрузится на хостинге (в превью внешние карты заблокированы). Направление киблы: <b>'+QIBLA.bearing.toFixed(1)+'°</b> от севера.</div>';}
+}
+
+/* ---- DOCS (PDF: images -> PDF, works in sandbox via jsPDF) ---- */
+function renderDocs(c){
+  c.innerHTML=`<h1 class="ttl">Документы (PDF)</h1><p class="sub">Собрать PDF из картинок — прямо в браузере, файлы никуда не уходят</p>
+   <div class="box"><h3>Картинки → PDF</h3>
+     <label class="f">Выбери изображения (JPG/PNG)</label><input id="imgs" type="file" accept="image/*" multiple>
+     <button class="btn" onclick="imgsToPDF()">Собрать PDF</button>
+     <div id="pdfRes" class="note"></div></div>
+   <div class="box"><h3>Объединить PDF в один файл</h3>
+     <label class="f">Выбери несколько PDF (по порядку)</label><input id="pdfs" type="file" accept="application/pdf" multiple>
+     <button class="btn" onclick="mergePDF()">Объединить</button>
+     <div id="mergeRes" class="note"></div>
+     <div class="note">Файлы объединяются прямо в браузере и никуда не отправляются.</div></div>`;
+}
+async function mergePDF(){
+  const files=[...$('#pdfs').files]; const r=$('#mergeRes');
+  if(files.length<2){r.textContent='Выбери минимум два PDF.';return;}
+  r.textContent='Объединяю…';
+  try{
+    await loadScript('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js');
+    const out=await PDFLib.PDFDocument.create();
+    for(const f of files){
+      const bytes=await f.arrayBuffer();
+      const src=await PDFLib.PDFDocument.load(bytes,{ignoreEncryption:true});
+      const pages=await out.copyPages(src, src.getPageIndices());
+      pages.forEach(p=>out.addPage(p));
+    }
+    const merged=await out.save();
+    const blob=new Blob([merged],{type:'application/pdf'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='merged.pdf'; a.click();
+    r.textContent='Готово — PDF объединён ('+files.length+' файлов).';
+  }catch(e){r.textContent='Не удалось объединить (возможно, файл защищён).';}
+}
+async function imgsToPDF(){
+  const files=[...$('#imgs').files]; const r=$('#pdfRes');
+  if(!files.length){r.textContent='Выбери хотя бы одну картинку.';return;}
+  if(!window.jspdf){r.textContent='Загрузка библиотеки…'; await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');}
+  const {jsPDF}=window.jspdf; const pdf=new jsPDF();
+  for(let i=0;i<files.length;i++){
+    const data=await readImg(files[i]);
+    if(i>0)pdf.addPage();
+    const w=pdf.internal.pageSize.getWidth(), h=pdf.internal.pageSize.getHeight();
+    pdf.addImage(data,'JPEG',10,10,w-20,h-20,undefined,'FAST');
+  }
+  pdf.save('toolo.pdf'); r.textContent='Готово — PDF собран ('+files.length+' стр.).';
+}
+function readImg(f){return new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(f);});}
+
+/* ---- AI ---- */
+function renderAI(c){
+  c.innerHTML=`<h1 class="ttl">ИИ-помощник</h1><p class="sub">Чат с твоей локальной моделью (LM Studio)</p>
+   <div class="box"><h3>Локальный чат</h3>
+     <div class="row"><div><label class="f">Адрес LM Studio</label><input id="aiUrl" value="http://127.0.0.1:1234/v1/chat/completions"></div>
+       <div><label class="f">Модель</label><input id="aiModel" value="local-model"></div></div>
+     <label class="f">Сообщение</label><textarea id="aiMsg">Привет! Кратко объясни, что такое ИИН.</textarea>
+     <button class="btn" onclick="aiSend()">Отправить</button>
+     <div id="aiRes"></div>
+     <div class="note">⚠️ Работает только когда toolo открыт <b>локально</b> (с твоего ПК) и в LM Studio включён локальный сервер. С адреса https (pages.dev) браузер блокирует обращение к http://127.0.0.1 — это защита, а не ошибка. Для локального запуска открой index.html у себя или запусти toolo на localhost.</div></div>`;
+}
+async function aiSend(){
+  const url=$('#aiUrl').value, model=$('#aiModel').value, msg=$('#aiMsg').value, r=$('#aiRes');
+  r.innerHTML='<div class="res">Думаю…</div>';
+  try{
+    const resp=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model,messages:[{role:'user',content:msg}],temperature:0.7,stream:false})});
+    const d=await resp.json();
+    const txt=(d.choices&&d.choices[0]&&d.choices[0].message)?d.choices[0].message.content:'(пустой ответ)';
+    r.innerHTML=`<div class="res">${txt.replace(/[<>]/g,m=>({'<':'&lt;','>':'&gt;'}[m]))}</div>`;
+  }catch(e){r.innerHTML='<div class="res bad">Не удалось подключиться к LM Studio. Проверь: он запущен, локальный сервер включён, адрес верный. Напоминание: с https-сайта обращение к http://127.0.0.1 блокируется браузером — открой toolo локально.</div>';}
+}
+
+/* ---- TRAVEL / SPORT (scaffold) ---- */
+const VISAFREE=[['🇷🇺 Россия','без визы, по удостоверению/паспорту'],['🇰🇬 Кыргызстан','без визы'],['🇺🇿 Узбекистан','без визы'],['🇹🇷 Турция','без визы до 30 дней'],['🇦🇪 ОАЭ','без визы до 30 дней'],['🇰🇷 Южная Корея','без визы до 30 дней'],['🇬🇪 Грузия','без визы до 1 года'],['🇷🇸 Сербия','без визы до 30 дней'],['🇲🇾 Малайзия','без визы до 30 дней'],['🇹🇭 Таиланд','без визы до 30 дней'],['🇨🇳 Китай','без визы до 30 дней'],['🇦🇲 Армения','без визы'],['🇦🇿 Азербайджан','без визы']];
+function renderTravel(c){
+  c.innerHTML=`<h1 class="ttl">Путешествия</h1><p class="sub">Конвертер валют, безвизовые страны, поиск билетов</p>
+   <div class="box"><h3>Конвертер валют <span class="pill live">live</span></h3>
+     <div class="row3">
+       <div><label class="f">Сумма</label><input id="cvAmt" type="number" value="100" oninput="convCur()"></div>
+       <div><label class="f">Из</label><select id="cvFrom" onchange="convCur()"></select></div>
+       <div><label class="f">В</label><select id="cvTo" onchange="convCur()"></select></div>
+     </div>
+     <div id="cvRes" class="res">Загрузка курсов…</div>
+     <div class="note" style="margin-top:10px">📄 <a href="/konverter-valyut" style="color:var(--accent)">Отдельная страница конвертера валют →</a></div></div>
+   <div class="box"><h3>Безвизовые страны для граждан Казахстана</h3>
+     ${tbl(['Страна','Условия'],VISAFREE)}
+     <div class="note">Ориентир по популярным направлениям. Сроки и условия уточняйте перед поездкой на официальных источниках.</div></div>
+   <div class="box"><h3>Поиск билетов и жилья</h3>
+     <p><a href="https://www.aviata.kz" target="_blank" rel="noopener">Авиабилеты (Aviata) ↗</a> ·
+     <a href="https://www.chocotravel.com" target="_blank" rel="noopener">Chocotravel ↗</a> ·
+     <a href="https://www.booking.com" target="_blank" rel="noopener">Booking ↗</a> ·
+     <a href="https://www.skyscanner.ru" target="_blank" rel="noopener">Skyscanner ↗</a></p></div>`;
+  loadConv();
+}
+let CVRATES=null;
+async function loadConv(){
+  const fx=await getJSON('https://open.er-api.com/v6/latest/USD');
+  if(!fx||!fx.rates){$('#cvRes').innerHTML=OFFLINE_NOTE;return;}
+  CVRATES=fx.rates;
+  const cur=['KZT','USD','EUR','RUB','CNY','TRY','GBP','AED','KRW','GEL','KGS','UZS'];
+  const opt=cur.map(x=>`<option value="${x}">${x}</option>`).join('');
+  $('#cvFrom').innerHTML=opt; $('#cvTo').innerHTML=opt;
+  $('#cvFrom').value='USD'; $('#cvTo').value='KZT';
+  convCur();
+}
+function convCur(){
+  if(!CVRATES)return;
+  const amt=+$('#cvAmt').value||0, f=$('#cvFrom').value, t=$('#cvTo').value;
+  const usd=amt/CVRATES[f], out=usd*CVRATES[t];
+  $('#cvRes').innerHTML=`<div class="big">${fmt(out)} ${t}</div>${fmt(amt)} ${f} по текущему курсу`;
+}
+function renderSport(c){
+  c.innerHTML=`<h1 class="ttl">Спорт</h1><p class="sub">Новости футбола Казахстана <span class="pill live">live</span></p>
+   <div class="box"><div id="sportBox" class="muted">Загрузка…</div></div>
+   <div class="note">Лента новостей о футболе Казахстана. Живые счёта матчей добавим отдельным источником.</div>`;
+  loadFeed('sportBox','футбол Казахстан');
+}
+function renderInfo(c){
+  c.innerHTML=`<h1 class="ttl">Инфо-панель</h1><p class="sub">Погода и новости Казахстана</p>
+   <div class="box"><h3>Погода · Астана</h3><div id="wBox" class="muted">Загрузка…</div></div>
+   <div class="box"><h3>Новости Казахстана <span class="pill live">live</span></h3><div id="newsBox" class="muted">Загрузка…</div></div>`;
+  loadWeather(); loadFeed('newsBox','Казахстан');
+}
+async function loadWeather(){
+  const w=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${ASTANA.lat}&longitude=${ASTANA.lon}&current=temperature_2m,wind_speed_10m,relative_humidity_2m`);
+  const b=$('#wBox');
+  if(w&&w.current){b.innerHTML=`<div class="res"><div class="big">${Math.round(w.current.temperature_2m)}°C</div>Ветер ${w.current.wind_speed_10m} м/с · Влажность ${w.current.relative_humidity_2m}%</div>`;}
+  else b.innerHTML=OFFLINE_NOTE;
+}
+
+/* ---- search ---- */
+function doSearch(q){
+  q=q.trim().toLowerCase(); if(!q)return;
+  const map={'зарплат':'calc','зп':'calc','кредит':'calc','ипотек':'calc','ндс':'calc','процент':'calc','вклад':'calc','имт':'calc','масс':'calc','калори':'calc','бжу':'calc','иин':'checks','бин':'checks','imei':'checks','почт':'checks','телефон':'checks','кнп':'ref','кбк':'ref','банк':'ref','мрп':'ref','мзп':'ref','шаблон':'ref','прописью':'text','транслит':'text','дат':'text','курс':'finance','валют':'finance','крипт':'finance','битк':'finance','металл':'finance','золот':'finance','нефть':'finance','намаз':'islam','кибла':'islam','pdf':'docs','объедин':'docs','погод':'info','новост':'info','спорт':'sport','футбол':'sport','виза':'travel','безвиз':'travel','конверт':'travel','путеше':'travel','возраст':'text','помощник':'ai','лм':'ai','топлив':'finance','реестр':'gov','компани':'gov','должник':'gov','банкрот':'gov','адвокат':'gov','лекарств':'gov','таможн':'gov','медорг':'gov','поликлин':'gov','окэд':'gov','като':'gov','история':'ref'};
+  for(const k in map){if(q.includes(k)){go(map[k]);return;}}
+}
+
+/* ---- init ---- */
+try{const th=localStorage.getItem('toolo_theme'); if(th==='dark'){document.documentElement.setAttribute('data-theme','dark');}}catch(e){}
+buildNav();
+const start=(location.hash.slice(1)&&SECTIONS.find(s=>s.id===location.hash.slice(1)))?location.hash.slice(1):'home';
+go(start);
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1); if(h&&h!==CUR&&SECTIONS.find(s=>s.id===h))go(h);});
+if(document.documentElement.getAttribute('data-theme')==='dark')$('#themeBtn').textContent='☀️ Тема';
+</script>
+</body>
+</html>

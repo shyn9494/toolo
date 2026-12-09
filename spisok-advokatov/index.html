@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Список адвокатов Казахстана — поиск по реестру | toolo</title>
+<meta name="description" content="Поиск адвокатов Казахстана по имени или региону из открытого реестра egov. Проверьте, числится ли адвокат в списке. Бесплатно.">
+<meta name="claude:search" content="SEO-страница поиска адвокатов Казахстана через открытые данные egov, поиск по имени или региону и FAQ. Лендинг портала toolo.">
+<link rel="canonical" href="https://toolo-kz.pages.dev/spisok-advokatov">
+<meta property="og:title" content="Список адвокатов — Казахстан">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://toolo-kz.pages.dev/spisok-advokatov">
+<link rel="stylesheet" href="/assets/seo.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"BreadcrumbList","itemListElement":[
+   {"@type":"ListItem","position":1,"name":"toolo","item":"https://toolo-kz.pages.dev/"},
+   {"@type":"ListItem","position":2,"name":"Госреестры","item":"https://toolo-kz.pages.dev/#gov"},
+   {"@type":"ListItem","position":3,"name":"Адвокаты","item":"https://toolo-kz.pages.dev/spisok-advokatov"}]},
+ {"@type":"FAQPage","mainEntity":[
+   {"@type":"Question","name":"Как найти адвоката в Казахстане?","acceptedAnswer":{"@type":"Answer","text":"Введите имя или регион — сервис ищет адвоката в государственном реестре (открытые данные egov)."}}]}
+]}
+</script>
+</head>
+<body>
+<header class="top"><a href="/">toolo<small>рабочий портал Казахстана</small></a></header>
+<div class="wrap">
+  <nav class="crumb"><a href="/">Главная</a> / <a href="/#gov">Госреестры</a> / Адвокаты</nav>
+  <span class="badge">Реестр egov</span>
+  <h1>Список адвокатов Казахстана</h1>
+  <p class="lead">Найдите адвоката по имени или региону и проверьте, числится ли он в государственном реестре.</p>
+  <div class="tool">
+    <label for="q">Имя или регион</label>
+    <input id="q" placeholder="Например: Алматы или фамилия">
+    <button onclick="go()">Найти</button>
+    <div id="res" style="margin-top:12px"></div>
+  </div>
+  <h2>Для чего это нужно</h2>
+  <p>Проверка помогает убедиться, что специалист действительно состоит в адвокатуре. Сервис обращается к открытому реестру <a href="https://data.egov.kz" target="_blank" rel="noopener">data.egov.kz</a>.</p>
+  <h2 id="faq">Частые вопросы</h2>
+  <div class="faq">
+    <details><summary>Как найти адвоката?</summary><p>Введите имя или регион — сервис ищет в государственном реестре адвокатов.</p></details>
+    <details><summary>Данные официальные?</summary><p>Да, из открытого государственного реестра Казахстана.</p></details>
+  </div>
+  <div class="related"><b>Другие инструменты toolo:</b><br>
+    <a href="/proverka-dolgov">Проверка долгов</a>
+    <a href="/#gov">Все госреестры →</a></div>
+  <footer>© 2026 toolo · Данные: data.egov.kz · <a href="/">toolo-kz.pages.dev</a></footer>
+</div>
+<script src="/assets/egov.js"></script>
+<script>
+function go(){const q=document.getElementById('q').value.trim();if(!q)return;tEgovSearch('advokattar_tizimi14','',q,document.getElementById('res'),{empty:'Адвокат не найден по этому запросу.'});}
+document.getElementById('q').addEventListener('keydown',e=>{if(e.key==='Enter')go();});
+</script>
+</body>
+</html>

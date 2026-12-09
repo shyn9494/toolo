@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Направление киблы — компас на Каабу для Казахстана | toolo</title>
+<meta name="description" content="Определите направление киблы (на Каабу) для любого города Казахстана: компас со стрелкой, мини-карта и точный азимут. Работает на телефоне, бесплатно.">
+<meta name="claude:search" content="SEO-страница определения направления киблы для Казахстана: компас с датчиком телефона, стрелка на Каабу, мини-карта, азимут по городам, FAQ. Лендинг портала toolo под запрос «кибла направление».">
+<link rel="canonical" href="https://toolo-kz.pages.dev/napravlenie-kibly">
+<meta property="og:title" content="Направление киблы — компас на Каабу">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://toolo-kz.pages.dev/napravlenie-kibly">
+<link rel="stylesheet" href="/assets/seo.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"BreadcrumbList","itemListElement":[
+   {"@type":"ListItem","position":1,"name":"toolo","item":"https://toolo-kz.pages.dev/"},
+   {"@type":"ListItem","position":2,"name":"Ислам","item":"https://toolo-kz.pages.dev/#islam"},
+   {"@type":"ListItem","position":3,"name":"Направление киблы","item":"https://toolo-kz.pages.dev/napravlenie-kibly"}]},
+ {"@type":"FAQPage","mainEntity":[
+   {"@type":"Question","name":"Как определить направление киблы по телефону?","acceptedAnswer":{"@type":"Answer","text":"Нажмите «Включить компас» и разрешите доступ к датчику ориентации. Поворачивайте телефон, пока зелёная метка Каабы не совпадёт со стрелкой наверху — это направление киблы."}}]}
+]}
+</script>
+</head>
+<body>
+<header class="top"><a href="/">toolo<small>рабочий портал Казахстана</small></a></header>
+<div class="wrap">
+  <nav class="crumb"><a href="/">Главная</a> / <a href="/#islam">Ислам</a> / Направление киблы</nav>
+  <span class="badge">Компас + карта</span>
+  <h1>Направление киблы (на Каабу)</h1>
+  <p class="lead">Компас со стрелкой на Каабу, мини-карта и точный азимут для любого города Казахстана. На телефоне работает как живой компас.</p>
+  <div class="tool">
+    <label for="city">Город (или разрешите геолокацию)</label>
+    <select id="city" onchange="setCity()"></select>
+    <div id="info" class="muted" style="margin-top:12px">Определяю направление…</div>
+    <div id="wrap" style="position:relative;width:230px;height:230px;margin:16px auto">
+      <div id="rose" style="position:absolute;inset:0;transition:transform .12s linear"></div>
+      <div style="position:absolute;top:-6px;left:50%;transform:translateX(-50%);font-size:22px;color:var(--accent);line-height:1">▼</div>
+    </div>
+    <button onclick="enableCompass()">Включить компас телефона</button>
+    <div id="map" style="height:200px;border-radius:12px;margin-top:14px;background:var(--bg)"></div>
+    <div class="note" id="note">Поверни телефон так, чтобы зелёная метка 🕋 совпала со стрелкой ▼ наверху — это направление на Каабу.</div>
+  </div>
+  <h2>Как это работает</h2>
+  <p>Азимут киблы рассчитывается по формуле сферической геометрии между координатами вашего города и Каабы в Мекке (21.4225°, 39.8262°). Компас использует датчик ориентации телефона; на компьютере без датчика направление показано на карте линией.</p>
+  <h2 id="faq">Частые вопросы</h2>
+  <div class="faq">
+    <details><summary>Как определить киблу по телефону?</summary><p>Нажмите «Включить компас», разрешите доступ к датчику, поворачивайте телефон до совпадения метки 🕋 со стрелкой.</p></details>
+    <details><summary>Точно ли это?</summary><p>Азимут рассчитан точно по координатам. Точность компаса зависит от датчика телефона — держите его подальше от металла и магнитов.</p></details>
+  </div>
+  <div class="related"><b>Другие инструменты toolo:</b><br>
+    <a href="/vremya-namaza">Время намаза</a>
+    <a href="/">Все инструменты →</a></div>
+  <footer>© 2026 toolo · Бесплатный рабочий портал Казахстана · <a href="/">toolo-kz.pages.dev</a></footer>
+</div>
+<script>
+const MECCA={lat:21.4225,lon:39.8262};
+const CITIES={'Астана':[51.1605,71.4704],'Алматы':[43.2389,76.8897],'Шымкент':[42.3,69.59],'Актобе':[50.2797,57.2072],'Караганда':[49.806,73.0858],'Тараз':[42.9,71.3667],'Павлодар':[52.2873,76.9674],'Усть-Каменогорск':[49.9489,82.6279],'Семей':[50.4111,80.2275],'Атырау':[47.0945,51.9238],'Костанай':[53.2144,63.6246],'Кызылорда':[44.8488,65.4823],'Уральск':[51.2333,51.3667],'Петропавловск':[54.8667,69.15],'Актау':[43.65,51.1667],'Туркестан':[43.2973,68.2517],'Кокшетау':[53.2833,69.3833],'Талдыкорган':[45.0156,78.3739]};
+const sel=document.getElementById('city');sel.innerHTML=Object.keys(CITIES).map(c=>'<option>'+c+'</option>').join('');
+function fmt(n){return isFinite(n)?n.toLocaleString('ru-RU',{maximumFractionDigits:0}):'—';}
+let Q={bearing:0,dist:0,lat:51.1605,lon:71.4704};
+function setCity(){const k=CITIES[sel.value];if(k)setQ(k[0],k[1]);}
+function setQ(lat,lon){
+  const toR=x=>x*Math.PI/180,toD=x=>x*180/Math.PI;
+  const dLon=toR(MECCA.lon-lon),l1=toR(lat),l2=toR(MECCA.lat);
+  let b=toD(Math.atan2(Math.sin(dLon),Math.cos(l1)*Math.tan(l2)-Math.sin(l1)*Math.cos(dLon)));b=(b+360)%360;
+  const R=6371,dLat=toR(MECCA.lat-lat),a=Math.sin(dLat/2)**2+Math.cos(l1)*Math.cos(l2)*Math.sin(dLon/2)**2;
+  const dist=R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+  Q={bearing:b,dist,lat,lon};
+  document.getElementById('info').innerHTML='<div class="big">'+b.toFixed(1)+'° от севера</div>До Каабы ≈ '+fmt(dist)+' км';
+  drawRose(0);drawMap();
+}
+function ptC(a,r){const t=a*Math.PI/180;return [100+r*Math.sin(t),100-r*Math.cos(t)];}
+function drawRose(h){
+  const rose=document.getElementById('rose');rose.style.transform='rotate('+(-h)+'deg)';
+  const q=Q.bearing,e=ptC(q,76),qx=e[0],qy=e[1];
+  const dirs=[['С',0,'var(--bad)'],['В',90,'var(--muted)'],['Ю',180,'var(--muted)'],['З',270,'var(--muted)']];
+  let ticks='';for(let a=0;a<360;a+=30){const p1=ptC(a,96),p2=ptC(a,86);ticks+='<line x1="'+p1[0]+'" y1="'+p1[1]+'" x2="'+p2[0]+'" y2="'+p2[1]+'" stroke="var(--line)" stroke-width="2"/>';}
+  const labels=dirs.map(d=>{const p=ptC(d[1],68);return '<text x="'+p[0]+'" y="'+(p[1]+6)+'" text-anchor="middle" font-size="18" font-weight="800" fill="'+d[2]+'">'+d[0]+'</text>';}).join('');
+  rose.innerHTML='<svg viewBox="0 0 200 200" width="100%" height="100%"><circle cx="100" cy="100" r="96" fill="var(--panel)" stroke="var(--line)" stroke-width="2"/>'+ticks+labels+'<line x1="100" y1="100" x2="'+qx+'" y2="'+qy+'" stroke="var(--ok)" stroke-width="5" stroke-linecap="round"/><circle cx="'+qx+'" cy="'+qy+'" r="13" fill="var(--ok)"/><text x="'+qx+'" y="'+(qy+5)+'" text-anchor="middle" font-size="14">🕋</text><circle cx="100" cy="100" r="5" fill="var(--muted)"/></svg>';
+}
+function enableCompass(){
+  const note=document.getElementById('note');
+  const handler=e=>{let h=(e.webkitCompassHeading!=null)?e.webkitCompassHeading:(e.alpha!=null?360-e.alpha:null);if(h!=null)drawRose(h);};
+  if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
+    DeviceOrientationEvent.requestPermission().then(s=>{if(s==='granted'){window.addEventListener('deviceorientation',handler,true);note.textContent='Компас включён — поворачивай телефон, следи за меткой 🕋.';}else note.textContent='Доступ к компасу не разрешён.';}).catch(()=>note.textContent='Компас недоступен на этом устройстве.');
+  }else if('ondeviceorientationabsolute' in window){window.addEventListener('deviceorientationabsolute',handler,true);note.textContent='Компас включён — поворачивай телефон.';}
+  else if('ondeviceorientation' in window){window.addEventListener('deviceorientation',handler,true);note.textContent='Компас включён — поворачивай телефон.';}
+  else note.textContent='На этом устройстве нет датчика компаса — направление показано на карте.';
+}
+function destPoint(lat,lon,brng,dkm){const R=6371,b=brng*Math.PI/180,l1=lat*Math.PI/180,o1=lon*Math.PI/180,dr=dkm/R;const l2=Math.asin(Math.sin(l1)*Math.cos(dr)+Math.cos(l1)*Math.sin(dr)*Math.cos(b));const o2=o1+Math.atan2(Math.sin(b)*Math.sin(dr)*Math.cos(l1),Math.cos(dr)-Math.sin(l1)*Math.sin(l2));return [l2*180/Math.PI,o2*180/Math.PI];}
+let M=null;
+async function drawMap(){
+  const box=document.getElementById('map');
+  try{
+    if(!window.L){
+      if(!document.querySelector('link[data-leaflet]')){const l=document.createElement('link');l.rel='stylesheet';l.href='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css';l.setAttribute('data-leaflet','1');document.head.appendChild(l);}
+      await new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js';s.onload=res;s.onerror=rej;document.head.appendChild(s);});
+    }
+    if(M){M.remove();M=null;}box.innerHTML='';
+    const map=L.map(box,{zoomControl:false,attributionControl:false}).setView([Q.lat,Q.lon],5);M=map;
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18}).addTo(map);
+    L.circleMarker([Q.lat,Q.lon],{radius:6,color:'#2563eb',fillColor:'#2563eb',fillOpacity:1}).addTo(map);
+    L.polyline([[Q.lat,Q.lon],destPoint(Q.lat,Q.lon,Q.bearing,600)],{color:'#16a34a',weight:3}).addTo(map);
+    setTimeout(()=>map.invalidateSize(),250);
+  }catch(e){box.innerHTML='<div class="note" style="padding:12px">Мини-карта загрузится на хостинге. Направление киблы: <b>'+Q.bearing.toFixed(1)+'°</b> от севера.</div>';}
+}
+setQ(Q.lat,Q.lon);
+if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>setQ(p.coords.latitude,p.coords.longitude),()=>{},{timeout:6000});
+</script>
+</body>
+</html>

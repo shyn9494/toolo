@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Калькулятор возраста онлайн — сколько лет, дней и недель | toolo</title>
+<meta name="description" content="Калькулятор возраста: узнайте точный возраст в годах, месяцах и днях по дате рождения, день недели рождения и количество прожитых дней. Бесплатно.">
+<meta name="claude:search" content="SEO-страница калькулятора возраста: расчёт полного возраста в годах, месяцах, днях и дня недели по дате рождения, с FAQ. Лендинг портала toolo под запрос «калькулятор возраста».">
+<link rel="canonical" href="https://toolo-kz.pages.dev/kalkulyator-vozrasta">
+<meta property="og:title" content="Калькулятор возраста онлайн">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://toolo-kz.pages.dev/kalkulyator-vozrasta">
+<link rel="stylesheet" href="/assets/seo.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"BreadcrumbList","itemListElement":[
+   {"@type":"ListItem","position":1,"name":"toolo","item":"https://toolo-kz.pages.dev/"},
+   {"@type":"ListItem","position":2,"name":"Текст","item":"https://toolo-kz.pages.dev/#text"},
+   {"@type":"ListItem","position":3,"name":"Калькулятор возраста","item":"https://toolo-kz.pages.dev/kalkulyator-vozrasta"}]},
+ {"@type":"FAQPage","mainEntity":[
+   {"@type":"Question","name":"Как посчитать точный возраст?","acceptedAnswer":{"@type":"Answer","text":"Введите дату рождения — калькулятор покажет полный возраст в годах, месяцах и днях, а также день недели рождения и количество прожитых дней."}}]}
+]}
+</script>
+</head>
+<body>
+<header class="top"><a href="/">toolo<small>рабочий портал Казахстана</small></a></header>
+<div class="wrap">
+  <nav class="crumb"><a href="/">Главная</a> / <a href="/#text">Текст</a> / Калькулятор возраста</nav>
+  <span class="badge">Точный расчёт</span>
+  <h1>Калькулятор возраста</h1>
+  <p class="lead">Узнайте полный возраст в годах, месяцах и днях, день недели рождения и сколько дней вы прожили.</p>
+  <div class="tool">
+    <label for="bd">Дата рождения</label>
+    <input id="bd" type="date" oninput="calc()">
+    <div id="res" class="res" style="display:none"></div>
+  </div>
+  <h2>Как это работает</h2>
+  <p>Калькулятор сравнивает дату рождения с сегодняшней датой и считает точную разницу в годах, месяцах и днях, а также общее число прожитых дней. Отдельно показывается день недели, в который вы родились.</p>
+  <h2 id="faq">Частые вопросы</h2>
+  <div class="faq">
+    <details><summary>Как посчитать точный возраст?</summary><p>Введите дату рождения — результат появится сразу: годы, месяцы, дни и день недели.</p></details>
+    <details><summary>Данные куда-то отправляются?</summary><p>Нет, расчёт выполняется прямо в браузере.</p></details>
+  </div>
+  <div class="related"><b>Другие инструменты toolo:</b><br>
+    <a href="/proverka-iin-bin">Проверка ИИН/БИН</a>
+    <a href="/">Все инструменты →</a></div>
+  <footer>© 2026 toolo · Бесплатный рабочий портал Казахстана · <a href="/">toolo-kz.pages.dev</a></footer>
+</div>
+<script>
+function fmt(n){return isFinite(n)?n.toLocaleString('ru-RU'):'—';}
+function calc(){
+  const v=document.getElementById('bd').value,box=document.getElementById('res');
+  if(!v){box.style.display='none';return;}
+  const b=new Date(v),now=new Date();
+  if(b>now){box.style.display='block';box.className='res bad';box.innerHTML='Дата в будущем.';return;}
+  let y=now.getFullYear()-b.getFullYear(),m=now.getMonth()-b.getMonth(),d=now.getDate()-b.getDate();
+  if(d<0){m--;const pm=new Date(now.getFullYear(),now.getMonth(),0).getDate();d+=pm;}
+  if(m<0){y--;m+=12;}
+  const days=Math.floor((now-b)/864e5);
+  const dow=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'][b.getDay()];
+  box.style.display='block';box.className='res';
+  box.innerHTML='<div class="big">'+y+' лет '+m+' мес '+d+' дн</div>Прожито дней: <b>'+fmt(days)+'</b> · ≈ '+fmt(Math.floor(days/7))+' недель<br>День рождения был в: <b>'+dow+'</b>';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Должники по таможенным платежам — Казахстан | toolo</title>
+<meta name="description" content="Проверка должников по таможенным платежам и налогам в Казахстане по БИН или наименованию из открытого реестра egov. Бесплатно.">
+<meta name="claude:search" content="SEO-страница проверки должников по таможенным платежам Казахстана через открытые данные egov, поиск по БИН/наименованию и FAQ. Лендинг портала toolo.">
+<link rel="canonical" href="https://toolo-kz.pages.dev/tamozhennye-dolzhniki">
+<meta property="og:title" content="Должники по таможенным платежам — Казахстан">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://toolo-kz.pages.dev/tamozhennye-dolzhniki">
+<link rel="stylesheet" href="/assets/seo.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"BreadcrumbList","itemListElement":[
+   {"@type":"ListItem","position":1,"name":"toolo","item":"https://toolo-kz.pages.dev/"},
+   {"@type":"ListItem","position":2,"name":"Госреестры","item":"https://toolo-kz.pages.dev/#gov"},
+   {"@type":"ListItem","position":3,"name":"Таможенные должники","item":"https://toolo-kz.pages.dev/tamozhennye-dolzhniki"}]},
+ {"@type":"FAQPage","mainEntity":[
+   {"@type":"Question","name":"Как проверить таможенную задолженность по БИН?","acceptedAnswer":{"@type":"Answer","text":"Введите БИН или наименование — сервис ищет запись в реестре должников по таможенным платежам (открытые данные egov)."}}]}
+]}
+</script>
+</head>
+<body>
+<header class="top"><a href="/">toolo<small>рабочий портал Казахстана</small></a></header>
+<div class="wrap">
+  <nav class="crumb"><a href="/">Главная</a> / <a href="/#gov">Госреестры</a> / Таможенные должники</nav>
+  <span class="badge">Реестр egov</span>
+  <h1>Должники по таможенным платежам</h1>
+  <p class="lead">Проверьте по БИН или наименованию наличие непогашенной задолженности по таможенным платежам и налогам.</p>
+  <div class="tool">
+    <label for="q">БИН или наименование</label>
+    <input id="q" placeholder="Введите БИН или название">
+    <button onclick="go()">Проверить</button>
+    <div id="res" style="margin-top:12px"></div>
+  </div>
+  <h2>Зачем проверять</h2>
+  <p>Задолженность по таможенным платежам — признак финансовых рисков у контрагента-импортёра. Сервис обращается к открытому реестру <a href="https://data.egov.kz" target="_blank" rel="noopener">data.egov.kz</a>. Совмещайте с проверкой <a href="/proverka-dolgov">исполнительных производств</a> и <a href="/proverka-kompanii-po-bin">данных компании по БИН</a>.</p>
+  <h2 id="faq">Частые вопросы</h2>
+  <div class="faq">
+    <details><summary>Как проверить таможенный долг?</summary><p>Введите БИН или наименование — сервис ищет запись в реестре должников по таможенным платежам.</p></details>
+    <details><summary>Данные официальные?</summary><p>Да, из открытого государственного реестра Казахстана.</p></details>
+  </div>
+  <div class="related"><b>Другие инструменты toolo:</b><br>
+    <a href="/proverka-dolgov">Долги по исполнительным</a>
+    <a href="/bankroty">Банкроты</a>
+    <a href="/#gov">Все госреестры →</a></div>
+  <footer>© 2026 toolo · Данные: data.egov.kz · <a href="/">toolo-kz.pages.dev</a></footer>
+</div>
+<script src="/assets/egov.js"></script>
+<script>
+function go(){const q=document.getElementById('q').value.trim();if(!q)return;tEgovSearch('01102016_zhylgy_kezenine_tuy','',q,document.getElementById('res'),{empty:'Задолженность по таможенным платежам не найдена.',danger:true});}
+document.getElementById('q').addEventListener('keydown',e=>{if(e.key==='Enter')go();});
+</script>
+</body>
+</html>

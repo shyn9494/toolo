@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Медорганизации рядом — поликлиники и больницы Казахстана | toolo</title>
+<meta name="description" content="Найдите медицинские организации Казахстана рядом с вами по геолокации: поликлиники и больницы из открытого реестра egov. Бесплатно.">
+<meta name="claude:search" content="SEO-страница поиска медорганизаций Казахстана по геолокации через открытые данные egov (medorg), с FAQ. Лендинг портала toolo.">
+<link rel="canonical" href="https://toolo-kz.pages.dev/medorganizacii">
+<meta property="og:title" content="Медорганизации рядом — Казахстан">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://toolo-kz.pages.dev/medorganizacii">
+<link rel="stylesheet" href="/assets/seo.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"BreadcrumbList","itemListElement":[
+   {"@type":"ListItem","position":1,"name":"toolo","item":"https://toolo-kz.pages.dev/"},
+   {"@type":"ListItem","position":2,"name":"Госреестры","item":"https://toolo-kz.pages.dev/#gov"},
+   {"@type":"ListItem","position":3,"name":"Медорганизации","item":"https://toolo-kz.pages.dev/medorganizacii"}]},
+ {"@type":"FAQPage","mainEntity":[
+   {"@type":"Question","name":"Как найти поликлинику рядом?","acceptedAnswer":{"@type":"Answer","text":"Разрешите доступ к геолокации — сервис покажет медицинские организации Казахстана в радиусе от вашего местоположения (открытые данные egov)."}}]}
+]}
+</script>
+</head>
+<body>
+<header class="top"><a href="/">toolo<small>рабочий портал Казахстана</small></a></header>
+<div class="wrap">
+  <nav class="crumb"><a href="/">Главная</a> / <a href="/#gov">Госреестры</a> / Медорганизации</nav>
+  <span class="badge">Реестр egov · геопоиск</span>
+  <h1>Медорганизации рядом с вами</h1>
+  <p class="lead">Поликлиники и больницы Казахстана по вашим координатам — отсортированы по расстоянию.</p>
+  <div class="tool">
+    <button onclick="go()">📍 Найти рядом со мной</button>
+    <div id="res" style="margin-top:12px"></div>
+  </div>
+  <h2>Как это работает</h2>
+  <p>Сервис запрашивает ваше местоположение в браузере и ищет медицинские организации в государственном реестре (открытые данные <a href="https://data.egov.kz" target="_blank" rel="noopener">data.egov.kz</a>) в радиусе 15 км, сортируя по удалённости. Геолокация используется только для запроса и никуда не сохраняется.</p>
+  <h2 id="faq">Частые вопросы</h2>
+  <div class="faq">
+    <details><summary>Как найти поликлинику рядом?</summary><p>Нажмите «Найти рядом со мной» и разрешите доступ к геолокации.</p></details>
+    <details><summary>Данные официальные?</summary><p>Да, из открытого государственного реестра Казахстана.</p></details>
+  </div>
+  <div class="related"><b>Другие инструменты toolo:</b><br>
+    <a href="/reestr-lekarstv">Реестр лекарств</a>
+    <a href="/#gov">Все госреестры →</a></div>
+  <footer>© 2026 toolo · Данные: data.egov.kz · <a href="/">toolo-kz.pages.dev</a></footer>
+</div>
+<script src="/assets/egov.js"></script>
+<script>
+function go(){tEgovGeo('medorg','v1',document.getElementById('res'),{empty:'Медорганизации рядом не найдены.',radius:'15km'});}
+</script>
+</body>
+</html>

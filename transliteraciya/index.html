@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Транслитерация казахского и русского текста (кириллица → латиница) | toolo</title>
+<meta name="description" content="Онлайн-транслитерация казахского и русского текста с кириллицы на латиницу. Для документов, загранпаспорта, имён и адресов. Бесплатно и мгновенно.">
+<meta name="claude:search" content="SEO-страница онлайн-транслитерации казахского и русского текста кириллица-латиница для документов и имён, с FAQ. Лендинг портала toolo под запрос «транслитерация казахский».">
+<link rel="canonical" href="https://toolo-kz.pages.dev/transliteraciya">
+<meta property="og:title" content="Транслитерация казахского текста">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://toolo-kz.pages.dev/transliteraciya">
+<link rel="stylesheet" href="/assets/seo.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"BreadcrumbList","itemListElement":[
+   {"@type":"ListItem","position":1,"name":"toolo","item":"https://toolo-kz.pages.dev/"},
+   {"@type":"ListItem","position":2,"name":"Текст","item":"https://toolo-kz.pages.dev/#text"},
+   {"@type":"ListItem","position":3,"name":"Транслитерация","item":"https://toolo-kz.pages.dev/transliteraciya"}]},
+ {"@type":"FAQPage","mainEntity":[
+   {"@type":"Question","name":"Как транслитерировать казахский текст на латиницу?","acceptedAnswer":{"@type":"Answer","text":"Вставьте текст на кириллице — сервис автоматически преобразует его в латиницу, включая казахские буквы ә, ғ, қ, ң, ө, ұ, ү, һ, і."}}]}
+]}
+</script>
+</head>
+<body>
+<header class="top"><a href="/">toolo<small>рабочий портал Казахстана</small></a></header>
+<div class="wrap">
+  <nav class="crumb"><a href="/">Главная</a> / <a href="/#text">Текст</a> / Транслитерация</nav>
+  <span class="badge">Казахский + русский</span>
+  <h1>Транслитерация (кириллица → латиница)</h1>
+  <p class="lead">Преобразуйте казахский или русский текст с кириллицы на латиницу — для документов, имён, адресов и загранпаспорта.</p>
+  <div class="tool">
+    <label for="in">Текст на кириллице</label>
+    <textarea id="in" style="min-height:90px" oninput="tr()">Құрметті әріптестер</textarea>
+    <label for="out" style="margin-top:12px">Результат (латиница)</label>
+    <div id="out" class="res"></div>
+  </div>
+  <h2>Для чего нужна транслитерация</h2>
+  <p>Транслитерация нужна при заполнении документов латиницей: имён и фамилий для загранпаспорта и билетов, адресов, названий организаций. Сервис корректно обрабатывает специфические казахские буквы: ә, ғ, қ, ң, ө, ұ, ү, һ, і.</p>
+  <h2 id="faq">Частые вопросы</h2>
+  <div class="faq">
+    <details><summary>Поддерживаются ли казахские буквы?</summary><p>Да: ә→a, ғ→g, қ→q, ң→n, ө→o, ұ→u, ү→u, һ→h, і→i и остальные.</p></details>
+    <details><summary>Можно ли использовать для паспорта?</summary><p>Это ориентир. Официальное написание в документах может отличаться — сверяйтесь с правилами госоргана.</p></details>
+  </div>
+  <div class="related"><b>Другие инструменты toolo:</b><br>
+    <a href="/summa-propisyu">Сумма прописью</a>
+    <a href="/">Все инструменты →</a></div>
+  <footer>© 2026 toolo · Бесплатный рабочий портал Казахстана · <a href="/">toolo-kz.pages.dev</a></footer>
+</div>
+<script>
+const M={'а':'a','ә':'a','б':'b','в':'v','г':'g','ғ':'g','д':'d','е':'e','ё':'yo','ж':'zh','з':'z','и':'i','й':'y','к':'k','қ':'q','л':'l','м':'m','н':'n','ң':'n','о':'o','ө':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ұ':'u','ү':'u','ф':'f','х':'h','һ':'h','ц':'ts','ч':'ch','ш':'sh','щ':'sch','ъ':'','ы':'y','і':'i','ь':'','э':'e','ю':'yu','я':'ya'};
+function tr(){const s=document.getElementById('in').value;let o='';for(const ch of s){const l=ch.toLowerCase(),m=M[l];if(m!==undefined)o+=(ch===l?m:(m.charAt(0).toUpperCase()+m.slice(1)));else o+=ch;}document.getElementById('out').textContent=o;}
+tr();
+</script>
+</body>
+</html>

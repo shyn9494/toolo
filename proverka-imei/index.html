@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Проверка IMEI онлайн — контроль номера телефона (алгоритм Луна) | toolo</title>
+<meta name="description" content="Проверка IMEI онлайн по алгоритму Луна: введите 15 цифр — узнайте, корректен ли номер. Где найти IMEI на телефоне. Бесплатно, данные остаются в браузере.">
+<meta name="claude:search" content="SEO-страница проверки IMEI: онлайн-инструмент проверки 15-значного IMEI по алгоритму Луна, с объяснением где найти IMEI и FAQ. Лендинг портала toolo под запрос «проверка IMEI».">
+<link rel="canonical" href="https://toolo-kz.pages.dev/proverka-imei">
+<link rel="stylesheet" href="/assets/seo.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"toolo","item":"https://toolo-kz.pages.dev/"},{"@type":"ListItem","position":2,"name":"Проверка IMEI","item":"https://toolo-kz.pages.dev/proverka-imei"}]},
+ {"@type":"SoftwareApplication","name":"Проверка IMEI toolo","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"KZT"}},
+ {"@type":"FAQPage","mainEntity":[
+   {"@type":"Question","name":"Как узнать IMEI телефона?","acceptedAnswer":{"@type":"Answer","text":"Наберите *#06# на телефоне — IMEI появится на экране. Также он есть в настройках устройства, на коробке и под аккумулятором (если он съёмный)."}},
+   {"@type":"Question","name":"Что проверяет этот инструмент?","acceptedAnswer":{"@type":"Answer","text":"Корректность 15-значного IMEI по алгоритму Луна — то есть что номер не содержит опечатки. Это не проверка на блокировку или кражу."}}]}
+]}
+</script>
+</head>
+<body>
+<header class="top"><a href="/">toolo<small>рабочий портал Казахстана</small></a></header>
+<div class="wrap">
+  <nav class="crumb"><a href="/">Главная</a> / Проверки / Проверка IMEI</nav>
+  <h1>Проверка IMEI онлайн</h1>
+  <p class="lead">Введите 15 цифр IMEI — проверим корректность по алгоритму Луна. Данные остаются в браузере.</p>
+  <div class="tool">
+    <label for="im">IMEI (15 цифр)</label><input id="im" maxlength="15" inputmode="numeric" oninput="chk()">
+    <div id="res" class="res" style="display:none"></div>
+  </div>
+  <h2>Где найти IMEI</h2>
+  <p>Наберите на телефоне <b>*#06#</b> — IMEI отобразится на экране. Также он есть в настройках («Об устройстве»), на коробке и в чеке.</p>
+  <h2>Как работает проверка</h2>
+  <p>IMEI проверяется по <b>алгоритму Луна</b>: каждую вторую цифру удваивают (если получилось больше 9 — вычитают 9), все цифры складывают; если сумма кратна 10 — номер корректен. Это ловит опечатки, но не говорит о блокировке или краже телефона.</p>
+  <p class="note">Для статуса устройства (блокировка, гарантия) используйте официальные сервисы оператора или производителя.</p>
+  <h2 id="faq">Частые вопросы</h2>
+  <div class="faq">
+    <details><summary>Как узнать IMEI?</summary><p>Наберите *#06# или посмотрите в настройках/на коробке.</p></details>
+    <details><summary>Проверка показывает кражу?</summary><p>Нет, только корректность номера. Статус — в сервисах оператора.</p></details>
+  </div>
+  <div class="related"><b>Другие инструменты toolo:</b><br>
+    <a href="/proverka-iin-bin">Проверка ИИН/БИН</a>
+    <a href="/#checks">Проверка почты и телефона</a>
+    <a href="/">Все инструменты →</a></div>
+  <footer>© 2026 toolo · Бесплатный рабочий портал Казахстана · <a href="/">toolo-kz.pages.dev</a></footer>
+</div>
+<script>
+function chk(){
+  const v=document.getElementById('im').value.replace(/\D/g,''), r=document.getElementById('res');
+  if(v.length<15){r.style.display='none';return;}
+  r.style.display='block';
+  let sum=0; for(let i=0;i<15;i++){let n=+v[i]; if(i%2===1){n*=2;if(n>9)n-=9;} sum+=n;}
+  const ok=sum%10===0; r.className='res '+(ok?'ok':'bad');
+  r.innerHTML=ok?'✅ IMEI корректен (проходит проверку Луна).':'❌ IMEI некорректен — проверьте цифры.';
+}
+</script>
+</body>
+</html>
