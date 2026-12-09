@@ -50,7 +50,7 @@
 </div>
 <script src="/assets/egov.js"></script>
 <script>
-function go(){const q=document.getElementById('q').value.trim();if(!q)return;tEgovSearch('01102016_zhylgy_kezenine_tuy','',q,document.getElementById('res'),{empty:'Задолженность по таможенным платежам не найдена.',danger:true});}
+function go(){const q=document.getElementById('q').value.trim();if(!q)return;tEgovSearch('01102016_zhylgy_kezenine_tuy','',q,document.getElementById('res'),{empty:'Задолженность по таможенным платежам не найдена.',foundBad:true});}
 document.getElementById('q').addEventListener('keydown',e=>{if(e.key==='Enter')go();});
 </script>
 </body>

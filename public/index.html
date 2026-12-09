@@ -76,6 +76,8 @@
   .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
   .tabs button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer}
   .tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .rec{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px 12px;margin:10px 0}
+  .rec td{vertical-align:top}.rec td.lbl{width:42%;color:var(--muted);font-size:13px}
   .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
   @media(max-width:880px){
     aside{position:fixed;left:-260px;z-index:20;transition:left .2s}
@@ -102,6 +104,7 @@
   <div class="wrap" id="content"></div>
 </main>
 
+<script src="/assets/egov.js"></script>
 <script>
 /* ---------- constants (edit here when laws change) ---------- */
 const MRP = 4325;     // 2026 (Закон РК № 239-VIII)
@@ -483,93 +486,43 @@ function chkPhone(){
   $('#phoneRes').innerHTML=v? (ok?`<div class="res ok">✅ Похоже на казахстанский номер: +7 ${v.slice(1,4)} ${v.slice(4,7)} ${v.slice(7)}</div>`:'<div class="res bad">❌ Не похоже на номер KZ (нужно 11 цифр, 87xx / +77xx).</div>'):'';
 }
 
-/* ---- GOV REGISTRIES (data.egov.kz via /api/egov proxy) ---- */
+/* ---- GOV REGISTRIES (data.egov.kz via /api/egov proxy; rendering in /assets/egov.js) ---- */
 const GOV_SERVICES=[
-  {k:'company',ico:'🏢',t:'Компания по БИН',d:'Название, адрес, ОКЭД, статус юрлица',ph:'БИН (12 цифр)',ds:'gbd_ul',v:'v2',mode:'bin',page:'/proverka-kompanii-po-bin'},
-  {k:'debt',ico:'⚖️',t:'Долги по исполнительным производствам',d:'Проверка должника по ИИН/БИН (ЧСИ)',ph:'ИИН или БИН',ds:'reestr_dolzh_po_isp_pr',v:'',mode:'search',page:'/proverka-dolgov'},
-  {k:'bankrupt',ico:'📉',t:'Банкроты и несостоятельные должники',d:'Реестр несостоятельных должников',ph:'ИИН/БИН или имя',ds:'darmensiz_boryshkerlerdin_tizi3',v:'',mode:'search',page:'/bankroty'},
-  {k:'customs',ico:'🛃',t:'Должники по таможенным платежам',d:'Непогашенная задолженность по таможне',ph:'БИН или наименование',ds:'01102016_zhylgy_kezenine_tuy',v:'',mode:'search',page:'/tamozhennye-dolzhniki'},
-  {k:'med',ico:'🏥',t:'Медорганизации рядом',d:'Поликлиники и больницы по вашим координатам',ph:'',ds:'medorg',v:'v1',mode:'geo',page:'/medorganizacii'},
-  {k:'drug',ico:'💊',t:'Реестр лекарств',d:'Госреестр лекарственных средств РК',ph:'Название препарата',ds:'gosudarstvenniy_reestr_lekarst',v:'',mode:'search',page:'/reestr-lekarstv'},
-  {k:'oked',ico:'🗂️',t:'Классификаторы (ОКЭД/КАТО)',d:'Поиск по видам деятельности и территориям',ph:'Код или слово',ds:'mugedekter_kongil',v:'',mode:'search'},
-  {k:'lawyer',ico:'👨‍⚖️',t:'Адвокаты',d:'Список адвокатов РК',ph:'Имя или регион',ds:'advokattar_tizimi14',v:'',mode:'search',page:'/spisok-advokatov'},
+  {k:'company',ico:'🏢',t:'Компания по БИН',d:'Название, руководитель, адрес, ОКЭД, статус',ph:'БИН (12 цифр) или название',ds:'gbd_ul',opts:{field:'bin',fieldTest:/^[\d\s]{12,}$/,textField:'nameru',empty:'Компания не найдена в реестре юрлиц.'},page:'/proverka-kompanii-po-bin'},
+  {k:'bankrupt',ico:'📉',t:'Банкроты',d:'Список несостоятельных должников (КГД)',ph:'ИИН/БИН или название',ds:'darmensiz_boryshkerlerdin_tizi3',opts:{foundBad:true,emptyGood:true,empty:'✅ В реестре банкротов не найдено.'},page:'/bankroty'},
+  {k:'customs',ico:'🛃',t:'Долги по таможне и налогам',d:'Задолженность свыше 4 месяцев (КГД)',ph:'ИИН/БИН или название',ds:'01102016_zhylgy_kezenine_tuy',opts:{foundBad:true,emptyGood:true,empty:'✅ В списке должников не найдено.'},page:'/tamozhennye-dolzhniki'},
+  {k:'drug',ico:'💊',t:'Реестр лекарств',d:'Госреестр лекарственных средств РК',ph:'Название или МНН препарата',ds:'gosudarstvenniy_reestr_lekarst',opts:{empty:'Препарат не найден.'},page:'/reestr-lekarstv'},
+  {k:'lawyer',ico:'👨‍⚖️',t:'Адвокаты',d:'Список адвокатов РК',ph:'ФИО или город',ds:'advokattar_tizimi14',opts:{empty:'Адвокат не найден.'},page:'/spisok-advokatov'},
+  {k:'debt',ico:'⚖️',t:'Все проверки долгов',d:'Банкроты, налоги, исполнительные производства, запрет на выезд',link:'/proverka-dolgov'},
+  {k:'med',ico:'🏥',t:'Поликлиники рядом',d:'Поиск на карте по вашему местоположению',link:'/medorganizacii'},
 ];
 function renderGov(c){
   c.innerHTML=`<h1 class="ttl">Госреестры Казахстана</h1>
-   <p class="sub">Официальные открытые данные <b>data.egov.kz</b> — просто и кликабельно, без мудрёного интерфейса оригинала</p>
-   <div id="govSetup"></div>
+   <p class="sub">Официальные открытые данные <b>data.egov.kz</b> — просто и кликабельно. Данные показываются без изменений, с указанием источника и даты обновления.</p>
    <div class="cards" id="govCards">
-     ${GOV_SERVICES.map(s=>`<div class="card" style="cursor:pointer" onclick="openGov('${s.k}')"><div class="v" style="font-size:26px">${s.ico}</div><div style="font-weight:700;margin-top:6px">${s.t}</div><div class="d">${s.d}</div></div>`).join('')}
+     ${GOV_SERVICES.map(s=>s.link
+       ? `<a class="card" style="text-decoration:none;color:inherit" href="${s.link}"><div class="v" style="font-size:26px">${s.ico}</div><div style="font-weight:700;margin-top:6px">${s.t} →</div><div class="d">${s.d}</div></a>`
+       : `<div class="card" style="cursor:pointer" onclick="openGov('${s.k}')"><div class="v" style="font-size:26px">${s.ico}</div><div style="font-weight:700;margin-top:6px">${s.t}</div><div class="d">${s.d}</div></div>`).join('')}
    </div>
    <div id="govTool" style="margin-top:16px"></div>`;
-  checkGovKey();
-}
-async function checkGovKey(){
-  const r=await getJSON('/api/egov?ds=gbd_ul&v=v2&source='+encodeURIComponent('{"size":1}'));
-  const box=$('#govSetup');
-  if(r&&r.error==='no_key'){
-    box.innerHTML=`<div class="box" style="border-color:var(--warn)"><h3>⚙️ Нужен бесплатный ключ egov (один раз)</h3>
-      <ol style="margin:0;padding-left:20px;line-height:1.7;font-size:14px">
-        <li>Зайди на <a href="https://data.egov.kz" target="_blank" rel="noopener">data.egov.kz</a> → «Кіру», авторизуйся через ЭЦП.</li>
-        <li>В личном кабинете сгенерируй <b>API-ключ</b>.</li>
-        <li>Cloudflare → проект toolo-kz → <b>Settings → Variables and Secrets</b> → добавь переменную <code>EGOV_API_KEY</code> со значением ключа.</li>
-        <li>Сделай новый деплой — и все сервисы ниже оживут.</li>
-      </ol>
-      <div class="note">Ключ хранится на сервере Cloudflare, в код сайта не попадает.</div></div>`;
-  }else if(r===null){
-    box.innerHTML=`<div class="note">⚠️ В превью на claude.ai серверный прокси недоступен. На хостинге Cloudflare госреестры заработают.</div>`;
-  }
 }
 function openGov(k){
-  const s=GOV_SERVICES.find(x=>x.k===k); const box=$('#govTool');
-  if(s.mode==='geo'){
-    box.innerHTML=`<div class="box"><h3>${s.ico} ${s.t}</h3>
-      <button class="btn" onclick="govGeo('${k}')">📍 Найти рядом со мной</button>
-      <div id="govRes" style="margin-top:12px"></div>
-      ${s.page?`<div class="note" style="margin-top:10px">📄 <a href="${s.page}" style="color:var(--accent)">Подробная страница →</a></div>`:''}</div>`;
-  }else{
-    box.innerHTML=`<div class="box"><h3>${s.ico} ${s.t}</h3>
-      <label class="f">${s.ph}</label>
-      <input id="govQ" placeholder="${s.ph}" onkeydown="if(event.key==='Enter')runGov('${k}')">
-      <button class="btn" onclick="runGov('${k}')">Найти</button>
-      <div id="govRes" style="margin-top:12px"></div>
-      ${s.page?`<div class="note" style="margin-top:10px">📄 <a href="${s.page}" style="color:var(--accent)">Подробная страница с описанием →</a></div>`:''}</div>`;
-  }
+  const s=GOV_SERVICES.find(x=>x.k===k), box=$('#govTool');
+  box.innerHTML=`<div class="box"><h3>${s.ico} ${s.t}</h3>
+    <label class="f">${s.ph}</label>
+    <input id="govQ" placeholder="${s.ph}" onkeydown="if(event.key==='Enter')runGov('${k}')">
+    <button class="btn" onclick="runGov('${k}')">Найти</button>
+    <div id="govRes" style="margin-top:12px"></div>
+    <div class="note" style="margin-top:10px">📄 <a href="${s.page}" style="color:var(--accent)">Подробная страница с описанием →</a></div></div>`;
   box.scrollIntoView({behavior:'smooth',block:'nearest'});
+  setTimeout(()=>{const i=$('#govQ'); if(i)i.focus();},50);
 }
-function renderEgovResult(data){
-  const box=$('#govRes'); if(!box)return;
-  if(data===null){box.innerHTML=OFFLINE_NOTE;return;}
-  if(data.error==='no_key'){box.innerHTML='<div class="res bad">Сначала добавь API-ключ egov (инструкция вверху).</div>';return;}
-  if(data.error){box.innerHTML='<div class="res bad">Ошибка: '+(data.message||data.error)+'</div>';return;}
-  const arr=Array.isArray(data)?data:(data.items||data.response||[]);
-  if(!arr.length){box.innerHTML='<div class="res">Ничего не найдено по этому запросу.</div>';return;}
-  const keys=[...new Set(arr.flatMap(o=>Object.keys(o)))].slice(0,8);
-  const rows=arr.slice(0,15).map(o=>`<tr>${keys.map(k=>`<td>${o[k]==null?'':String(o[k])}</td>`).join('')}</tr>`).join('');
-  box.innerHTML=`<div class="res ok" style="margin-bottom:8px">Найдено записей: ${arr.length}</div>
-    <div style="overflow:auto"><table><tr>${keys.map(k=>`<th>${k}</th>`).join('')}</tr>${rows}</table></div>`;
-}
-async function runGov(k){
+function runGov(k){
   const s=GOV_SERVICES.find(x=>x.k===k), q=$('#govQ').value.trim();
-  if(!q){return;}
-  $('#govRes').innerHTML='<div class="res">Запрос к реестру…</div>';
-  let source;
-  if(s.mode==='bin'){ source={size:5,query:{match:{bin:q.replace(/\D/g,'')}}}; }
-  else { source={size:20,query:{match:{_all:q}}}; }
-  const d=await getJSON('/api/egov?ds='+s.ds+(s.v?'&v='+s.v:'')+'&source='+encodeURIComponent(JSON.stringify(source)),12000);
-  renderEgovResult(d);
+  if(!q)return;
+  if(typeof tEgovSearch!=='function'){$('#govRes').innerHTML='<div class="res bad">Модуль реестров не загрузился. Обновите страницу.</div>';return;}
+  tEgovSearch(s.ds,'latest',q,$('#govRes'),s.opts);
 }
-function govGeo(k){
-  const s=GOV_SERVICES.find(x=>x.k===k);
-  $('#govRes').innerHTML='<div class="res">Определяю координаты…</div>';
-  const run=(lat,lon)=>{
-    const source={size:30,query:{filtered:{query:{match_all:{}},filter:{geo_distance:{distance:'15km',geoposition:{lat,lon}}}}},sort:[{_geo_distance:{geoposition:{lat,lon},order:'asc',unit:'km'}}]};
-    getJSON('/api/egov?ds='+s.ds+(s.v?'&v='+s.v:'')+'&source='+encodeURIComponent(JSON.stringify(source)),12000).then(renderEgovResult);
-  };
-  if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>run(p.coords.latitude,p.coords.longitude),()=>run(ASTANA.lat,ASTANA.lon),{timeout:7000});
-  else run(ASTANA.lat,ASTANA.lon);
-}
-
 /* ---- REFERENCE ---- */
 const KNP=[['010','Заработная плата'],['011','Компенсационные выплаты'],['012','Социальные пособия'],['019','Прочие выплаты работникам'],['021','Пенсионные выплаты'],['033','Объединённая пенсионная выплата'],['110','Налоги'],['119','Прочие платежи в бюджет'],['121','Таможенные платежи'],['341','Алименты'],['343','Удержания по исполнительным документам']];
 const KBK=[['101101','КПН с юридических лиц-резидентов'],['101201','КПН с юридических лиц-нерезидентов'],['101202','ИПН с доходов, облагаемых у источника'],['103101','Социальный налог'],['104309','Налог на транспортные средства с физлиц'],['105101','Налог на имущество юрлиц'],['105115','Земельный налог с физлиц']];

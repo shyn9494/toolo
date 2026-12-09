@@ -53,7 +53,7 @@
 </div>
 <script src="/assets/egov.js"></script>
 <script>
-function go(){const q=document.getElementById('q').value.trim();if(!q)return;tEgovSearch('darmensiz_boryshkerlerdin_tizi3','',q,document.getElementById('res'),{empty:'В реестре банкротов записей не найдено.',danger:true});}
+function go(){const q=document.getElementById('q').value.trim();if(!q)return;tEgovSearch('darmensiz_boryshkerlerdin_tizi3','',q,document.getElementById('res'),{empty:'В реестре банкротов записей не найдено.',foundBad:true});}
 document.getElementById('q').addEventListener('keydown',e=>{if(e.key==='Enter')go();});
 </script>
 </body>

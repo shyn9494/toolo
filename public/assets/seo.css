@@ -35,3 +35,7 @@ th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line)}th{co
 .related a{display:inline-block;margin:4px 10px 4px 0}
 .note{font-size:13px;color:var(--muted)}
 footer{border-top:1px solid var(--line);margin-top:40px;padding-top:16px;color:var(--muted);font-size:13px}
+.rec{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px 12px;margin:10px 0;box-shadow:var(--shadow)}
+.rec table{margin:4px 0}.rec td{vertical-align:top}.rec td.lbl{width:42%;color:var(--muted);font-size:13px}
+.links a.btnlink{display:block;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0;box-shadow:var(--shadow);color:var(--ink)}
+.links a.btnlink b{color:var(--accent)}

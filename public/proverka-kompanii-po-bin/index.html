@@ -34,14 +34,14 @@
   <p class="lead">Узнайте по БИН наименование, адрес, вид деятельности (ОКЭД) и статус юридического лица из государственного реестра Казахстана.</p>
 
   <div class="tool">
-    <label for="bin">БИН компании (12 цифр)</label>
-    <input id="bin" maxlength="12" inputmode="numeric" placeholder="XXXXXXXXXXXX">
+    <label for="bin">БИН компании (12 цифр) или название</label>
+    <input id="bin" maxlength="120" placeholder="Например: 971240001315 или Kaspi Bank">
     <button onclick="runBin()">Проверить компанию</button>
     <div id="res" style="margin-top:12px"></div>
   </div>
 
   <h2>Что показывает проверка</h2>
-  <p>Сервис обращается к государственному реестру юридических лиц (открытые данные <a href="https://data.egov.kz" target="_blank" rel="noopener">data.egov.kz</a>) и показывает по БИН: наименование компании, адрес регистрации, основной вид деятельности по ОКЭД, размер предприятия и регистрационные сведения.</p>
+  <p>Сервис обращается к государственному реестру юридических лиц (открытые данные <a href="https://data.egov.kz" target="_blank" rel="noopener">data.egov.kz</a>) и показывает по БИН: наименование на русском и казахском, руководителя, юридический адрес, основной вид деятельности по ОКЭД, статус и дату регистрации. Искать можно и по названию.</p>
 
   <h2>Что такое БИН</h2>
   <p>БИН — бизнес-идентификационный номер, 12 цифр, присваивается юридическим лицам, филиалам и индивидуальным предпринимателям. По 5-й цифре можно определить тип: 4 — ТОО/АО-резидент, 5 — нерезидент, 6 — ИП или крестьянское хозяйство. Проверить саму структуру номера можно в <a href="/proverka-iin-bin">проверке ИИН/БИН</a>.</p>
@@ -63,25 +63,14 @@
     <a href="/#gov">Все госреестры →</a></div>
   <footer>© 2026 toolo · Данные: открытый реестр data.egov.kz · <a href="/">toolo-kz.pages.dev</a></footer>
 </div>
+<script src="/assets/egov.js"></script>
 <script>
-async function getJSON(url,ms=12000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(url,{signal:c.signal});clearTimeout(t);return await r.json();}catch(e){clearTimeout(t);return null;}}
-function renderEgov(data,box){
-  if(data===null){box.innerHTML='<div class="note">⚠️ Сервер недоступен (в превью внешние запросы заблокированы — на хостинге работает).</div>';return;}
-  if(data.error==='no_key'){box.innerHTML='<div class="res bad">Реестр ещё не подключён: администратору сайта нужно добавить API-ключ egov. '+(data.message||'')+'</div>';return;}
-  if(data.error){box.innerHTML='<div class="res bad">Ошибка: '+(data.message||data.error)+'</div>';return;}
-  const arr=Array.isArray(data)?data:(data.items||data.response||[]);
-  if(!arr.length){box.innerHTML='<div class="res">По этому БИН записей не найдено.</div>';return;}
-  const keys=[...new Set(arr.flatMap(o=>Object.keys(o)))].slice(0,10);
-  const rows=arr.slice(0,10).map(o=>keys.map(k=>`<tr><td class="note">${k}</td><td><b>${o[k]==null?'':String(o[k])}</b></td></tr>`).join('')).join('<tr><td colspan="2" style="border:0;height:8px"></td></tr>');
-  box.innerHTML='<div class="res ok" style="margin-bottom:8px">Найдено записей: '+arr.length+'</div><div style="overflow:auto"><table>'+rows+'</table></div>';
-}
-async function runBin(){
-  const q=document.getElementById('bin').value.replace(/\D/g,''), box=document.getElementById('res');
-  if(q.length<12){box.innerHTML='<div class="res bad">Введите 12 цифр БИН.</div>';return;}
-  box.innerHTML='<div class="res">Запрос к реестру…</div>';
-  const source={size:5,query:{match:{bin:q}}};
-  const d=await getJSON('/api/egov?ds=gbd_ul&v=v2&source='+encodeURIComponent(JSON.stringify(source)));
-  renderEgov(d,box);
+function runBin(){
+  const q=document.getElementById('bin').value.trim(), box=document.getElementById('res');
+  if(!q){box.innerHTML='<div class="res bad">Введите БИН или название компании.</div>';return;}
+  const digits=q.replace(/\D/g,'');
+  if(/^\d[\d\s]*$/.test(q) && digits.length!==12){box.innerHTML='<div class="res bad">В БИН должно быть 12 цифр.</div>';return;}
+  tEgovSearch('gbd_ul','latest',q,box,{field:'bin',fieldTest:/^[\d\s]{12,}$/,textField:'nameru',size:20,empty:'Компания не найдена в реестре юридических лиц.'});
 }
 document.getElementById('bin').addEventListener('keydown',e=>{if(e.key==='Enter')runBin();});
 </script>
