@@ -30,13 +30,19 @@ function tEsc(s) {
   return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-async function tgetJSON(url, ms = 15000) {
-  const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
-  try {
-    const r = await fetch(url, { signal: c.signal });
-    clearTimeout(t);
-    return await r.json();
-  } catch (e) { clearTimeout(t); return null; }
+// Портал data.egov.kz иногда долго отвечает на первый запрос — ждём дольше и пробуем ещё раз.
+async function tgetJSON(url, ms = 25000, tries = 2) {
+  for (let i = 0; i < tries; i++) {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
+    try {
+      const r = await fetch(url, { signal: c.signal });
+      clearTimeout(t);
+      const j = await r.json();
+      if (j && j.error === 'fetch_failed' && i < tries - 1) continue;
+      return j;
+    } catch (e) { clearTimeout(t); }
+  }
+  return null;
 }
 
 function tFmtDate(iso) {
