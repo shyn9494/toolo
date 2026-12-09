@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Все инструменты toolo — калькуляторы, проверки и госреестры Казахстана 2026</title>
+<meta name="description" content="Каталог бесплатных онлайн-инструментов для Казахстана: калькулятор зарплаты и НДС 2026, проверка компании по БИН, долги и банкроты, реестр лекарств, курсы валют, время намаза.">
+<link rel="canonical" href="https://toolo-kz.pages.dev/instrumenty">
+<meta property="og:title" content="Все инструменты toolo — Казахстан 2026">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://toolo-kz.pages.dev/instrumenty">
+<link rel="stylesheet" href="/assets/seo.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
+  {"@type":"ListItem","position":1,"name":"toolo","item":"https://toolo-kz.pages.dev/"},
+  {"@type":"ListItem","position":2,"name":"Все инструменты","item":"https://toolo-kz.pages.dev/instrumenty"}]}
+</script>
+</head>
+<body>
+<header class="top"><a href="/">toolo<small>рабочий портал Казахстана</small></a>
+  <nav class="tn"><a href="/">Главная</a><a href="/instrumenty" class="on">Все инструменты</a></nav></header>
+<div class="wrap">
+  <nav class="crumb"><a href="/">Главная</a> / Все инструменты</nav>
+
+  <div class="tt-hero">
+    <h1>Все инструменты</h1>
+    <p>Калькуляторы по правилам 2026 года, проверки по открытым госреестрам и справочники — бесплатно, без регистрации.</p>
+    <input id="q" type="search" placeholder="Найти: зарплата, БИН, НДС, ипотека, намаз…" autocomplete="off" aria-label="Поиск по инструментам">
+    <div class="tt-stats" id="stats"></div>
+  </div>
+
+  <nav class="tt-jump" id="jump" aria-label="Разделы"></nav>
+  <div id="cat"></div>
+  <div class="tt-empty" id="empty">Ничего не нашлось. Попробуйте другое слово — например «долги» или «кредит».</div>
+
+  <h2>Откуда данные</h2>
+  <p>Инструменты с пометкой <span class="tt-tag tt-egov" style="margin:0">данные egov</span> обращаются к открытым данным портала <a href="https://data.egov.kz" target="_blank" rel="noopener">data.egov.kz</a> в момент запроса и показывают их без изменений, с версией и датой обновления набора. Калькуляторы с пометкой <span class="tt-tag tt-new" style="margin:0">правила 2026</span> считают по ставкам Налогового кодекса и Закона о бюджете на 2026 год.</p>
+
+  <footer>© 2026 toolo · Данные госреестров: data.egov.kz · <a href="/">toolo-kz.pages.dev</a></footer>
+</div>
+<script src="/assets/catalog.js"></script>
+<script>
+const cat = document.getElementById('cat');
+cat.innerHTML = tooloCatalogHTML();
+document.getElementById('jump').innerHTML = TOOLO_GROUPS.map(g => `<a href="#${g.id}">${g.ico} ${g.t}</a>`).join('');
+const egovN = TOOLO_TOOLS.filter(x => x.tag === 'egov').length;
+document.getElementById('stats').innerHTML =
+  `<span><b>${TOOLO_TOOLS.length}</b>инструментов</span><span><b>${TOOLO_GROUPS.length}</b>разделов</span><span><b>${egovN}</b>с живыми данными egov</span>`;
+const q = document.getElementById('q'), empty = document.getElementById('empty');
+const run = () => { const n = tooloFilter(q.value, cat); empty.style.display = n ? 'none' : 'block'; document.getElementById('jump').style.display = q.value.trim() ? 'none' : ''; };
+q.addEventListener('input', run);
+const pre = new URLSearchParams(location.search).get('q');
+if (pre) { q.value = pre; run(); }
+// ItemList для поисковиков
+const ld = document.createElement('script'); ld.type = 'application/ld+json';
+ld.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'ItemList', name: 'Инструменты toolo',
+  itemListElement: TOOLO_TOOLS.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.t, url: 'https://toolo-kz.pages.dev' + x.url })) });
+document.head.appendChild(ld);
+</script>
+</body>
+</html>
