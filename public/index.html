@@ -85,19 +85,39 @@
     .top .burger{display:block}
     .row,.row3,.grid2{grid-template-columns:1fr}
   }
+  /* каталог (общий с /instrumenty) */
+  .catlink{display:flex;justify-content:space-between;margin:4px 12px 8px;padding:11px 14px;border-radius:11px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#e2e8f0;font-size:14px;font-weight:600;text-decoration:none}
+  .catlink:hover{background:rgba(255,255,255,.12)}
+  .home-cat{margin-top:22px}
+  .home-cat-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .home-cat-h h2{margin:0;font-size:20px}.home-cat-h a{font-weight:600;text-decoration:none}
+  .tt-group{margin:20px 0 6px}
+  .tt-head{display:flex;gap:12px;align-items:flex-start;margin-bottom:10px}
+  .tt-gico{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:21px;background:color-mix(in srgb,var(--gc) 14%,var(--panel))}
+  .tt-head h2{margin:0;font-size:17px}.tt-head p{margin:2px 0 0;color:var(--muted);font-size:13px}
+  .tt-count{font-size:12px;font-weight:700;color:var(--gc);background:color-mix(in srgb,var(--gc) 12%,var(--panel));border-radius:999px;padding:1px 8px;vertical-align:middle}
+  .tt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+  .tt-card{display:flex;gap:12px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--gc,var(--accent));border-radius:14px;padding:12px 14px;color:var(--ink);text-decoration:none;box-shadow:var(--shadow);transition:transform .15s}
+  .tt-card:hover{transform:translateY(-2px)}
+  .tt-ico{font-size:21px;line-height:1.2}.tt-body{flex:1;min-width:0}
+  .tt-t{display:block;font-weight:700;font-size:14.5px}.tt-d{display:block;color:var(--muted);font-size:12.5px;line-height:1.45;margin-top:2px}
+  .tt-go{color:var(--muted);font-weight:700;align-self:center}
+  .tt-tag{display:inline-block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;border-radius:6px;padding:1px 6px;margin-left:7px;vertical-align:2px}
+  .tt-egov{background:color-mix(in srgb,#7c3aed 16%,var(--panel));color:#8b5cf6}.tt-new{background:color-mix(in srgb,#16a34a 16%,var(--panel));color:#16a34a}
 </style>
 </head>
 <body>
 <aside id="side">
   <div class="brand"><span class="logo"><span class="dot"></span>toolo</span><small>Рабочий портал Казахстана</small></div>
   <nav id="nav"></nav>
+  <a class="catlink" href="/instrumenty">📋 Все инструменты <span>→</span></a>
   <div class="side-foot">© 2026 toolo · собрано бесплатно</div>
 </aside>
 
 <main>
   <header class="top">
     <button class="burger" onclick="document.getElementById('side').classList.toggle('open')">☰</button>
-    <input class="search" id="globalSearch" placeholder="Поиск по инструментам…" oninput="doSearch(this.value)">
+    <input class="search" id="globalSearch" placeholder="Поиск по инструментам…" oninput="doSearch(this.value)" onkeydown="if(event.key==='Enter'&&this.value.trim())location.href='/instrumenty?q='+encodeURIComponent(this.value.trim())">
     <button class="theme" onclick="toggleTheme()" id="themeBtn">🌙 Тема</button>
     <button class="lang" onclick="cycleLang()" id="langBtn">RU</button>
   </header>
@@ -105,6 +125,7 @@
 </main>
 
 <script src="/assets/egov.js"></script>
+<script src="/assets/catalog.js"></script>
 <script>
 /* ---------- constants (edit here when laws change) ---------- */
 const MRP = 4325;     // 2026 (Закон РК № 239-VIII)
@@ -218,6 +239,10 @@ function renderHome(c){
        <button onclick="go('text')">🔤 Сумма прописью</button>
        <button onclick="go('islam')">🕌 Намаз и кибла</button>
      </div>
+   </div>
+   <div class="home-cat">
+     <div class="home-cat-h"><h2>Все инструменты по разделам</h2><a href="/instrumenty">Открыть каталог →</a></div>
+     ${tooloCatalogHTML()}
    </div>`;
   loadHome();
 }
