@@ -1,36 +1,81 @@
-// Общий модуль для страниц госреестров toolo (работает через /api/egov прокси)
-async function tgetJSON(url, ms = 12000) {
-  const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
-  try { const r = await fetch(url, { signal: c.signal }); clearTimeout(t); return await r.json(); }
-  catch (e) { clearTimeout(t); return null; }
+// Общий модуль госреестров toolo (data.egov.kz через /api/egov)
+// Данные показываются без изменений, со ссылкой на источник, версией и датой обновления.
+
+function tEsc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
+
+async function tgetJSON(url, ms = 15000) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
+  try {
+    const r = await fetch(url, { signal: c.signal });
+    clearTimeout(t);
+    return await r.json();
+  } catch (e) { clearTimeout(t); return null; }
+}
+
+function tFmtDate(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return isNaN(d) ? '' : d.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+
+function tSourceNote(data, ds) {
+  const link = `<a href="https://data.egov.kz/datasets/view?index=${encodeURIComponent(ds)}" target="_blank" rel="noopener">data.egov.kz</a>`;
+  if (!data || !data.version) return `<div class="note">Источник: ${link}.</div>`;
+  const parts = [`Источник: ${link}`];
+  if (data.title) parts.push(`«${tEsc(data.title)}»`);
+  if (data.owner) parts.push(tEsc(data.owner));
+  parts.push(`версия ${tEsc(data.version)}`);
+  if (data.updated) parts.push(`обновлено ${tFmtDate(data.updated)}`);
+  return `<div class="note">${parts.join(' · ')}.</div>`;
+}
+
 function tRenderEgov(data, box, opts) {
   opts = opts || {};
-  if (data === null) { box.innerHTML = '<div class="note">⚠️ Сервер недоступен (в превью внешние запросы заблокированы — на хостинге работает).</div>'; return; }
-  if (data.error === 'no_key') { box.innerHTML = '<div class="res bad">Реестр ещё не подключён: администратору сайта нужно добавить API-ключ egov. ' + (data.message || '') + '</div>'; return; }
-  if (data.error) { box.innerHTML = '<div class="res bad">Ошибка: ' + (data.message || data.error) + '</div>'; return; }
-  const arr = Array.isArray(data) ? data : (data.items || data.response || []);
-  if (!arr.length) { box.innerHTML = '<div class="res">' + (opts.empty || 'Ничего не найдено по этому запросу.') + '</div>'; return; }
-  const keys = [...new Set(arr.flatMap(o => Object.keys(o)))].slice(0, 8);
-  const rows = arr.slice(0, 15).map(o => '<tr>' + keys.map(k => '<td>' + (o[k] == null ? '' : String(o[k])) + '</td>').join('') + '</tr>').join('');
-  const head = opts.danger ? '<div class="res bad" style="margin-bottom:8px">⚠️ Найдено записей: ' + arr.length + '</div>'
-                           : '<div class="res ok" style="margin-bottom:8px">Найдено записей: ' + arr.length + '</div>';
-  box.innerHTML = head + '<div style="overflow:auto"><table><tr>' + keys.map(k => '<th>' + k + '</th>').join('') + '</tr>' + rows + '</table></div>';
+  const ds = opts.ds || '';
+  if (data === null) { box.innerHTML = '<div class="res bad">Сервер не ответил. Проверьте интернет и попробуйте ещё раз.</div>'; return; }
+  if (data.error === 'no_key') { box.innerHTML = '<div class="res bad">Реестр временно не подключён.</div>'; return; }
+  if (data.error) {
+    box.innerHTML = '<div class="res bad">Портал data.egov.kz сейчас не ответил (' + tEsc(data.message || data.error) + '). Попробуйте позже.</div>' + tSourceNote(null, ds);
+    return;
+  }
+  const items = Array.isArray(data) ? data : (data.items || []);
+  if (!items.length) {
+    box.innerHTML = '<div class="res' + (opts.emptyGood ? ' ok' : '') + '">' + (opts.empty || 'Ничего не найдено.') + '</div>' + tSourceNote(data, ds);
+    return;
+  }
+  // Подписи полей из паспорта набора + любые поля, которых нет в паспорте (ничего не скрываем)
+  const known = (data.fields || []).slice();
+  const knownKeys = new Set(known.map(f => f.key));
+  items.forEach(o => Object.keys(o).forEach(k => { if (!knownKeys.has(k)) { knownKeys.add(k); known.push({ key: k, label: k }); } }));
+
+  const max = opts.max || 10;
+  const cards = items.slice(0, max).map(o => {
+    const rows = known
+      .filter(f => o[f.key] != null && String(o[f.key]).trim() !== '')
+      .map(f => `<tr><td class="lbl">${tEsc(f.label)}</td><td><b>${tEsc(o[f.key])}</b></td></tr>`)
+      .join('');
+    return `<div class="rec"><table>${rows}</table></div>`;
+  }).join('');
+  const more = items.length > max ? `<div class="note">Показаны первые ${max} из ${items.length}. Уточните запрос.</div>` : '';
+  const head = `<div class="res ${opts.foundBad ? 'bad' : 'ok'}" style="margin-bottom:6px">${opts.foundBad ? '⚠️ ' : ''}Найдено записей: ${items.length}${items.length >= 50 ? '+' : ''}</div>`;
+  box.innerHTML = head + cards + more + tSourceNote(data, ds);
 }
+
+// Поиск: если задан opts.field и запрос подходит под opts.fieldTest — точный поиск по полю,
+// иначе полнотекстовый поиск по всем полям набора.
 async function tEgovSearch(ds, v, query, box, opts) {
-  opts = opts || {};
-  box.innerHTML = '<div class="res">Запрос к реестру…</div>';
-  const source = { size: opts.size || 20, query: { match: { _all: query } } };
-  const d = await tgetJSON('/api/egov?ds=' + ds + (v ? '&v=' + v : '') + '&source=' + encodeURIComponent(JSON.stringify(source)));
+  opts = Object.assign({ ds }, opts || {});
+  const q = String(query || '').trim();
+  if (!q) return;
+  box.innerHTML = '<div class="res">Запрос к реестру data.egov.kz…</div>';
+  let match;
+  if (opts.field && (!opts.fieldTest || opts.fieldTest.test(q))) match = { [opts.field]: q.replace(/\s+/g, '') };
+  else if (opts.textField) match = { [opts.textField]: q };
+  else match = { _all: q };
+  const source = { size: opts.size || 20, query: { match } };
+  const url = '/api/egov?ds=' + encodeURIComponent(ds) + '&v=' + encodeURIComponent(v || 'latest') + '&meta=1&source=' + encodeURIComponent(JSON.stringify(source));
+  const d = await tgetJSON(url);
   tRenderEgov(d, box, opts);
-}
-async function tEgovGeo(ds, v, box, opts) {
-  opts = opts || {};
-  box.innerHTML = '<div class="res">Определяю координаты…</div>';
-  const run = (lat, lon) => {
-    const source = { size: 30, query: { filtered: { query: { match_all: {} }, filter: { geo_distance: { distance: (opts.radius || '15km'), geoposition: { lat, lon } } } } }, sort: [{ _geo_distance: { geoposition: { lat, lon }, order: 'asc', unit: 'km' } }] };
-    tgetJSON('/api/egov?ds=' + ds + (v ? '&v=' + v : '') + '&source=' + encodeURIComponent(JSON.stringify(source))).then(d => tRenderEgov(d, box, opts));
-  };
-  if (navigator.geolocation) navigator.geolocation.getCurrentPosition(p => run(p.coords.latitude, p.coords.longitude), () => run(51.1605, 71.4704), { timeout: 7000 });
-  else run(51.1605, 71.4704);
 }
