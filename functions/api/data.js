@@ -161,6 +161,21 @@ async function sportnews(debug) {
   return { source: 'RSS спортивных СМИ', list: list.slice(0, 60) };
 }
 
+// Погода сейчас: Open-Meteo, запасной — MET Norway. Координаты округляются, ответ кэшируется.
+async function weather(lat, lon) {
+  lat = Math.round(parseFloat(lat) * 100) / 100; lon = Math.round(parseFloat(lon) * 100) / 100;
+  if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) throw new Error('Неверные координаты');
+  try {
+    const d = await get(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,wind_speed_10m,relative_humidity_2m,weather_code&wind_speed_unit=ms&timezone=auto`, 900, 'json');
+    if (d && d.current && !d.error) return { source: 'Open-Meteo', temp: d.current.temperature_2m, wind: d.current.wind_speed_10m, hum: d.current.relative_humidity_2m, code: d.current.weather_code };
+  } catch (e) { /* запасной источник */ }
+  const m = await get(`https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${lat}&lon=${lon}`, 900, 'json', { 'User-Agent': 'toolo-kz.pages.dev (toolo portal)' });
+  const t = m && m.properties && m.properties.timeseries && m.properties.timeseries[0];
+  if (!t) throw new Error('Погода недоступна');
+  const i = t.data.instant.details;
+  return { source: 'MET Norway', temp: i.air_temperature, wind: i.wind_speed, hum: i.relative_humidity, symbol: t.data.next_1_hours && t.data.next_1_hours.summary.symbol_code };
+}
+
 const SOURCES = {
   news: { ttl: 900, run: u => news(u.searchParams.get('debug')) },
   nbk: { ttl: 1800, run: () => nbk() },
@@ -171,6 +186,7 @@ const SOURCES = {
   scores: { ttl: 60, run: u => scores(u.searchParams.get('l') || 'eng.1', u.searchParams.get('d')) },
   table: { ttl: 900, run: u => table(u.searchParams.get('l') || 'eng.1') },
   sportnews: { ttl: 900, run: u => sportnews(u.searchParams.get('debug')) },
+  weather: { ttl: 900, run: u => weather(u.searchParams.get('lat'), u.searchParams.get('lon')) },
   post: { ttl: 300, run: u => post((u.searchParams.get('t') || '').toUpperCase().replace(/\s/g, '')) }
 };
 

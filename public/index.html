@@ -193,7 +193,7 @@ function go(id,sub){
   window.scrollTo(0,0);
 }
 /* Разделы-модули: код подгружается только при открытии раздела. */
-const MODV='7';
+const MODV='8';
 async function openMod(name,c,sub){
   c.innerHTML='<div class="box muted">Загрузка раздела…</div>';
   try{ await loadScript('/assets/mod/'+name+'.js?v='+MODV); TM[name](c,sub); }
@@ -224,7 +224,7 @@ function renderHome(c){
      ${card('RUB · 100','<span id="cRUB">…</span>','тенге')}
      ${card('Золото, 1 г','<span id="cGold">…</span>','тенге, биржа')}
      ${card('Bitcoin','<span id="cBTC">…</span>','USD')}
-     ${card('Погода · Астана','<span id="cW">…</span>','сейчас')}
+     ${card('Погода · Астана','<span id="cWeather">…</span>','сейчас')}
      ${card('МРП / МЗП 2026',MRP.toLocaleString('ru-RU')+' / '+MZP.toLocaleString('ru-RU'),'тенге')}
    </div>
    <div id="homeNote"></div>
@@ -248,13 +248,13 @@ async function loadHome(){
   const [nbk,gold,btc,w]=await Promise.all([
     getJSON('/api/data?s=nbk',12000), getJSON('/api/data?s=quotes&list=GC=F',12000),
     getJSON('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd',8000),
-    getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${ASTANA.lat}&longitude=${ASTANA.lon}&current=temperature_2m`,8000)]);
+    getJSON(`/api/data?s=weather&lat=${ASTANA.lat}&lon=${ASTANA.lon}`,12000)]);
   const R={}; if(nbk&&nbk.rates) nbk.rates.forEach(r=>R[r.code]=r.rate/(r.quant||1));
   set('cUSD',R.USD?fmt(R.USD):'—'); set('cEUR',R.EUR?fmt(R.EUR):'—'); set('cRUB',R.RUB?fmt(R.RUB*100):'—');
   const g=gold&&gold.quotes&&gold.quotes[0];
   set('cGold',g&&R.USD?Math.round(g.price/31.1034768*R.USD).toLocaleString('ru-RU'):'—');
   set('cBTC',btc&&btc.bitcoin?'$'+fmt(btc.bitcoin.usd):'—');
-  set('cW',w&&w.current?Math.round(w.current.temperature_2m)+'°C':'—');
+  set('cWeather',w&&isFinite(w.temp)?Math.round(w.temp)+'°C':'—');
 }
 
 /* ---- CALCULATORS ---- */

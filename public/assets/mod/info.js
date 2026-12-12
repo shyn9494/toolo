@@ -29,7 +29,11 @@
       T.qa('[data-city]', b).forEach(x => x.classList.toggle('on', x.dataset.city === name));
       try { localStorage.setItem('toolo_city', name); } catch (e) {}
       const d = await T.json(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_direction_10m,weather_code,surface_pressure,is_day&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,sunrise,sunset,wind_speed_10m_max&timezone=auto&forecast_days=7&wind_speed_unit=ms`, 15000);
-      if (!d || !d.current) { T.msg(out, 'Сервис погоды сейчас не ответил. Попробуйте через минуту.', 'bad'); return; }
+      if (!d || !d.current) {
+        const f = await T.json(`/api/data?s=weather&lat=${lat}&lon=${lon}`, 12000);
+        if (f && isFinite(f.temp)) { out.innerHTML = `<div class="tm-msg"><div style="font-size:15px;color:var(--muted)">${esc(name)} · сейчас</div><div style="font-size:40px;font-weight:800">${Math.round(f.temp)}°</div><div>Ветер ${num(f.wind, 1)} м/с · влажность ${Math.round(f.hum)}%</div></div><div class="tm-note">Подробный прогноз сейчас недоступен — показана текущая погода (${esc(f.source)}). Обновите страницу позже.</div>`; return; }
+        T.msg(out, 'Сервис погоды сейчас не ответил. Попробуйте через минуту.', 'bad'); return;
+      }
       const c = d.current, [ic, tx] = W(c.weather_code);
       const nowI = d.hourly.time.findIndex(t => t >= c.time.slice(0, 13));
       const hrs = d.hourly.time.slice(Math.max(0, nowI), Math.max(0, nowI) + 24).map((t, i) => [t, d.hourly.temperature_2m[nowI + i], d.hourly.weather_code[nowI + i], d.hourly.precipitation_probability[nowI + i]]);
