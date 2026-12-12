@@ -77,3 +77,7 @@
 .tm-diff ins{background:rgba(22,163,74,.25);text-decoration:none;border-radius:3px}
 .tm-diff del{background:rgba(220,38,38,.2);border-radius:3px}
 .tm-diff .m{background:rgba(217,119,6,.07)}
+.tm-row>*{min-width:0}.tm-row select,.tm-row input{max-width:100%}
+.tool .tm-box{padding:0;background:none;border:0;box-shadow:none;margin:0}
+.tm-tbl td{overflow-wrap:anywhere}
+@media(max-width:420px){.tm-row{grid-template-columns:1fr!important}}

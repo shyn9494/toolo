@@ -258,11 +258,11 @@
       if (!fio) { out.innerHTML = ''; return; }
       if (lang === 'ru') {
         const r = declineRu(fio, g(b, '[data-g]').value, g(b, '[data-o]').value), sex = r.pop();
-        out.innerHTML = `<table class="tm-tbl"><tr><th>Падеж</th><th>Вопрос</th><th>Форма</th><th></th></tr>${r.map((f, i) => `<tr><td>${CASES_RU[i][0]}</td><td class="tm-up" style="color:var(--muted)">${CASES_RU[i][1]}</td><td><b>${esc(f)}</b></td><td><button type="button" class="tm-btn alt sm" data-cp="${esc(f)}">Копировать</button></td></tr>`).join('')}</table>
+        out.innerHTML = `<table class="tm-tbl"><tr><th>Падеж</th><th>Вопрос</th><th>Форма</th><th></th></tr>${r.map((f, i) => `<tr><td>${CASES_RU[i][0]}</td><td class="tm-up" style="color:var(--muted)">${CASES_RU[i][1]}</td><td><b>${esc(f)}</b></td><td><button type="button" class="tm-btn alt sm" data-cp="${esc(f)}" title="Копировать" aria-label="Копировать">📋</button></td></tr>`).join('')}</table>
           <div class="tm-note">Пол: ${sex === 'm' ? 'мужской' : 'женский'}${g(b, '[data-g]').value === 'auto' ? ' (определён по отчеству/фамилии — при ошибке выберите вручную)' : ''}. Казахские отчества на -ұлы/-қызы и женские имена на согласную (Айгерим, Гульнур) по правилам не склоняются.</div>`;
       } else {
         const r = declineKz(fio);
-        out.innerHTML = `<table class="tm-tbl"><tr><th>Септік</th><th>Сұрақ</th><th>Форма</th><th></th></tr>${r.map((f, i) => `<tr><td>${CASES_KZ[i][0]}</td><td style="color:var(--muted)">${CASES_KZ[i][1]}</td><td><b>${esc(f)}</b></td><td><button type="button" class="tm-btn alt sm" data-cp="${esc(f)}">Көшіру</button></td></tr>`).join('')}</table>
+        out.innerHTML = `<table class="tm-tbl"><tr><th>Септік</th><th>Сұрақ</th><th>Форма</th><th></th></tr>${r.map((f, i) => `<tr><td>${CASES_KZ[i][0]}</td><td style="color:var(--muted)">${CASES_KZ[i][1]}</td><td><b>${esc(f)}</b></td><td><button type="button" class="tm-btn alt sm" data-cp="${esc(f)}" title="Көшіру" aria-label="Көшіру">📋</button></td></tr>`).join('')}</table>
           <div class="tm-note">Жалғау соңғы сөзге жалғанады (мысалы: «Асанов Бекке»). Жуан/жіңішке сөз соңғы дауысты бойынша анықталады.</div>`;
       }
     };
@@ -341,7 +341,7 @@
         ['Апта күнімен', `${y} жылғы ${d} ${MON_KZ[m - 1]}, ${WD_KZ[wd]}`],
         ['ISO', v]
       ];
-      out.innerHTML = `<table class="tm-tbl">${rows.map(([k, val]) => `<tr><td style="color:var(--muted);width:34%">${k}</td><td><b>${esc(val)}</b></td><td style="width:1%"><button type="button" class="tm-btn alt sm" data-cp="${esc(val)}">Копировать</button></td></tr>`).join('')}</table>`;
+      out.innerHTML = `<table class="tm-tbl">${rows.map(([k, val]) => `<tr><td style="color:var(--muted);width:34%">${k}</td><td><b>${esc(val)}</b></td><td style="width:1%"><button type="button" class="tm-btn alt sm" data-cp="${esc(val)}" title="Копировать" aria-label="Копировать">📋</button></td></tr>`).join('')}</table>`;
     };
     b.addEventListener('input', run); b.addEventListener('click', e => { const c = e.target.closest('[data-cp]'); if (c) T.copy(c.dataset.cp, c); });
     run();

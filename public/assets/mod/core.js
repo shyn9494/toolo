@@ -74,7 +74,7 @@ window.TM = window.TM || {};
       const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
       try { document.execCommand('copy'); } catch (e2) {} ta.remove();
     }
-    if (btn) { const o = btn.textContent; btn.textContent = 'Скопировано ✓'; setTimeout(() => (btn.textContent = o), 1400); }
+    if (btn) { const o = btn.textContent; btn.textContent = o.trim().length <= 2 ? '✓' : 'Скопировано ✓'; setTimeout(() => (btn.textContent = o), 1400); }
   };
 
   // --- интерфейс ---

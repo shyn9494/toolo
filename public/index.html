@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/mod/mod.css?v=9">
+<link rel="stylesheet" href="/assets/mod/mod.css?v=10">
 <style>
   /* design: dark sidebar + light content, blue accent; tokens with dark-mode variants */
   :root{--bg:#eef2f7;--panel:#ffffff;--side:#0b1324;--side2:#18233c;--ink:#0b1220;--muted:#64748b;--line:#e4e9f0;--accent:#1d4ed8;--accent2:#3b82f6;--teal:#0ea5a4;--ok:#16a34a;--bad:#dc2626;--warn:#d97706;--chip:#eef4ff;--shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.06);--radius:16px}
@@ -86,6 +86,12 @@
     .top .burger{display:block}
     .row,.row3,.grid2{grid-template-columns:1fr}
   }
+  @media(max-width:560px){
+    header.top{gap:8px;padding:10px 12px}
+    header.top .search{min-width:0;flex:1 1 auto;width:auto}
+    header.top .theme .tx{display:none}
+    header.top .lang,header.top .theme,header.top .burger{flex:none}
+  }
   /* каталог (общий с /instrumenty) */
   .catlink{display:flex;justify-content:space-between;margin:4px 12px 8px;padding:11px 14px;border-radius:11px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#e2e8f0;font-size:14px;font-weight:600;text-decoration:none}
   .catlink:hover{background:rgba(255,255,255,.12)}
@@ -120,7 +126,7 @@
   <header class="top">
     <button class="burger" onclick="document.getElementById('side').classList.toggle('open')">☰</button>
     <input class="search" id="globalSearch" placeholder="Поиск по инструментам…" oninput="doSearch(this.value)" onkeydown="if(event.key==='Enter'&&this.value.trim())location.href='/instrumenty?q='+encodeURIComponent(this.value.trim())">
-    <button class="theme" onclick="toggleTheme()" id="themeBtn">🌙 Тема</button>
+    <button class="theme" onclick="toggleTheme()" id="themeBtn" title="Тема"><span class="ic">🌙</span><span class="tx"> Тема</span></button>
     <button class="lang" onclick="cycleLang()" id="langBtn" title="Тілді ауыстыру · Change language">RU</button>
   </header>
   <div class="wrap" id="content"></div>
@@ -193,7 +199,7 @@ function go(id,sub){
   window.scrollTo(0,0);
 }
 /* Разделы-модули: код подгружается только при открытии раздела. */
-const MODV='9';
+const MODV='10';
 async function openMod(name,c,sub){
   c.innerHTML='<div class="box muted">Загрузка раздела…</div>';
   try{ await loadScript('/assets/mod/'+name+'.js?v='+MODV); TM[name](c,sub); }
@@ -205,7 +211,7 @@ function toggleTheme(){
   const d=document.documentElement;
   const n=d.getAttribute('data-theme')==='dark'?'light':'dark';
   d.setAttribute('data-theme',n);
-  $('#themeBtn').textContent = n==='dark'?'☀️ Тема':'🌙 Тема';
+  $('#themeBtn .ic').textContent = n==='dark'?'☀️':'🌙';
   try{localStorage.setItem('toolo_theme',n)}catch(e){}
 }
 function cycleLang(){ tooloNextLang(); }
@@ -703,7 +709,7 @@ $('#langBtn').textContent=tooloLangLabel();
 const [hSec,hSub]=location.hash.slice(1).split('/');
 go(SECTIONS.find(s=>s.id===hSec)?hSec:'home',hSub);
 window.addEventListener('hashchange',()=>{const [h,sb]=location.hash.slice(1).split('/'); if(h&&(h!==CUR||sb)&&SECTIONS.find(s=>s.id===h))go(h,sb);});
-if(document.documentElement.getAttribute('data-theme')==='dark')$('#themeBtn').textContent='☀️ Тема';
+if(document.documentElement.getAttribute('data-theme')==='dark')$('#themeBtn .ic').textContent='☀️';
 </script>
 </body>
 </html>

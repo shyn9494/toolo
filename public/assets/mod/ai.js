@@ -134,7 +134,7 @@
   TOOL.slides = pane => {
     const THEMES = { blue: ['1E3A8A', 'FFFFFF', '2563EB', 'EFF6FF'], green: ['065F46', 'FFFFFF', '059669', 'ECFDF5'], dark: ['111827', 'F9FAFB', 'F59E0B', '1F2937'], steppe: ['0E7490', 'FFFFFF', 'D97706', 'FFFBEB'] };
     const b = box(pane, 'Текст в презентацию', 'Напишите тему — ИИ составит план, или вставьте свой текст. Получится файл PowerPoint (.pptx), который открывается в PowerPoint, Google Slides и Keynote.', `
-      <div class="tm-row"><div style="flex:2"><label class="tm-f">Тема</label><input data-topic placeholder="Например: Итоги работы отдела за 2026 год"></div><div><label class="tm-f">Слайдов</label><select data-cnt><option>5</option><option selected>7</option><option>10</option></select></div></div>
+      <div class="tm-row"><div style="flex:2"><label class="tm-f">Тема презентации</label><input data-topic placeholder="Например: Итоги работы отдела за 2026 год"></div><div><label class="tm-f">Слайдов</label><select data-cnt><option>5</option><option selected>7</option><option>10</option></select></div></div>
       <button class="tm-btn alt" data-plan type="button">✨ Составить план с ИИ</button><div data-st></div>
       <label class="tm-f">Текст слайдов</label>
       <textarea data-txt rows="12" placeholder="# Заголовок презентации&#10;Подзаголовок&#10;&#10;## Первый слайд&#10;- пункт&#10;- пункт&#10;&#10;## Второй слайд&#10;- пункт"></textarea>

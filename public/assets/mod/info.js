@@ -101,12 +101,58 @@
     g(b, '[data-t]').addEventListener('input', conv); conv();
   };
 
-  TOOL.tv = pane => {
-    box(pane, 'Казахстанское ТВ онлайн', 'Официальные прямые эфиры телеканалов — смотреть бесплатно на сайтах каналов.', `<div class="tm-links">${[
-      ['https://24.kz/ru/live-24-kz', 'Хабар 24', 'Новости 24/7', '📰'], ['https://qazaqstan.tv/live', 'Qazaqstan', 'Национальный канал', '🇰🇿'], ['https://qazsporttv.kz/kz/live', 'Qazsport', 'Спорт и трансляции матчей', '⚽'],
-      ['https://khabar.kz', 'Хабар', 'Республиканский канал', '📺'], ['https://kazakh-tv.kz', 'Kazakh TV', 'Международный канал (KZ/RU/EN)', '🌍'], ['https://balapan.kz', 'Балапан', 'Детский канал', '🧸'],
-      ['https://astanatv.kz', 'Astana TV', 'Столичный канал', '🏙️'], ['https://almaty.tv', 'Алматы', 'Городской канал Алматы', '🏔️'], ['https://atamekenbusiness.kz', 'Atameken Business', 'Деловой канал', '💼']
-    ].map(([u, t, d, i]) => `<a href="${u}" target="_blank" rel="noopener"><i>${i} эфир</i><b>${t} ↗</b><span>${d}</span></a>`).join('')}</div><div class="tm-note">Эфиры открываются на официальных сайтах каналов — так трансляции работают стабильнее и без нарушения прав.</div>`);
+  // Официальные YouTube-каналы телеканалов: если идёт эфир — показываем его, иначе свежие видео канала.
+  const TVCH = [
+    ['24kz', '24KZ (Хабар 24)', 'Новости Казахстана 24/7', 'news'],
+    ['qazaqstan', 'Qazaqstan', 'Национальный канал', 'news'],
+    ['atameken', 'Atameken Business', 'Деловые новости и экономика', 'news'],
+    ['kanal31', '31 канал', 'Новости и программы', 'news'],
+    ['khabar', 'Хабар', 'Республиканский канал', 'news'],
+    ['euronews', 'Euronews', 'Мировые новости на русском', 'world'],
+    ['dw', 'DW', 'Мировые новости на русском', 'world'],
+    ['qazsport', 'Qazsport', 'Спорт: обзоры, голы, трансляции', 'sport'],
+    ['kazakhfilm', 'Казахфильм', 'Казахстанское кино', 'kino'],
+    ['eltv', 'El Arna', 'Сериалы и шоу', 'kino'],
+    ['jibekjoly', 'Jibek Joly', 'Сериалы и развлечения', 'kino'],
+    ['balapan', 'Балапан', 'Детский канал', 'kids']
+  ];
+  const TVCAT = [['all', 'Все'], ['sport', '⚽ Спорт'], ['news', '📰 Новости Казахстана'], ['world', '🌍 Мир'], ['kino', '🎬 Кино и сериалы'], ['kids', '🧸 Детям']];
+  TOOL.tv = (pane, opts = {}) => {
+    const b = box(pane, 'ТВ онлайн', 'Смотрите прямо здесь: официальные эфиры и видео телеканалов с их каналов на YouTube. Если эфир сейчас не идёт — показываются свежие выпуски.', `
+      <div data-player style="position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#cbd5e1;font-size:14px">Выберите канал ниже</div>
+      <div data-now style="margin:10px 0 4px;font-weight:700"></div>
+      <div class="tm-chips" data-cat>${TVCAT.map(([id, t]) => `<button type="button" data-k="${id}" class="${id === (opts.cat || 'all') ? 'on' : ''}">${t}</button>`).join('')}</div>
+      <div data-list class="tm-links" style="margin-top:12px"></div>
+      <div class="tm-note">Видео воспроизводятся плеером YouTube с официальных каналов телеканалов. Некоторые трансляции владелец разрешает смотреть только на YouTube — тогда откройте канал по ссылке.</div>`);
+    let st = {}, cat = opts.cat || 'all', cur = null;
+    const play = id => {
+      const ch = TVCH.find(x => x[0] === id), s = st[id] || {};
+      if (!ch) return; cur = id;
+      const src = s.live ? `https://www.youtube-nocookie.com/embed/${s.live}?autoplay=1&rel=0` : s.channel ? `https://www.youtube-nocookie.com/embed/videoseries?list=UU${s.channel.slice(2)}&rel=0` : null;
+      const pl = g(b, '[data-player]');
+      pl.innerHTML = src ? `<iframe src="${src}" title="${esc(ch[1])}" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>` : 'Канал временно недоступен';
+      g(b, '[data-now]').innerHTML = `${s.live ? '<span style="color:#dc2626">● Прямой эфир</span>' : '▶ Свежие видео'} · ${esc(ch[1])} · ${s.channel ? `<a href="https://www.youtube.com/channel/${s.channel}" target="_blank" rel="noopener">канал на YouTube ↗</a>` : ''}`;
+      T.qa('[data-ch]', b).forEach(x => x.style.borderColor = x.dataset.ch === id ? 'var(--accent)' : '');
+      try { localStorage.setItem('toolo_tv', id); } catch (e) {}
+      if (innerWidth < 700) pl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    const draw = () => {
+      const list = TVCH.filter(c => cat === 'all' || c[3] === cat);
+      g(b, '[data-list]').innerHTML = list.map(([id, t, d]) => { const s = st[id] || {}; return `<a href="#" data-ch="${id}"><i>${s.live ? '<span style="color:#dc2626">● эфир</span>' : 'видео'}</i><b>${esc(t)}</b><span>${esc(d)}</span></a>`; }).join('');
+      T.qa('[data-ch]', b).forEach(x => x.style.borderColor = x.dataset.ch === cur ? 'var(--accent)' : '');
+    };
+    b.addEventListener('click', e => {
+      const c = e.target.closest('[data-ch]'); if (c) { e.preventDefault(); play(c.dataset.ch); return; }
+      const k = e.target.closest('[data-k]'); if (k) { cat = k.dataset.k; T.qa('[data-k]', b).forEach(x => x.classList.toggle('on', x === k)); draw(); }
+    });
+    draw();
+    (async () => {
+      const d = await T.json('/api/data?s=tv', 20000);
+      if (d && d.channels) st = d.channels;
+      draw();
+      let first = null; try { first = localStorage.getItem('toolo_tv'); } catch (e) {}
+      play(opts.cat ? (TVCH.find(c => c[3] === opts.cat) || TVCH[0])[0] : st[first] ? first : (TVCH.find(c => (st[c[0]] || {}).live) || TVCH[0])[0]);
+    })();
   };
 
   TOOL.links = pane => {
@@ -124,7 +170,7 @@
     T.css('/assets/mod/mod.css');
     c.innerHTML = opts.bare ? '' : '<h1 class="ttl">Инфо-панель</h1><p class="sub">Погода, новости, тренды, мировое время и ТВ онлайн</p>';
     const wrap = document.createElement('div'); c.appendChild(wrap);
-    if (opts.only) { const p = document.createElement('div'); wrap.appendChild(p); TOOL[opts.only](p); return; }
+    if (opts.only) { const p = document.createElement('div'); wrap.appendChild(p); TOOL[opts.only](p, opts); return; }
     T.tabs(wrap, TOOLS, (id, pane) => TOOL[id](pane), sub, opts.noHash ? null : 'info');
   };
 })(window.TM);

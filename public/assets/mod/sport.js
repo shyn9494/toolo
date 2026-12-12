@@ -6,7 +6,8 @@
   const TOOLS = [
     { id: 'scores', t: 'Матчи и счёт', ico: '⚽' },
     { id: 'table', t: 'Турнирные таблицы', ico: '📊' },
-    { id: 'news', t: 'Новости футбола', ico: '📰' }
+    { id: 'news', t: 'Новости футбола', ico: '📰' },
+    { id: 'video', t: 'Видео и эфиры', ico: '📺' }
   ];
   const box = (pane, title, lead, inner) => { const b = document.createElement('div'); b.className = 'tm-box'; b.innerHTML = `<h3>${title}</h3>${lead ? `<p class="tm-lead">${lead}</p>` : ''}${inner || ''}`; pane.appendChild(b); return b; };
   const g = (b, s) => b.querySelector(s);
@@ -100,6 +101,12 @@
       list = d.list; draw();
     })();
     g(b, '[data-q]').addEventListener('input', draw);
+  };
+
+  TOOL.video = async pane => {
+    pane.innerHTML = '<div class="tm-msg"><span class="tm-spin"></span> Загружаю…</div>';
+    try { await T.load('/assets/mod/info.js'); pane.innerHTML = ''; T.info(pane, null, { bare: true, only: 'tv', noHash: true, cat: 'sport' }); }
+    catch (e) { pane.innerHTML = '<div class="tm-msg bad">Не удалось загрузить. Обновите страницу.</div>'; }
   };
 
   T.sport = function (c, sub, opts = {}) {

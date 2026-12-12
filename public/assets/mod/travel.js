@@ -99,7 +99,7 @@
       <div class="tm-note">Паспорт должен действовать не менее 6 месяцев с даты въезда. Официальная информация: <a href="https://www.gov.kz/memleket/entities/mfa" target="_blank" rel="noopener">МИД РК на gov.kz</a>.</div>`);
     const draw = () => {
       const q = g(b, '[data-q]').value.trim().toLowerCase(), f = VISA.filter(v => !q || v[0].toLowerCase().includes(q));
-      g(b, '[data-out]').innerHTML = f.length ? `<table class="tm-tbl"><tr><th>Страна</th><th>Без визы</th><th>Важно</th></tr>${f.map(v => `<tr><td><b>${v[0]}</b></td><td style="white-space:nowrap">${v[1]}</td><td style="font-size:13px;color:var(--muted)">${v[2]}</td></tr>`).join('')}</table>` : '<div class="tm-msg">Страны нет в списке безвизовых — скорее всего, нужна виза. Уточните в посольстве.</div>';
+      g(b, '[data-out]').innerHTML = f.length ? `<table class="tm-tbl"><tr><th>Страна</th><th class="r">Без визы</th></tr>${f.map(v => `<tr><td><b>${v[0]}</b>${v[2] ? `<div style="font-size:12.5px;color:var(--muted);margin-top:2px">${v[2]}</div>` : ''}</td><td class="r" style="white-space:nowrap">${v[1]}</td></tr>`).join('')}</table>` : '<div class="tm-msg">Страны нет в списке безвизовых — скорее всего, нужна виза. Уточните в посольстве.</div>';
     };
     g(b, '[data-q]').addEventListener('input', draw); draw();
   };

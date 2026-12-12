@@ -179,8 +179,8 @@ async function weather(lat, lon) {
 // ТВ: официальные YouTube-каналы телеканалов. Находим ID канала и текущий прямой эфир (если идёт).
 const TV = {
   '24kz': '/channel/UCnAFKvDuqBGkIfV8Vn0J_CQ', khabar: '/c/KhabarSHOWTV', qazsport: '/user/kazsporttv', atameken: '/c/atamekentv',
-  kazakhtv: '/@KazakhTV', qazaqstan: '/@QazaqstanTV', astanatv: '/@astanatvkz', almatytv: '/@AlmatyTV', kanal31: '/@31kanal', kazakhfilm: '/@kazakhfilm', balapan: '/user/balapantv',
-  euronews: '/@euronewsru', dw: '/@dwrussian', ntk: '/user/NTKKazakhstan', jibekjoly: '/@JibekJolyTV', eltv: '/@ElArnaTV'
+  qazaqstan: '/@QazaqstanTV', kanal31: '/@31kanal', kazakhfilm: '/@kazakhfilm', balapan: '/user/balapantv',
+  euronews: '/@euronewsru', dw: '/@dwrussian', jibekjoly: '/@JibekJolyTV', eltv: '/@ElArnaTV'
 };
 async function ytOne(path) {
   const html = await get('https://www.youtube.com' + path + '/live', 600, 'text', { Cookie: 'CONSENT=YES+cb; SOCS=CAI' });
