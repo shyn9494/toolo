@@ -73,7 +73,7 @@
 .tm-chips button{width:auto;margin:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 11px;font-size:12.5px;cursor:pointer;box-shadow:none}
 .tm-chips button.on,.tm-chips button:hover{border-color:var(--accent);color:var(--accent)}
 .tm-map{height:420px;border-radius:12px;border:1px solid var(--line);margin-top:12px;z-index:0}
-@media(max-width:620px){.tm-box{padding:15px}.tm-tabs button{padding:7px 11px;font-size:12.5px}}
+@media(max-width:620px){.tm-box{padding:15px;overflow-x:auto}.tm-tbl{font-size:13.5px}.tm-tbl th,.tm-tbl td{padding:8px 5px}.tm-tbl .tm-btn.sm{padding:5px 8px;font-size:12px;min-width:0}.tm-tabs button{padding:7px 11px;font-size:12.5px}}
 .tm-diff ins{background:rgba(22,163,74,.25);text-decoration:none;border-radius:3px}
 .tm-diff del{background:rgba(220,38,38,.2);border-radius:3px}
 .tm-diff .m{background:rgba(217,119,6,.07)}
