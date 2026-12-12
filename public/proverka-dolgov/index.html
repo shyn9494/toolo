@@ -82,6 +82,7 @@ function runDebt(){
   tEgovSearch('01102016_zhylgy_kezenine_tuy','latest',q,c,{foundBad:true,emptyGood:true,empty:'✅ В списке должников по таможенным платежам и налогам этот номер не найден.'});
 }
 document.getElementById('q').addEventListener('keydown',e=>{if(e.key==='Enter')runDebt();});
+(()=>{const q=new URLSearchParams(location.search).get('q');if(q){document.getElementById('q').value=q.slice(0,120);runDebt();}})();
 </script>
 </body>
 </html>

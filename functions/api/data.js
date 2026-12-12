@@ -1,4 +1,4 @@
-// toolo — сборщик открытых данных: курсы Нацбанка, KASE, котировки, самолёты, тренды, Казпочта.
+// toolo — сборщик открытых данных: курсы Нацбанка, KASE, котировки, самолёты, тренды, Казпочта, футбол.
 // GET /api/data?s=<источник>. Только из белого списка источников, с кэшированием.
 const UA = {
   'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36',
@@ -103,15 +103,9 @@ async function post(track) {
 // Новости — RSS казахстанских изданий (официальные ленты для агрегаторов).
 const FEEDS = [
   ['Tengrinews', 'https://tengrinews.kz/news.rss'],
-  ['Zakon.kz', 'https://www.zakon.kz/rss/all.xml'],
-  ['Kapital.kz', 'https://kapital.kz/rss'],
   ['Inform.kz', 'https://www.inform.kz/rss/ru.xml'],
   ['Курсив', 'https://kz.kursiv.media/feed/'],
-  ['Informburo', 'https://informburo.kz/rss'],
-  ['NUR.KZ', 'https://www.nur.kz/rss/all.rss'],
-  ['Forbes.kz', 'https://forbes.kz/rss'],
-  ['Vlast.kz', 'https://vlast.kz/rss'],
-  ['24.kz', 'https://24.kz/ru/?format=feed&type=rss']
+  ['NUR.KZ', 'https://www.nur.kz/rss/all.rss']
 ];
 async function news(debug) {
   const res = await Promise.allSettled(FEEDS.map(([n, u]) => get(u, 900).then(xml => items(xml).slice(0, 25).map(x => ({ title: dec(tag(x, 'title')), url: dec(tag(x, 'link') || tag(x, 'guid')), source: n, date: tag(x, 'pubDate') || tag(x, 'dc:date') })))));
@@ -124,6 +118,52 @@ async function news(debug) {
   return { source: 'RSS казахстанских СМИ', feeds: status.filter(x => typeof x[1] === 'number' && x[1] > 0).map(x => x[0]), list: list.slice(0, 80) };
 }
 
+// Футбол — открытые табло ESPN: счета, статус матча, голы; турнирные таблицы.
+const LEAGUES = { 'eng.1': 'АПЛ', 'uefa.champions': 'Лига чемпионов', 'uefa.europa': 'Лига Европы', 'esp.1': 'Ла Лига', 'ita.1': 'Серия А', 'ger.1': 'Бундеслига', 'fra.1': 'Лига 1', 'kaz.1': 'Премьер-лига Казахстана', 'uefa.europa.conf': 'Лига конференций' };
+async function scores(league, dates) {
+  if (!LEAGUES[league]) throw new Error('Неизвестная лига');
+  const q = /^\d{8}(-\d{8})?$/.test(dates || '') ? `?dates=${dates}&limit=200` : '';
+  const d = await get(`https://site.api.espn.com/apis/site/v2/sports/soccer/${league}/scoreboard${q}`, 60, 'json');
+  const ev = (d.events || []).map(e => {
+    const c = (e.competitions || [])[0] || {}, st = (c.status || e.status || {}), t = st.type || {};
+    const side = k => { const x = (c.competitors || []).find(z => z.homeAway === k) || {}; return { name: x.team && (x.team.shortDisplayName || x.team.displayName), logo: x.team && x.team.logo, score: x.score, win: x.winner, id: x.id }; };
+    const goals = (c.details || []).filter(g => g.scoringPlay).map(g => ({ min: g.clock && g.clock.displayValue, team: g.team && g.team.id, who: g.athletesInvolved && g.athletesInvolved[0] && g.athletesInvolved[0].shortName, og: g.ownGoal, pen: g.penaltyKick }));
+    const reds = (c.details || []).filter(g => g.redCard).map(g => ({ min: g.clock && g.clock.displayValue, team: g.team && g.team.id, who: g.athletesInvolved && g.athletesInvolved[0] && g.athletesInvolved[0].shortName }));
+    return { id: e.id, date: e.date, state: t.state, done: t.completed, clock: st.displayClock, detail: t.shortDetail, home: side('home'), away: side('away'), goals, reds, venue: c.venue && c.venue.fullName, note: (c.notes || [])[0] && c.notes[0].headline };
+  });
+  const L = (d.leagues || [])[0] || {};
+  return { source: 'ESPN', league, name: LEAGUES[league], season: L.season && L.season.displayName, calendar: (L.calendar || []).map(x => typeof x === 'string' ? x.slice(0, 10) : null).filter(Boolean), events: ev };
+}
+async function table(league) {
+  if (!LEAGUES[league]) throw new Error('Неизвестная лига');
+  const d = await get(`https://site.api.espn.com/apis/v2/sports/soccer/${league}/standings`, 900, 'json');
+  const groups = (d.children || [d]).map(g => ({
+    name: g.name, rows: ((g.standings && g.standings.entries) || []).map(r => {
+      const v = n => { const x = (r.stats || []).find(s => s.name === n || s.type === n); return x ? x.displayValue : ''; };
+      return { team: r.team && (r.team.shortDisplayName || r.team.displayName), logo: r.team && r.team.logos && r.team.logos[0] && r.team.logos[0].href, rank: v('rank'), gp: v('gamesPlayed'), w: v('wins'), d: v('ties'), l: v('losses'), gf: v('pointsFor'), ga: v('pointsAgainst'), gd: v('pointDifferential'), pts: v('points'), note: r.note && r.note.description, color: r.note && r.note.color };
+    }).sort((a, b) => (+a.rank || 99) - (+b.rank || 99))
+  })).filter(g => g.rows.length);
+  if (!groups.length) throw new Error('Таблица недоступна');
+  return { source: 'ESPN', league, name: LEAGUES[league], groups };
+}
+const SPORT_FEEDS = [
+  ['Championat', 'https://www.championat.com/rss/news/football/'],
+  ['Sports.ru', 'https://www.sports.ru/rss/rubric.xml?s=208'],
+  ['Vesti.kz', 'https://vesti.kz/rss/'],
+  ['Sports.kz', 'https://www.sports.kz/rss'],
+  ['Tengrinews Спорт', 'https://tengrinews.kz/sport/news.rss']
+];
+async function sportnews(debug) {
+  const res = await Promise.allSettled(SPORT_FEEDS.map(([n, u]) => get(u, 900).then(xml => items(xml).slice(0, 30).map(x => ({ title: dec(tag(x, 'title')), url: dec(tag(x, 'link') || tag(x, 'guid')), source: n, date: tag(x, 'pubDate') })))));
+  const status = SPORT_FEEDS.map(([n], i) => [n, res[i].status === 'fulfilled' ? res[i].value.length : String(res[i].reason && res[i].reason.message || 'fail')]);
+  if (debug) return { status };
+  const seen = new Set(), list = [];
+  res.forEach(r => r.status === 'fulfilled' && r.value.forEach(it => { const k = it.title.toLowerCase().slice(0, 60); if (it.title && it.url && !seen.has(k)) { seen.add(k); list.push(it); } }));
+  list.sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0));
+  if (!list.length) throw new Error('Спортивные ленты недоступны');
+  return { source: 'RSS спортивных СМИ', list: list.slice(0, 60) };
+}
+
 const SOURCES = {
   news: { ttl: 900, run: u => news(u.searchParams.get('debug')) },
   nbk: { ttl: 1800, run: () => nbk() },
@@ -131,6 +171,9 @@ const SOURCES = {
   quotes: { ttl: 600, run: u => quotes(u.searchParams.get('list')) },
   kase: { ttl: 900, run: () => kase() },
   air: { ttl: 120, run: () => air() },
+  scores: { ttl: 60, run: u => scores(u.searchParams.get('l') || 'eng.1', u.searchParams.get('d')) },
+  table: { ttl: 900, run: u => table(u.searchParams.get('l') || 'eng.1') },
+  sportnews: { ttl: 900, run: u => sportnews(u.searchParams.get('debug')) },
   post: { ttl: 300, run: u => post((u.searchParams.get('t') || '').toUpperCase().replace(/\s/g, '')) }
 };
 

@@ -166,19 +166,7 @@ async function getJSON(url,ms=7000){
   try{const r=await fetch(url,{signal:c.signal}); clearTimeout(t); if(!r.ok)throw 0; return await r.json();}
   catch(e){clearTimeout(t); return null;}
 }
-const OFFLINE_NOTE='<div class="note">⚠️ В превью на claude.ai внешние данные заблокированы. На твоём хостинге (Cloudflare) этот блок загрузится.</div>';
-async function loadFeed(elId, query){
-  const box=$('#'+elId);
-  const url='https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent('https://news.google.com/rss/search?q='+encodeURIComponent(query)+'&hl=ru&gl=KZ&ceid=KZ:ru');
-  const d=await getJSON(url,9000);
-  if(d&&d.status==='ok'&&d.items&&d.items.length){
-    box.innerHTML=d.items.slice(0,12).map(it=>{
-      const parts=it.title.split(' - '); const src=parts.length>1?parts.pop():'';
-      const t=parts.join(' - '); const date=(it.pubDate||'').slice(0,16);
-      return `<div style="padding:10px 0;border-bottom:1px solid var(--line)"><a href="${it.link}" target="_blank" rel="noopener">${t}</a><div class="muted" style="font-size:12px">${src} · ${date}</div></div>`;
-    }).join('');
-  }else box.innerHTML=OFFLINE_NOTE;
-}
+const OFFLINE_NOTE='<div class="note">Данные временно недоступны. Обновите страницу чуть позже.</div>';
 async function loadScript(src){return new Promise((res,rej)=>{if(document.querySelector(`script[src="${src}"]`)){res();return;}const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
 
 /* ---------- navigation ---------- */
@@ -204,7 +192,7 @@ function go(id,sub){
   window.scrollTo(0,0);
 }
 /* Разделы-модули: код подгружается только при открытии раздела. */
-const MODV='4';
+const MODV='5';
 async function openMod(name,c,sub){
   c.innerHTML='<div class="box muted">Загрузка раздела…</div>';
   try{ await loadScript('/assets/mod/'+name+'.js?v='+MODV); TM[name](c,sub); }
@@ -234,9 +222,10 @@ function renderHome(c){
      <p>Единый рабочий портал Казахстана: калькуляторы, проверки, госреестры и справочники — быстро, бесплатно и по актуальным данным 2026 года.</p>
    </div>
    <div class="cards" id="homeCards">
-     ${card('USD','<span id="cUSD">…</span>','тенге')}
+     ${card('USD','<span id="cUSD">…</span>','тенге · Нацбанк')}
      ${card('EUR','<span id="cEUR">…</span>','тенге')}
      ${card('RUB · 100','<span id="cRUB">…</span>','тенге')}
+     ${card('Золото, 1 г','<span id="cGold">…</span>','тенге, биржа')}
      ${card('Bitcoin','<span id="cBTC">…</span>','USD')}
      ${card('Погода · Астана','<span id="cW">…</span>','сейчас')}
      ${card('МРП / МЗП 2026',MRP.toLocaleString('ru-RU')+' / '+MZP.toLocaleString('ru-RU'),'тенге')}
@@ -258,18 +247,17 @@ function renderHome(c){
   loadHome();
 }
 async function loadHome(){
-  const fx=await getJSON('https://open.er-api.com/v6/latest/USD');
-  if(fx&&fx.rates&&fx.rates.KZT){
-    const kzt=fx.rates.KZT;
-    $('#cUSD').textContent=fmt(kzt);
-    $('#cEUR').textContent=fmt(kzt/fx.rates.EUR);
-    $('#cRUB').textContent=fmt(kzt/fx.rates.RUB*100);
-  }else{$('#cUSD').textContent='—';$('#cEUR').textContent='—';$('#cRUB').textContent='—';$('#homeNote').innerHTML=OFFLINE_NOTE;}
-  const btc=await getJSON('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd');
-  $('#cBTC').textContent = btc&&btc.bitcoin? '$'+fmt(btc.bitcoin.usd):'—';
-  const w=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${ASTANA.lat}&longitude=${ASTANA.lon}&current=temperature_2m`);
-  $('#cW').textContent = w&&w.current? Math.round(w.current.temperature_2m)+'°C':'—';
-  if((!fx||!btc||!w) && !$('#homeNote').innerHTML) $('#homeNote').innerHTML=OFFLINE_NOTE;
+  const set=(id,v)=>{const e=$('#'+id); if(e)e.textContent=v;};
+  const [nbk,gold,btc,w]=await Promise.all([
+    getJSON('/api/data?s=nbk',12000), getJSON('/api/data?s=quotes&list=GC=F',12000),
+    getJSON('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd',8000),
+    getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${ASTANA.lat}&longitude=${ASTANA.lon}&current=temperature_2m`,8000)]);
+  const R={}; if(nbk&&nbk.rates) nbk.rates.forEach(r=>R[r.code]=r.rate/(r.quant||1));
+  set('cUSD',R.USD?fmt(R.USD):'—'); set('cEUR',R.EUR?fmt(R.EUR):'—'); set('cRUB',R.RUB?fmt(R.RUB*100):'—');
+  const g=gold&&gold.quotes&&gold.quotes[0];
+  set('cGold',g&&R.USD?Math.round(g.price/31.1034768*R.USD).toLocaleString('ru-RU'):'—');
+  set('cBTC',btc&&btc.bitcoin?'$'+fmt(btc.bitcoin.usd):'—');
+  set('cW',w&&w.current?Math.round(w.current.temperature_2m)+'°C':'—');
 }
 
 /* ---- CALCULATORS ---- */
@@ -395,7 +383,7 @@ function calcZP(){
     opvr=Math.min(g,capOPV)*0.035;
     const soBase=Math.min(Math.max(g-opvS,MZP),7*MZP); so=soBase*0.05;
     osms=Math.min(g,10*MZP)*0.03;
-    if(mode==='our'){ const snBase=Math.max(g-opvS-voS,14*MRP); sn=Math.max(snBase*0.06-so,0); }
+    if(mode==='our'){ const snBase=Math.max(g-opvS-voS,14*MRP); sn=snBase*0.06; }
   }
   const cost=g+opvr+so+osms+sn;
   const hi = base>hiM? `<div class="note">⚠️ Доход превысил порог — часть ИПН посчитана по ставке 15% (свыше 8500 МРП/год).</div>`:'';
@@ -409,7 +397,7 @@ function calcZP(){
     <tr><td>ОПВР 3,5%</td><td style="text-align:right">${fmt(opvr)} ₸</td></tr>
     <tr><td>СО 5%</td><td style="text-align:right">${fmt(so)} ₸</td></tr>
     <tr><td>ОСМС 3%</td><td style="text-align:right">${fmt(osms)} ₸</td></tr>
-    <tr><td>СН ${mode==='our'?'6% (−СО)':'(упрощёнка — 0)'}</td><td style="text-align:right">${fmt(sn)} ₸</td></tr>
+    <tr><td>СН ${mode==='our'?'6%':'(упрощёнка — 0)'}</td><td style="text-align:right">${fmt(sn)} ₸</td></tr>
     <tr><td><b>Стоимость сотрудника</b></td><td style="text-align:right"><b>${fmt(cost)} ₸</b></td></tr>
   </table></div>${hi}`;
 }
@@ -549,6 +537,7 @@ function renderRef(c){
   c.innerHTML=`<h1 class="ttl">Справочники</h1><p class="sub">КНП, КБК, банки, базовые показатели и шаблоны</p>
   <div class="tabs" id="rTabs">
     <button class="on" data-t="base">Показатели 2026</button>
+    <button data-t="tax">Налоговые ставки</button>
     <button data-t="hist">История по годам</button>
     <button data-t="knp">КНП</button>
     <button data-t="kbk">КБК</button>
@@ -573,6 +562,16 @@ function refTab(t){
       ${card('Порог рег. по НДС','10 000 МРП','43 250 000 ₸')}
       ${card('Базовая пенсия','35 596 ₸','2026')}
     </div><div class="note">Данные на 2026 год (Закон РК № 239-VIII о бюджете, новый Налоговый кодекс). Обновляются в константах кода.</div>`;
+  }else if(t==='tax'){
+    const R=[
+      ['<b>НДС</b> — базовая ставка','16%','было 12%'],['НДС — медицинские товары и услуги (перечень)','5% (2026), 10% (с 2027)',''],['НДС — периодические печатные издания','10%',''],['Порог обязательной регистрации по НДС','10 000 МРП = 43 250 000 ₸','за год'],
+      ['<b>ИПН</b> — доходы физлиц','10%','до 8 500 МРП в год'],['ИПН — доход свыше 8 500 МРП в год (36 762 500 ₸)','15%','с суммы превышения'],['ИПН — дивиденды','5% / 15%','15% с суммы свыше 230 000 МРП'],['Базовый вычет по ИПН','30 МРП = 129 750 ₸','в месяц (было 14 МРП)'],
+      ['<b>КПН</b> — базовая ставка','20%',''],['КПН — банки (кроме кредитования бизнеса) и игорный бизнес','25%',''],['КПН — социальная сфера (образование, медицина), кроме НКО','5% (2026), 10% (с 2027)',''],['КПН — сельхозпроизводители','3%',''],
+      ['<b>Социальный налог</b>','6%','было 11%; на СО больше не уменьшается'],['СН — сельхозпроизводители','1,8%',''],
+      ['<b>ОПВ</b> (удерживается с работника)','10%','до 50 МЗП'],['<b>ОПВР</b> (работодатель)','3,5%','в 2026 году'],['<b>СО</b> — социальные отчисления','5%','от 1 до 7 МЗП'],['<b>ВОСМС</b> (работник)','2%','до 20 МЗП'],['<b>ООСМС</b> (работодатель)','3%','до 40 МЗП'],
+      ['СНР для самозанятых','4%','доход до 15 млн ₸ в год'],['Упрощённая декларация (СНР)','4%','ставка может быть изменена маслихатом на ±50%']
+    ];
+    b.innerHTML=tbl(['Налог / платёж','Ставка','Примечание'],R)+`<div class="note">По новому Налоговому кодексу РК, действующему с 1 января 2026 года. Перед сдачей отчётности сверяйтесь с текстом кодекса на <a href="https://adilet.zan.kz" target="_blank" rel="noopener">adilet.zan.kz</a> и разъяснениями КГД.</div>`;
   }else if(t==='hist'){
     const H=[['2026','4 325','85 000','16%','50 851'],['2025','3 932','85 000','12%','43 407'],['2024','3 692','85 000','12%','43 407'],['2023','3 450','70 000','12%','40 567'],['2022','3 063','60 000','12%','36 018'],['2021','2 917','42 500','12%','34 302'],['2020','2 651','42 500','12%','32 668']];
     b.innerHTML=tbl(['Год','МРП, ₸','МЗП, ₸','НДС','Прож. мин., ₸'],H)+`<div class="note">Динамика ключевых показателей РК. МРП и МЗП устанавливаются ежегодным законом о республиканском бюджете; НДС вырос с 12% до 16% с 2026 года.</div>`;
@@ -590,80 +589,11 @@ function copyTxt(id){const t=$('#'+id); t.select(); navigator.clipboard&&navigat
 
 /* ---- TEXT ---- */
 function renderText(c,sub){ openMod('text',c,sub); }
-function calcAge(){
-  const v=$('#bd').value; if(!v){$('#bdRes').innerHTML='';return;}
-  const b=new Date(v), now=new Date();
-  let y=now.getFullYear()-b.getFullYear(), m=now.getMonth()-b.getMonth(), d=now.getDate()-b.getDate();
-  if(d<0)m--; if(m<0){y--;m+=12;}
-  const days=['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'][b.getDay()];
-  $('#bdRes').innerHTML=`<div class="big">${y} лет ${Math.max(m,0)} мес</div>Это был(а): <b>${days}</b>`;
-}
-const ONES=['','один','два','три','четыре','пять','шесть','семь','восемь','девять'];
-const ONESF=['','одна','две','три','четыре','пять','шесть','семь','восемь','девять'];
-const TEENS=['десять','одиннадцать','двенадцать','тринадцать','четырнадцать','пятнадцать','шестнадцать','семнадцать','восемнадцать','девятнадцать'];
-const TENS=['','','двадцать','тридцать','сорок','пятьдесят','шестьдесят','семьдесят','восемьдесят','девяносто'];
-const HUND=['','сто','двести','триста','четыреста','пятьсот','шестьсот','семьсот','восемьсот','девятьсот'];
-function triple(n,f){let o=[];const h=Math.floor(n/100),r=n%100;if(h)o.push(HUND[h]);if(r>=10&&r<20)o.push(TEENS[r-10]);else{const t=Math.floor(r/10),u=r%10;if(t)o.push(TENS[t]);if(u)o.push((f?ONESF:ONES)[u]);}return o;}
-function plural(n,f){n=Math.abs(n)%100;if(n>=11&&n<=19)return f[2];n%=10;if(n===1)return f[0];if(n>=2&&n<=4)return f[1];return f[2];}
-function words(amount){
-  const t=Math.floor(amount), ti=Math.round((amount-t)*100);
-  let w=[];
-  if(t===0)w=['ноль'];
-  else{const mil=Math.floor(t/1e6),rem=t%1e6,th=Math.floor(rem/1e3),un=rem%1e3;
-    if(mil){w=w.concat(triple(mil,false));w.push(plural(mil,['миллион','миллиона','миллионов']));}
-    if(th){w=w.concat(triple(th,true));w.push(plural(th,['тысяча','тысячи','тысяч']));}
-    if(un)w=w.concat(triple(un,false));}
-  let s=w.filter(Boolean).join(' ');s=s.charAt(0).toUpperCase()+s.slice(1);
-  return `${s} тенге ${String(ti).padStart(2,'0')} тиын`;
-}
-function toWords(){const v=+$('#numW').value||0;$('#numWRes').textContent=words(v);}
-const TRMAP={'а':'a','ә':'a','б':'b','в':'v','г':'g','ғ':'g','д':'d','е':'e','ё':'yo','ж':'zh','з':'z','и':'i','й':'y','к':'k','қ':'q','л':'l','м':'m','н':'n','ң':'n','о':'o','ө':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ұ':'u','ү':'u','ф':'f','х':'h','һ':'h','ц':'ts','ч':'ch','ш':'sh','щ':'sch','ъ':'','ы':'y','і':'i','ь':'','э':'e','ю':'yu','я':'ya'};
-function translit(){const s=$('#trIn').value;let o='';for(const ch of s){const l=ch.toLowerCase();const m=TRMAP[l];if(m!==undefined){o+= ch===l?m:(m.charAt(0).toUpperCase()+m.slice(1));}else o+=ch;}$('#trRes').textContent=o;}
-function dateDiff(){const a=$('#d1').value,b=$('#d2').value;if(!a||!b){$('#dRes').innerHTML='<div class="res bad">Укажи обе даты</div>';return;}const diff=Math.round((new Date(b)-new Date(a))/864e5);$('#dRes').innerHTML=`<div class="res"><div class="big">${diff} дн.</div>≈ ${(diff/7).toFixed(1)} нед · ${(diff/30.44).toFixed(1)} мес</div>`;}
-
-/* ---- FINANCE ---- */
 function renderFinance(c,sub){ openMod('finance',c,sub); }
-async function loadCrypto(){
-  const t=$('#crTbl');
-  const d=await getJSON('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,binancecoin,solana,ripple,the-open-network,dogecoin&vs_currencies=usd&include_24hr_change=true');
-  if(d&&d.bitcoin){
-    const rows=[['bitcoin','BTC'],['ethereum','ETH'],['binancecoin','BNB'],['solana','SOL'],['ripple','XRP'],['the-open-network','TON'],['dogecoin','DOGE']];
-    t.innerHTML=`<tr><th>Монета</th><th style="text-align:right">USD</th><th style="text-align:right">24ч</th></tr>`+
-      rows.filter(r=>d[r[0]]).map(r=>{const o=d[r[0]],ch=o.usd_24h_change||0;return `<tr><td>${r[1]}</td><td style="text-align:right">$${fmt(o.usd)}</td><td style="text-align:right;color:${ch>=0?'var(--ok)':'var(--bad)'}">${ch>=0?'+':''}${ch.toFixed(1)}%</td></tr>`;}).join('');
-  }else{t.innerHTML='<tr><td class="muted">Нет данных</td></tr>';}
-}
-async function loadMetals(){
-  const t=$('#mtTbl');
-  const fx=await getJSON('https://open.er-api.com/v6/latest/USD');
-  const kzt=fx&&fx.rates?fx.rates.KZT:null;
-  const g=await getJSON('https://api.gold-api.com/price/XAU');
-  const s=await getJSON('https://api.gold-api.com/price/XAG');
-  if(kzt&&g&&g.price){
-    const perG=oz=>oz/31.1035*kzt;
-    let rows=`<tr><th>Металл</th><th style="text-align:right">₸ / грамм</th></tr>`;
-    rows+=`<tr><td>Золото (XAU)</td><td style="text-align:right">${fmt(perG(g.price))}</td></tr>`;
-    if(s&&s.price)rows+=`<tr><td>Серебро (XAG)</td><td style="text-align:right">${fmt(perG(s.price))}</td></tr>`;
-    t.innerHTML=rows;
-  }else{t.innerHTML='<tr><td class="muted">Источник недоступен</td></tr>';}
-}
-function calcFuel(){
-  const km=+$('#fuKm').value||0, c=+$('#fuC').value||0, p=+$('#fuP').value||0;
-  const liters=km*c/100, cost=liters*p;
-  const el=$('#fuRes'); if(el)el.innerHTML=`<div class="big">${fmt(cost)} ₸</div>Нужно ${fmt(liters)} л на ${fmt(km)} км`;
-}
-async function loadFX(){
-  const fx=await getJSON('https://open.er-api.com/v6/latest/USD');
-  const t=$('#fxTbl');
-  if(fx&&fx.rates&&fx.rates.KZT){
-    const kzt=fx.rates.KZT, list=['USD','EUR','RUB','CNY','TRY','GBP','AED','KGS','UZS'];
-    t.innerHTML=`<tr><th>Валюта</th><th style="text-align:right">1 ед. → ₸</th></tr>`+
-      list.map(cu=>`<tr><td>${cu}</td><td style="text-align:right">${cu==='USD'?fmt(kzt):fmt(kzt/fx.rates[cu])}</td></tr>`).join('');
-  }else{t.innerHTML=`<tr><td class="muted">Нет данных</td></tr>`;$('#fxNote').innerHTML=OFFLINE_NOTE;}
-}
-
-/* ---- ISLAM ---- */
 const KZ_CITIES={'Астана':[51.1605,71.4704],'Алматы':[43.2389,76.8897],'Шымкент':[42.3,69.59],'Актобе':[50.2797,57.2072],'Караганда':[49.806,73.0858],'Тараз':[42.9,71.3667],'Павлодар':[52.2873,76.9674],'Усть-Каменогорск':[49.9489,82.6279],'Семей':[50.4111,80.2275],'Атырау':[47.0945,51.9238],'Костанай':[53.2144,63.6246],'Кызылорда':[44.8488,65.4823],'Уральск':[51.2333,51.3667],'Петропавловск':[54.8667,69.15],'Актау':[43.65,51.1667],'Туркестан':[43.2973,68.2517],'Кокшетау':[53.2833,69.3833],'Талдыкорган':[45.0156,78.3739]};
-function renderIslam(c){
+function renderIslam(c,sub){ openMod('islam',c,sub); }
+/* Ядро «Намаз и кибла» — вызывается модулем islam.js во вкладке. */
+function renderIslamCore(c){
   c.innerHTML=`<h1 class="ttl">Ислам</h1><p class="sub">Время намаза и направление киблы по всему Казахстану</p>
    <div class="grid2">
      <div class="box"><h3>Время намаза <span class="pill live">бесплатно</span></h3>
@@ -758,80 +688,11 @@ async function drawKiblaMap(){
 /* ---- DOCS (PDF: images -> PDF, works in sandbox via jsPDF) ---- */
 function renderDocs(c,sub){ openMod('docs',c,sub); }
 
-function renderAI(c){
-  c.innerHTML=`<h1 class="ttl">ИИ-помощник</h1><p class="sub">Чат с твоей локальной моделью (LM Studio)</p>
-   <div class="box"><h3>Локальный чат</h3>
-     <div class="row"><div><label class="f">Адрес LM Studio</label><input id="aiUrl" value="http://127.0.0.1:1234/v1/chat/completions"></div>
-       <div><label class="f">Модель</label><input id="aiModel" value="local-model"></div></div>
-     <label class="f">Сообщение</label><textarea id="aiMsg">Привет! Кратко объясни, что такое ИИН.</textarea>
-     <button class="btn" onclick="aiSend()">Отправить</button>
-     <div id="aiRes"></div>
-     <div class="note">⚠️ Работает только когда toolo открыт <b>локально</b> (с твоего ПК) и в LM Studio включён локальный сервер. С адреса https (pages.dev) браузер блокирует обращение к http://127.0.0.1 — это защита, а не ошибка. Для локального запуска открой index.html у себя или запусти toolo на localhost.</div></div>`;
-}
-async function aiSend(){
-  const url=$('#aiUrl').value, model=$('#aiModel').value, msg=$('#aiMsg').value, r=$('#aiRes');
-  r.innerHTML='<div class="res">Думаю…</div>';
-  try{
-    const resp=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model,messages:[{role:'user',content:msg}],temperature:0.7,stream:false})});
-    const d=await resp.json();
-    const txt=(d.choices&&d.choices[0]&&d.choices[0].message)?d.choices[0].message.content:'(пустой ответ)';
-    r.innerHTML=`<div class="res">${txt.replace(/[<>]/g,m=>({'<':'&lt;','>':'&gt;'}[m]))}</div>`;
-  }catch(e){r.innerHTML='<div class="res bad">Не удалось подключиться к LM Studio. Проверь: он запущен, локальный сервер включён, адрес верный. Напоминание: с https-сайта обращение к http://127.0.0.1 блокируется браузером — открой toolo локально.</div>';}
-}
+function renderAI(c,sub){ openMod('ai',c,sub); }
 
-/* ---- TRAVEL / SPORT (scaffold) ---- */
-const VISAFREE=[['🇷🇺 Россия','без визы, по удостоверению/паспорту'],['🇰🇬 Кыргызстан','без визы'],['🇺🇿 Узбекистан','без визы'],['🇹🇷 Турция','без визы до 30 дней'],['🇦🇪 ОАЭ','без визы до 30 дней'],['🇰🇷 Южная Корея','без визы до 30 дней'],['🇬🇪 Грузия','без визы до 1 года'],['🇷🇸 Сербия','без визы до 30 дней'],['🇲🇾 Малайзия','без визы до 30 дней'],['🇹🇭 Таиланд','без визы до 30 дней'],['🇨🇳 Китай','без визы до 30 дней'],['🇦🇲 Армения','без визы'],['🇦🇿 Азербайджан','без визы']];
-function renderTravel(c){
-  c.innerHTML=`<h1 class="ttl">Путешествия</h1><p class="sub">Конвертер валют, безвизовые страны, поиск билетов</p>
-   <div class="box"><h3>Конвертер валют <span class="pill live">live</span></h3>
-     <div class="row3">
-       <div><label class="f">Сумма</label><input id="cvAmt" type="number" value="100" oninput="convCur()"></div>
-       <div><label class="f">Из</label><select id="cvFrom" onchange="convCur()"></select></div>
-       <div><label class="f">В</label><select id="cvTo" onchange="convCur()"></select></div>
-     </div>
-     <div id="cvRes" class="res">Загрузка курсов…</div>
-     <div class="note" style="margin-top:10px">📄 <a href="/konverter-valyut" style="color:var(--accent)">Отдельная страница конвертера валют →</a></div></div>
-   <div class="box"><h3>Безвизовые страны для граждан Казахстана</h3>
-     ${tbl(['Страна','Условия'],VISAFREE)}
-     <div class="note">Ориентир по популярным направлениям. Сроки и условия уточняйте перед поездкой на официальных источниках.</div></div>
-   <div class="box"><h3>Поиск билетов и жилья</h3>
-     <p><a href="https://www.aviata.kz" target="_blank" rel="noopener">Авиабилеты (Aviata) ↗</a> ·
-     <a href="https://www.chocotravel.com" target="_blank" rel="noopener">Chocotravel ↗</a> ·
-     <a href="https://www.booking.com" target="_blank" rel="noopener">Booking ↗</a> ·
-     <a href="https://www.skyscanner.ru" target="_blank" rel="noopener">Skyscanner ↗</a></p></div>`;
-  loadConv();
-}
-let CVRATES=null;
-async function loadConv(){
-  const fx=await getJSON('https://open.er-api.com/v6/latest/USD');
-  if(!fx||!fx.rates){$('#cvRes').innerHTML=OFFLINE_NOTE;return;}
-  CVRATES=fx.rates;
-  const cur=['KZT','USD','EUR','RUB','CNY','TRY','GBP','AED','KRW','GEL','KGS','UZS'];
-  const opt=cur.map(x=>`<option value="${x}">${x}</option>`).join('');
-  $('#cvFrom').innerHTML=opt; $('#cvTo').innerHTML=opt;
-  $('#cvFrom').value='USD'; $('#cvTo').value='KZT';
-  convCur();
-}
-function convCur(){
-  if(!CVRATES)return;
-  const amt=+$('#cvAmt').value||0, f=$('#cvFrom').value, t=$('#cvTo').value;
-  const usd=amt/CVRATES[f], out=usd*CVRATES[t];
-  $('#cvRes').innerHTML=`<div class="big">${fmt(out)} ${t}</div>${fmt(amt)} ${f} по текущему курсу`;
-}
-function renderSport(c){
-  c.innerHTML=`<h1 class="ttl">Спорт</h1><p class="sub">Новости футбола Казахстана <span class="pill live">live</span></p>
-   <div class="box"><div id="sportBox" class="muted">Загрузка…</div></div>
-   <div class="note">Лента новостей о футболе Казахстана. Живые счёта матчей добавим отдельным источником.</div>`;
-  loadFeed('sportBox','футбол Казахстан');
-}
+function renderTravel(c,sub){ openMod('travel',c,sub); }
+function renderSport(c,sub){ openMod('sport',c,sub); }
 function renderInfo(c,sub){ openMod('info',c,sub); }
-async function loadWeather(){
-  const w=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${ASTANA.lat}&longitude=${ASTANA.lon}&current=temperature_2m,wind_speed_10m,relative_humidity_2m`);
-  const b=$('#wBox');
-  if(w&&w.current){b.innerHTML=`<div class="res"><div class="big">${Math.round(w.current.temperature_2m)}°C</div>Ветер ${w.current.wind_speed_10m} м/с · Влажность ${w.current.relative_humidity_2m}%</div>`;}
-  else b.innerHTML=OFFLINE_NOTE;
-}
-
 /* ---- search ---- */
 function doSearch(q){
   q=q.trim().toLowerCase(); if(!q)return;

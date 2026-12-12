@@ -1,0 +1,111 @@
+/* toolo — Спорт: счета матчей топ-лиг, турнирные таблицы, новости футбола. */
+(function (T) {
+  'use strict';
+  const esc = T.esc;
+  const LG = [['eng.1', 'АПЛ'], ['uefa.champions', 'Лига чемпионов'], ['uefa.europa', 'Лига Европы'], ['esp.1', 'Ла Лига'], ['ita.1', 'Серия А'], ['ger.1', 'Бундеслига'], ['fra.1', 'Лига 1'], ['kaz.1', 'КПЛ (Казахстан)']];
+  const TOOLS = [
+    { id: 'scores', t: 'Матчи и счёт', ico: '⚽' },
+    { id: 'table', t: 'Турнирные таблицы', ico: '📊' },
+    { id: 'news', t: 'Новости футбола', ico: '📰' }
+  ];
+  const box = (pane, title, lead, inner) => { const b = document.createElement('div'); b.className = 'tm-box'; b.innerHTML = `<h3>${title}</h3>${lead ? `<p class="tm-lead">${lead}</p>` : ''}${inner || ''}`; pane.appendChild(b); return b; };
+  const g = (b, s) => b.querySelector(s);
+  let league = (() => { try { return localStorage.getItem('toolo_league') || 'eng.1'; } catch (e) { return 'eng.1'; } })();
+  const setLeague = l => { league = l; try { localStorage.setItem('toolo_league', l); } catch (e) {} };
+  const chips = () => `<div class="tm-chips" data-lg>${LG.map(([id, n]) => `<button type="button" data-l="${id}" class="${id === league ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+  const ymd = d => d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+  const logo = u => u ? `<img src="${esc(u)}" alt="" loading="lazy" style="width:22px;height:22px;object-fit:contain;flex:none">` : '<span style="width:22px;flex:none"></span>';
+  const css = () => {
+    if (document.getElementById('tm-sport-css')) return;
+    const s = document.createElement('style'); s.id = 'tm-sport-css';
+    s.textContent = `.sp-m{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line)}
+      .sp-m:last-child{border-bottom:0}.sp-t{display:flex;align-items:center;gap:8px;line-height:1.5}.sp-t.w{font-weight:700}
+      .sp-s{font-weight:800;font-size:17px;text-align:right;line-height:1.5}.sp-time{font-size:13px;color:var(--muted);text-align:center}
+      .sp-live{color:#dc2626;font-weight:700}.sp-g{grid-column:2/4;font-size:12px;color:var(--muted);margin-top:-4px}
+      .sp-day{font-weight:700;margin:14px 0 4px;font-size:14px;color:var(--muted);text-transform:capitalize}
+      .sp-nav{display:flex;gap:8px;align-items:center;margin:8px 0}.sp-nav b{flex:1;text-align:center}`;
+    document.head.appendChild(s);
+  };
+
+  const TOOL = {};
+  TOOL.scores = pane => {
+    css();
+    const b = box(pane, 'Матчи и результаты', 'Счёт в реальном времени, авторы голов и расписание. Время — по часам вашего устройства.', chips() + `<div class="sp-nav"><button class="tm-btn alt sm" data-prev type="button">←</button><b data-lbl></b><button class="tm-btn alt sm" data-next type="button">→</button></div><div data-out></div><div class="tm-note">Данные: ESPN. Счёт обновляется каждую минуту, пока вкладка открыта.</div>`);
+    let day = null, cal = [], timer = null;
+    const label = () => {
+      if (!day) return 'Текущий тур';
+      const d = new Date(day.slice(0, 4), +day.slice(4, 6) - 1, day.slice(6, 8));
+      const t = ymd(new Date()), y = ymd(new Date(Date.now() - 864e5)), m = ymd(new Date(Date.now() + 864e5));
+      return (day === t ? 'Сегодня, ' : day === y ? 'Вчера, ' : day === m ? 'Завтра, ' : '') + d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', weekday: 'short' });
+    };
+    const load = async quiet => {
+      g(b, '[data-lbl]').textContent = label();
+      if (!quiet) g(b, '[data-out]').innerHTML = '<div class="tm-msg"><span class="tm-spin"></span> Загружаю матчи…</div>';
+      const d = await T.json(`/api/data?s=scores&l=${league}${day ? '&d=' + day : ''}`, 15000);
+      if (!d || !d.events) { g(b, '[data-out]').innerHTML = '<div class="tm-msg bad">Не удалось получить матчи. Попробуйте позже.</div>'; return; }
+      cal = d.calendar || cal;
+      if (!d.events.length) { g(b, '[data-out]').innerHTML = '<div class="tm-msg">В этот день матчей нет. Листайте стрелками — ближайшие игровые дни.</div>'; return; }
+      let last = '', live = false;
+      g(b, '[data-out]').innerHTML = d.events.sort((a, b) => a.date.localeCompare(b.date)).map(e => {
+        const dt = new Date(e.date), dk = dt.toDateString();
+        const head = dk !== last ? `<div class="sp-day">${dt.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' })}</div>` : ''; last = dk;
+        const pre = e.state === 'pre', inp = e.state === 'in'; if (inp) live = true;
+        const tm = pre ? dt.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : inp ? `<span class="sp-live">● ${esc(e.clock || '')}</span>` : (e.detail === 'FT' ? 'Завершён' : esc(e.detail || ''));
+        const sc = s => pre ? '' : esc(s.score ?? '');
+        const gl = e.goals.length ? e.goals.map(x => `${x.team === e.home.id ? '🏠' : '✈️'} ${esc(x.who || '')} ${esc(x.min || '')}${x.pen ? ' (пен.)' : ''}${x.og ? ' (автогол)' : ''}`).join(' · ') : '';
+        const rd = e.reds.length ? ' · ' + e.reds.map(x => `🟥 ${esc(x.who || '')} ${esc(x.min || '')}`).join(' · ') : '';
+        return head + `<div class="sp-m"><div class="sp-time">${tm}</div><div><div class="sp-t ${e.home.win ? 'w' : ''}">${logo(e.home.logo)}${esc(e.home.name)}</div><div class="sp-t ${e.away.win ? 'w' : ''}">${logo(e.away.logo)}${esc(e.away.name)}</div></div><div class="sp-s"><div>${sc(e.home)}</div><div>${sc(e.away)}</div></div>${gl || rd ? `<div class="sp-g">${gl}${rd}</div>` : ''}</div>`;
+      }).join('');
+      clearTimeout(timer);
+      if (live || !day) timer = setTimeout(() => { if (document.body.contains(b)) load(true); }, 60000);
+    };
+    const step = dir => {
+      const cur = day || ymd(new Date());
+      const iso = cur.slice(0, 4) + '-' + cur.slice(4, 6) + '-' + cur.slice(6, 8);
+      const list = cal.length ? cal : [];
+      let next = dir > 0 ? list.find(x => x > iso) : [...list].reverse().find(x => x < iso);
+      if (!next) { const d = new Date(iso + 'T12:00'); d.setDate(d.getDate() + dir); next = d.toISOString().slice(0, 10); }
+      day = next.replace(/-/g, ''); load();
+    };
+    g(b, '[data-prev]').onclick = () => step(-1); g(b, '[data-next]').onclick = () => step(1);
+    b.addEventListener('click', e => { const c = e.target.closest('[data-l]'); if (!c) return; setLeague(c.dataset.l); T.qa('[data-l]', b).forEach(x => x.classList.toggle('on', x === c)); day = null; cal = []; load(); });
+    load();
+  };
+
+  TOOL.table = pane => {
+    css();
+    const b = box(pane, 'Турнирные таблицы', '', chips() + '<div data-out></div><div class="tm-note">И — игры, В/Н/П — победы, ничьи, поражения, Р — разница мячей. Данные: ESPN.</div>');
+    const load = async () => {
+      g(b, '[data-out]').innerHTML = '<div class="tm-msg"><span class="tm-spin"></span> Загружаю таблицу…</div>';
+      const d = await T.json(`/api/data?s=table&l=${league}`, 15000);
+      if (!d || !d.groups) { g(b, '[data-out]').innerHTML = '<div class="tm-msg bad">Таблица сейчас недоступна (у еврокубков в плей-офф таблицы нет).</div>'; return; }
+      g(b, '[data-out]').innerHTML = d.groups.map(gr => `${d.groups.length > 1 ? `<div class="sp-day">${esc(gr.name)}</div>` : ''}<div style="overflow-x:auto"><table class="tm-tbl"><tr><th>#</th><th>Команда</th><th>И</th><th>В</th><th>Н</th><th>П</th><th>Мячи</th><th>Р</th><th>О</th></tr>${gr.rows.map(r => `<tr title="${esc(r.note || '')}"><td style="${r.color ? `border-left:3px solid ${esc(r.color)}` : ''}">${esc(r.rank)}</td><td><span class="sp-t">${logo(r.logo)}${esc(r.team)}</span></td><td>${esc(r.gp)}</td><td>${esc(r.w)}</td><td>${esc(r.d)}</td><td>${esc(r.l)}</td><td style="white-space:nowrap">${esc(r.gf)}:${esc(r.ga)}</td><td>${esc(r.gd)}</td><td><b>${esc(r.pts)}</b></td></tr>`).join('')}</table></div>`).join('');
+    };
+    b.addEventListener('click', e => { const c = e.target.closest('[data-l]'); if (!c) return; setLeague(c.dataset.l); T.qa('[data-l]', b).forEach(x => x.classList.toggle('on', x === c)); load(); });
+    load();
+  };
+
+  TOOL.news = pane => {
+    const b = box(pane, 'Новости футбола', '', '<input data-q placeholder="Поиск по заголовкам: Кайрат, Реал, сборная…" style="margin-bottom:10px"><div data-out><div class="tm-msg"><span class="tm-spin"></span> Загружаю ленту…</div></div>');
+    let list = [];
+    const draw = () => {
+      const q = g(b, '[data-q]').value.trim().toLowerCase();
+      const f = list.filter(x => !q || x.title.toLowerCase().includes(q)).slice(0, 50);
+      g(b, '[data-out]').innerHTML = f.length ? '<div class="tm-links">' + f.map(x => `<a href="${esc(x.url)}" target="_blank" rel="noopener"><b>${esc(x.title)}</b><span>${esc(x.source)}${x.date ? ' · ' + new Date(x.date).toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : ''}</span></a>`).join('') + '</div>' : '<div class="tm-msg">Ничего не найдено.</div>';
+    };
+    (async () => {
+      const d = await T.json('/api/data?s=sportnews', 15000);
+      if (!d || !d.list) { g(b, '[data-out]').innerHTML = '<div class="tm-msg bad">Лента временно недоступна.</div>'; return; }
+      list = d.list; draw();
+    })();
+    g(b, '[data-q]').addEventListener('input', draw);
+  };
+
+  T.sport = function (c, sub, opts = {}) {
+    T.css('/assets/mod/mod.css');
+    c.innerHTML = opts.bare ? '' : '<h1 class="ttl">Спорт</h1><p class="sub">Счета матчей АПЛ, Лиги чемпионов, Лиги Европы, Ла Лиги, Серии А и других лиг, таблицы и новости</p>';
+    const wrap = document.createElement('div'); c.appendChild(wrap);
+    if (opts.only) { const p = document.createElement('div'); wrap.appendChild(p); TOOL[opts.only](p); return; }
+    T.tabs(wrap, TOOLS, (id, pane) => TOOL[id](pane), sub, opts.noHash ? null : 'sport');
+  };
+})(window.TM);

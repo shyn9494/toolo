@@ -53,17 +53,22 @@
   };
 
   TOOL.news = pane => {
-    const Q = ['Казахстан', 'Экономика Казахстана', 'Астана', 'Алматы', 'Курс тенге', 'Налоги Казахстан', 'Технологии', 'Спорт Казахстан'];
-    const b = box(pane, 'Новости Казахстана', 'Свежие заголовки из казахстанских и мировых СМИ.', `<div class="tm-chips" data-c>${Q.map((q, i) => `<button type="button" data-q="${q}" class="${i ? '' : 'on'}">${q}</button>`).join('')}</div><div data-out></div>`);
-    const load = async q => {
-      const out = g(b, '[data-out]'); T.progress(out, 'Загружаю новости…');
-      T.qa('[data-q]', b).forEach(x => x.classList.toggle('on', x.dataset.q === q));
-      const d = await T.json('/api/data?s=news&q=' + encodeURIComponent(q), 15000);
-      if (!d || !d.list || !d.list.length) { T.msg(out, 'Новости сейчас не загрузились. Попробуйте позже.', 'warn'); return; }
-      out.innerHTML = d.list.slice(0, 20).map(n => `<div style="padding:11px 0;border-bottom:1px solid var(--line)"><a href="${esc(n.url)}" target="_blank" rel="noopener" style="font-weight:600;color:var(--ink);text-decoration:none">${esc(n.title)}</a><div style="font-size:12.5px;color:var(--muted);margin-top:2px">${esc(n.source)} · ${ago(n.date)}</div></div>`).join('') + '<div class="tm-note">Заголовки — Google Новости. Ссылки ведут на сайты изданий.</div>';
+    const b = box(pane, 'Новости Казахстана', 'Свежие публикации ведущих казахстанских изданий в одной ленте.',
+      `<div class="tm-row"><div><label class="tm-f">Поиск по заголовкам</label><input data-f placeholder="Например: налог, тенге, Астана"></div></div><div class="tm-chips" data-c></div><div data-out><div class="tm-spin"></div></div>`);
+    let all = [], src = 'Все';
+    const draw = () => {
+      const f = g(b, '[data-f]').value.trim().toLowerCase();
+      const rows = all.filter(n => (src === 'Все' || n.source === src) && (!f || n.title.toLowerCase().includes(f)));
+      g(b, '[data-out]').innerHTML = rows.length ? rows.slice(0, 40).map(n => `<div style="padding:11px 0;border-bottom:1px solid var(--line)"><a href="${esc(n.url)}" target="_blank" rel="noopener" style="font-weight:600;color:var(--ink);text-decoration:none;font-size:15px">${esc(n.title)}</a><div style="font-size:12.5px;color:var(--muted);margin-top:2px">${esc(n.source)} · ${ago(n.date)}</div></div>`).join('') + '<div class="tm-note">Заголовки из RSS-лент изданий, ссылки ведут на их сайты.</div>' : '<div class="tm-msg">Ничего не найдено — измените запрос.</div>';
     };
-    b.addEventListener('click', e => { const c = e.target.closest('[data-q]'); if (c) load(c.dataset.q); });
-    load(Q[0]);
+    T.json('/api/data?s=news', 15000).then(d => {
+      if (!d || !d.list) { T.msg(g(b, '[data-out]'), 'Новости сейчас не загрузились. Попробуйте позже.', 'warn'); return; }
+      all = d.list;
+      g(b, '[data-c]').innerHTML = ['Все', ...d.feeds].map(x => `<button type="button" data-s="${esc(x)}" class="${x === 'Все' ? 'on' : ''}">${esc(x)}</button>`).join('');
+      draw();
+    });
+    g(b, '[data-f]').addEventListener('input', draw);
+    b.addEventListener('click', e => { const c = e.target.closest('[data-s]'); if (c) { src = c.dataset.s; T.qa('[data-s]', b).forEach(x => x.classList.toggle('on', x === c)); draw(); } });
   };
 
   TOOL.trends = pane => {

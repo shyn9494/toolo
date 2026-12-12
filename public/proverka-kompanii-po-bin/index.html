@@ -74,6 +74,7 @@ function runBin(){
   tEgovSearch('gbd_ul','latest',q,box,{field:'bin',fieldTest:/^[\d\s]{12,}$/,textField:'nameru',size:20,empty:'Компания не найдена в реестре юридических лиц.'});
 }
 document.getElementById('bin').addEventListener('keydown',e=>{if(e.key==='Enter')runBin();});
+(()=>{const q=new URLSearchParams(location.search).get('q');if(q){document.getElementById('bin').value=q.slice(0,120);runBin();}})();
 </script>
 </body>
 </html>
