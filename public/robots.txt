@@ -1,4 +1,5 @@
 User-agent: *
+Disallow: /dizajn-prevyu/
 Allow: /
 
 Sitemap: https://toolo-kz.pages.dev/sitemap.xml
