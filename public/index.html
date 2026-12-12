@@ -204,7 +204,7 @@ function go(id,sub){
   window.scrollTo(0,0);
 }
 /* Разделы-модули: код подгружается только при открытии раздела. */
-const MODV='3';
+const MODV='4';
 async function openMod(name,c,sub){
   c.innerHTML='<div class="box muted">Загрузка раздела…</div>';
   try{ await loadScript('/assets/mod/'+name+'.js?v='+MODV); TM[name](c,sub); }
@@ -458,25 +458,7 @@ function calcCalories(){
 }
 
 /* ---- CHECKS ---- */
-function renderChecks(c){
-  c.innerHTML=`<h1 class="ttl">Проверки и статусы</h1><p class="sub">ИИН/БИН, IMEI, почта, телефон — проверка прямо в браузере, без отправки данных</p>
-  <div class="grid2">
-   <div class="box"><h3>ИИН / БИН (контрольный разряд)</h3>
-     <label class="f">12 цифр</label><input id="iin" maxlength="12" placeholder="XXXXXXXXXXXX" oninput="chkIIN()">
-     <div id="iinRes"></div>
-     <div class="note">Проверяется длина, дата (для ИИН) и контрольная цифра по алгоритму РК.</div>
-     <div class="note">📄 <a href="/proverka-iin-bin" style="color:var(--accent)">Статья: структура ИИН/БИН →</a></div></div>
-   <div class="box"><h3>IMEI (алгоритм Луна)</h3>
-     <label class="f">15 цифр</label><input id="imei" maxlength="15" oninput="chkIMEI()">
-     <div id="imeiRes"></div></div>
-   <div class="box"><h3>E-mail</h3>
-     <label class="f">Адрес</label><input id="mail" oninput="chkMail()">
-     <div id="mailRes"></div></div>
-   <div class="box"><h3>Телефон (KZ)</h3>
-     <label class="f">Номер</label><input id="phone" placeholder="+7 701 …" oninput="chkPhone()">
-     <div id="phoneRes"></div></div>
-  </div>`;
-}
+function renderChecks(c,sub){ openMod('checks',c,sub); }
 function iinChecksum(d){
   const w1=[1,2,3,4,5,6,7,8,9,10,11], w2=[3,4,5,6,7,8,9,10,11,1,2];
   let s=0; for(let i=0;i<11;i++)s+=d[i]*w1[i]; let c=s%11;
@@ -640,28 +622,7 @@ function translit(){const s=$('#trIn').value;let o='';for(const ch of s){const l
 function dateDiff(){const a=$('#d1').value,b=$('#d2').value;if(!a||!b){$('#dRes').innerHTML='<div class="res bad">Укажи обе даты</div>';return;}const diff=Math.round((new Date(b)-new Date(a))/864e5);$('#dRes').innerHTML=`<div class="res"><div class="big">${diff} дн.</div>≈ ${(diff/7).toFixed(1)} нед · ${(diff/30.44).toFixed(1)} мес</div>`;}
 
 /* ---- FINANCE ---- */
-function renderFinance(c){
-  c.innerHTML=`<h1 class="ttl">Финансы и рынки</h1><p class="sub">Курсы валют к тенге <span class="pill live">бесплатно</span></p>
-   <div class="grid2">
-     <div class="box"><h3>Валюты → тенге <span class="pill live">live</span></h3>
-       <table id="fxTbl"><tr><td class="muted">Загрузка…</td></tr></table></div>
-     <div class="box"><h3>Криптовалюты <span class="pill live">live</span></h3>
-       <table id="crTbl"><tr><td class="muted">Загрузка…</td></tr></table></div>
-   </div>
-   <div class="box"><h3>Драгметаллы <span class="pill live">live</span></h3>
-     <table id="mtTbl"><tr><td class="muted">Загрузка…</td></tr></table>
-     <div class="note">Цена за 1 грамм в тенге (мировая цена × курс USD/₸). Биржевой ориентир, не цена скупки.</div></div>
-   <div class="box"><h3>Калькулятор топлива (расход на поездку)</h3>
-     <div class="row3">
-       <div><label class="f">Расстояние, км</label><input id="fuKm" type="number" value="500" oninput="calcFuel()"></div>
-       <div><label class="f">Расход, л/100км</label><input id="fuC" type="number" value="8" oninput="calcFuel()"></div>
-       <div><label class="f">Цена за литр, ₸</label><input id="fuP" type="number" value="245" oninput="calcFuel()"></div>
-     </div>
-     <div id="fuRes" class="res"></div>
-     <div class="note">Нефть Brent/WTI и live-цены АЗС подключим отдельным источником — а расход на поездку считается здесь.</div></div>
-   <div id="fxNote"></div>`;
-  loadFX(); loadCrypto(); loadMetals(); calcFuel();
-}
+function renderFinance(c,sub){ openMod('finance',c,sub); }
 async function loadCrypto(){
   const t=$('#crTbl');
   const d=await getJSON('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,binancecoin,solana,ripple,the-open-network,dogecoin&vs_currencies=usd&include_24hr_change=true');
@@ -863,12 +824,7 @@ function renderSport(c){
    <div class="note">Лента новостей о футболе Казахстана. Живые счёта матчей добавим отдельным источником.</div>`;
   loadFeed('sportBox','футбол Казахстан');
 }
-function renderInfo(c){
-  c.innerHTML=`<h1 class="ttl">Инфо-панель</h1><p class="sub">Погода и новости Казахстана</p>
-   <div class="box"><h3>Погода · Астана</h3><div id="wBox" class="muted">Загрузка…</div></div>
-   <div class="box"><h3>Новости Казахстана <span class="pill live">live</span></h3><div id="newsBox" class="muted">Загрузка…</div></div>`;
-  loadWeather(); loadFeed('newsBox','Казахстан');
-}
+function renderInfo(c,sub){ openMod('info',c,sub); }
 async function loadWeather(){
   const w=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${ASTANA.lat}&longitude=${ASTANA.lon}&current=temperature_2m,wind_speed_10m,relative_humidity_2m`);
   const b=$('#wBox');

@@ -1,0 +1,121 @@
+/* toolo — Инфо-панель: погода по городам, мировое время, новости, популярные запросы, ТВ онлайн, полезные ресурсы. */
+(function (T) {
+  'use strict';
+  const esc = T.esc, num = T.num;
+  const TOOLS = [
+    { id: 'weather', t: 'Погода', ico: '🌤️' },
+    { id: 'news', t: 'Новости', ico: '📰' },
+    { id: 'trends', t: 'Что ищут в Казахстане', ico: '🔥' },
+    { id: 'clock', t: 'Мировое время', ico: '🕒' },
+    { id: 'tv', t: 'ТВ онлайн', ico: '📺' },
+    { id: 'links', t: 'Полезные ресурсы', ico: '🔗' }
+  ];
+  const CITIES = { 'Астана': [51.1605, 71.4704], 'Алматы': [43.2389, 76.8897], 'Шымкент': [42.3417, 69.5901], 'Караганда': [49.806, 73.0858], 'Актобе': [50.2797, 57.2072], 'Тараз': [42.9, 71.3667], 'Павлодар': [52.2873, 76.9674], 'Усть-Каменогорск': [49.9489, 82.6279], 'Семей': [50.4111, 80.2275], 'Атырау': [47.0945, 51.9238], 'Костанай': [53.2144, 63.6246], 'Кызылорда': [44.8488, 65.4823], 'Уральск': [51.2333, 51.3667], 'Петропавловск': [54.8667, 69.15], 'Актау': [43.65, 51.1667], 'Туркестан': [43.2973, 68.2517], 'Кокшетау': [53.2833, 69.3833], 'Талдыкорган': [45.0156, 78.3739], 'Конаев': [43.8667, 77.0667], 'Жезказган': [47.7833, 67.7667] };
+  const WMO = { 0: ['☀️', 'Ясно'], 1: ['🌤️', 'Преимущественно ясно'], 2: ['⛅', 'Переменная облачность'], 3: ['☁️', 'Пасмурно'], 45: ['🌫️', 'Туман'], 48: ['🌫️', 'Изморозь'], 51: ['🌦️', 'Слабая морось'], 53: ['🌦️', 'Морось'], 55: ['🌧️', 'Сильная морось'], 56: ['🌧️', 'Ледяная морось'], 57: ['🌧️', 'Ледяная морось'], 61: ['🌦️', 'Небольшой дождь'], 63: ['🌧️', 'Дождь'], 65: ['🌧️', 'Сильный дождь'], 66: ['🌧️', 'Ледяной дождь'], 67: ['🌧️', 'Ледяной дождь'], 71: ['🌨️', 'Небольшой снег'], 73: ['🌨️', 'Снег'], 75: ['❄️', 'Сильный снег'], 77: ['🌨️', 'Снежная крупа'], 80: ['🌦️', 'Ливень'], 81: ['🌧️', 'Ливни'], 82: ['⛈️', 'Сильный ливень'], 85: ['🌨️', 'Снегопад'], 86: ['❄️', 'Сильный снегопад'], 95: ['⛈️', 'Гроза'], 96: ['⛈️', 'Гроза с градом'], 99: ['⛈️', 'Гроза с сильным градом'] };
+  const W = c => WMO[c] || ['🌡️', '—'];
+  const DIR = d => ['С', 'СВ', 'В', 'ЮВ', 'Ю', 'ЮЗ', 'З', 'СЗ'][Math.round(((d % 360) / 45)) % 8];
+  const box = (pane, title, lead, inner) => { const b = document.createElement('div'); b.className = 'tm-box'; b.innerHTML = `<h3>${title}</h3>${lead ? `<p class="tm-lead">${lead}</p>` : ''}${inner || ''}`; pane.appendChild(b); return b; };
+  const g = (b, s) => b.querySelector(s);
+  const ago = d => { const m = Math.round((Date.now() - new Date(d)) / 60000); return isNaN(m) ? '' : m < 60 ? m + ' мин назад' : m < 1440 ? Math.round(m / 60) + ' ч назад' : new Date(d).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }); };
+
+  const TOOL = {};
+  TOOL.weather = pane => {
+    let city = (() => { try { return localStorage.getItem('toolo_city') || 'Астана'; } catch (e) { return 'Астана'; } })();
+    const b = box(pane, 'Погода', 'Сейчас, по часам и на неделю — для любого города.',
+      `<div class="tm-row"><div><label class="tm-f">Найти город (любой в мире)</label><input data-q placeholder="Например: Балхаш, Бишкек, Дубай"></div><div style="display:flex;align-items:end;gap:8px"><button type="button" class="tm-btn" data-s>Найти</button><button type="button" class="tm-btn alt" data-geo>📍 Где я</button></div></div>
+      <div class="tm-chips" data-c>${Object.keys(CITIES).map(c => `<button type="button" data-city="${c}">${c}</button>`).join('')}</div><div data-out><div class="tm-spin"></div></div>`);
+    const show = async (name, lat, lon) => {
+      const out = g(b, '[data-out]'); T.progress(out, 'Загружаю прогноз…');
+      T.qa('[data-city]', b).forEach(x => x.classList.toggle('on', x.dataset.city === name));
+      try { localStorage.setItem('toolo_city', name); } catch (e) {}
+      const d = await T.json(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_direction_10m,weather_code,surface_pressure,is_day&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,sunrise,sunset,wind_speed_10m_max&timezone=auto&forecast_days=7&wind_speed_unit=ms`, 15000);
+      if (!d || !d.current) { T.msg(out, 'Сервис погоды сейчас не ответил. Попробуйте через минуту.', 'bad'); return; }
+      const c = d.current, [ic, tx] = W(c.weather_code);
+      const nowI = d.hourly.time.findIndex(t => t >= c.time.slice(0, 13));
+      const hrs = d.hourly.time.slice(Math.max(0, nowI), Math.max(0, nowI) + 24).map((t, i) => [t, d.hourly.temperature_2m[nowI + i], d.hourly.weather_code[nowI + i], d.hourly.precipitation_probability[nowI + i]]);
+      out.innerHTML = `<div class="tm-msg" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div style="font-size:52px;line-height:1">${ic}</div><div><div style="font-size:15px;color:var(--muted)">${esc(name)} · сейчас</div><div style="font-size:40px;font-weight:800;letter-spacing:-1px">${Math.round(c.temperature_2m)}°</div><div>${tx}, ощущается как ${Math.round(c.apparent_temperature)}°</div></div>
+        <div class="tm-kv" style="flex:1;margin:0"><div><div class="k">Ветер</div><div class="v">${num(c.wind_speed_10m, 1)} м/с</div><div class="d">${DIR(c.wind_direction_10m)}</div></div><div><div class="k">Влажность</div><div class="v">${c.relative_humidity_2m}%</div></div><div><div class="k">Давление</div><div class="v">${Math.round(c.surface_pressure * 0.750062)}</div><div class="d">мм рт. ст.</div></div><div><div class="k">Восход / закат</div><div class="v" style="font-size:16px">${d.daily.sunrise[0].slice(11)} / ${d.daily.sunset[0].slice(11)}</div></div></div></div>
+        <div style="display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px">${hrs.map(([t, v, w, p]) => `<div style="flex:none;text-align:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-width:58px"><div style="font-size:12px;color:var(--muted)">${t.slice(11, 13)}:00</div><div style="font-size:20px">${W(w)[0]}</div><div style="font-weight:700">${Math.round(v)}°</div>${p ? `<div style="font-size:11px;color:var(--accent)">💧${p}%</div>` : ''}</div>`).join('')}</div>
+        <table class="tm-tbl">${d.daily.time.map((t, i) => { const dt = new Date(t + 'T12:00'); return `<tr><td style="width:34%"><b>${i ? dt.toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'short' }) : 'Сегодня'}</b></td><td>${W(d.daily.weather_code[i])[0]} ${W(d.daily.weather_code[i])[1]}</td><td class="r"><b>${Math.round(d.daily.temperature_2m_max[i])}°</b> <span style="color:var(--muted)">${Math.round(d.daily.temperature_2m_min[i])}°</span></td><td class="r" style="color:var(--muted)">${d.daily.precipitation_sum[i] ? '💧' + num(d.daily.precipitation_sum[i], 1) + ' мм' : ''}</td></tr>`; }).join('')}</table>
+        <div class="tm-note">Данные: Open-Meteo (модели метеослужб). Время — местное для города.</div>`;
+    };
+    const search = async () => {
+      const q = g(b, '[data-q]').value.trim(); if (!q) return;
+      const r = await T.json(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=ru&format=json`, 12000);
+      const p = r && r.results && r.results[0];
+      if (!p) { T.msg(g(b, '[data-out]'), 'Город не найден. Проверьте написание.', 'bad'); return; }
+      show(p.name + (p.country_code !== 'KZ' && p.country ? ', ' + p.country : ''), p.latitude, p.longitude);
+    };
+    b.addEventListener('click', e => { const c = e.target.closest('[data-city]'); if (c) show(c.dataset.city, ...CITIES[c.dataset.city]); });
+    g(b, '[data-s]').onclick = search; g(b, '[data-q]').addEventListener('keydown', e => e.key === 'Enter' && search());
+    g(b, '[data-geo]').onclick = () => navigator.geolocation ? navigator.geolocation.getCurrentPosition(p => show('Моё местоположение', p.coords.latitude.toFixed(3), p.coords.longitude.toFixed(3)), () => T.msg(g(b, '[data-out]'), 'Нет доступа к геолокации — разрешите его в браузере или выберите город.', 'warn')) : 0;
+    const known = CITIES[city]; known ? show(city, ...known) : show('Астана', ...CITIES['Астана']);
+  };
+
+  TOOL.news = pane => {
+    const Q = ['Казахстан', 'Экономика Казахстана', 'Астана', 'Алматы', 'Курс тенге', 'Налоги Казахстан', 'Технологии', 'Спорт Казахстан'];
+    const b = box(pane, 'Новости Казахстана', 'Свежие заголовки из казахстанских и мировых СМИ.', `<div class="tm-chips" data-c>${Q.map((q, i) => `<button type="button" data-q="${q}" class="${i ? '' : 'on'}">${q}</button>`).join('')}</div><div data-out></div>`);
+    const load = async q => {
+      const out = g(b, '[data-out]'); T.progress(out, 'Загружаю новости…');
+      T.qa('[data-q]', b).forEach(x => x.classList.toggle('on', x.dataset.q === q));
+      const d = await T.json('/api/data?s=news&q=' + encodeURIComponent(q), 15000);
+      if (!d || !d.list || !d.list.length) { T.msg(out, 'Новости сейчас не загрузились. Попробуйте позже.', 'warn'); return; }
+      out.innerHTML = d.list.slice(0, 20).map(n => `<div style="padding:11px 0;border-bottom:1px solid var(--line)"><a href="${esc(n.url)}" target="_blank" rel="noopener" style="font-weight:600;color:var(--ink);text-decoration:none">${esc(n.title)}</a><div style="font-size:12.5px;color:var(--muted);margin-top:2px">${esc(n.source)} · ${ago(n.date)}</div></div>`).join('') + '<div class="tm-note">Заголовки — Google Новости. Ссылки ведут на сайты изданий.</div>';
+    };
+    b.addEventListener('click', e => { const c = e.target.closest('[data-q]'); if (c) load(c.dataset.q); });
+    load(Q[0]);
+  };
+
+  TOOL.trends = pane => {
+    const b = box(pane, 'Что сейчас ищут в Казахстане', 'Популярные поисковые запросы за последние сутки по данным Google Trends.', '<div data-out><div class="tm-spin"></div></div>');
+    T.json('/api/data?s=trends', 15000).then(d => {
+      const out = g(b, '[data-out]');
+      if (!d || !d.list || !d.list.length) { T.msg(out, 'Тренды сейчас недоступны. Попробуйте позже.', 'warn'); return; }
+      out.innerHTML = d.list.map((t, i) => `<div style="display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)"><div style="font-size:20px;font-weight:800;color:var(--accent);min-width:28px">${i + 1}</div><div style="flex:1"><a href="https://www.google.com/search?q=${encodeURIComponent(t.title)}" target="_blank" rel="noopener" style="font-weight:700;color:var(--ink);text-decoration:none;font-size:15.5px">${esc(t.title)}</a> <span style="font-size:12px;color:var(--muted)">${esc(t.traffic)} запросов · ${ago(t.date)}</span>${t.news.map(n => `<div style="font-size:13px;margin-top:3px"><a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a> <span style="color:var(--muted)">— ${esc(n.source)}</span></div>`).join('')}</div></div>`).join('');
+    });
+  };
+
+  TOOL.clock = pane => {
+    const Z = [['Казахстан', 'Asia/Aqtobe'], ['Москва', 'Europe/Moscow'], ['Ташкент', 'Asia/Tashkent'], ['Бишкек', 'Asia/Bishkek'], ['Стамбул', 'Europe/Istanbul'], ['Дубай', 'Asia/Dubai'], ['Мекка', 'Asia/Riyadh'], ['Пекин', 'Asia/Shanghai'], ['Сеул', 'Asia/Seoul'], ['Токио', 'Asia/Tokyo'], ['Лондон', 'Europe/London'], ['Берлин / Париж', 'Europe/Berlin'], ['Нью-Йорк', 'America/New_York'], ['Лос-Анджелес', 'America/Los_Angeles'], ['Сидней', 'Australia/Sydney']];
+    const b = box(pane, 'Мировое время', 'Весь Казахстан с 1 марта 2024 года живёт в одном часовом поясе — UTC+5.',
+      `<div class="tm-kv" data-k></div><h3 style="margin-top:18px">Перевести время</h3><div class="tm-row"><div><label class="tm-f">Время в Казахстане</label><input type="time" data-t value="09:00"></div></div><div data-conv></div>`);
+    const tick = () => {
+      if (!b.isConnected) return clearInterval(iv);
+      g(b, '[data-k]').innerHTML = Z.map(([n, z]) => { const d = new Date(); const t = d.toLocaleTimeString('ru-RU', { timeZone: z, hour: '2-digit', minute: '2-digit', second: '2-digit' }); const dd = d.toLocaleDateString('ru-RU', { timeZone: z, weekday: 'short', day: 'numeric', month: 'short' }); return `<div><div class="k">${n}</div><div class="v" style="font-variant-numeric:tabular-nums">${t}</div><div class="d">${dd}</div></div>`; }).join('');
+    };
+    const conv = () => {
+      const [h, m] = (g(b, '[data-t]').value || '09:00').split(':').map(Number);
+      const base = new Date(); base.setUTCHours(h - 5, m, 0, 0);
+      g(b, '[data-conv]').innerHTML = `<table class="tm-tbl">${Z.slice(1).map(([n, z]) => `<tr><td>${n}</td><td class="r"><b>${base.toLocaleTimeString('ru-RU', { timeZone: z, hour: '2-digit', minute: '2-digit' })}</b> <span style="color:var(--muted)">${base.toLocaleDateString('ru-RU', { timeZone: z, weekday: 'short' })}</span></td></tr>`).join('')}</table>`;
+    };
+    const iv = setInterval(tick, 1000); tick();
+    g(b, '[data-t]').addEventListener('input', conv); conv();
+  };
+
+  TOOL.tv = pane => {
+    box(pane, 'Казахстанское ТВ онлайн', 'Официальные прямые эфиры телеканалов — смотреть бесплатно на сайтах каналов.', `<div class="tm-links">${[
+      ['https://24.kz/ru/live-24-kz', 'Хабар 24', 'Новости 24/7', '📰'], ['https://qazaqstan.tv/live', 'Qazaqstan', 'Национальный канал', '🇰🇿'], ['https://qazsporttv.kz/kz/live', 'Qazsport', 'Спорт и трансляции матчей', '⚽'],
+      ['https://khabar.kz', 'Хабар', 'Республиканский канал', '📺'], ['https://kazakh-tv.kz', 'Kazakh TV', 'Международный канал (KZ/RU/EN)', '🌍'], ['https://balapan.kz', 'Балапан', 'Детский канал', '🧸'],
+      ['https://astanatv.kz', 'Astana TV', 'Столичный канал', '🏙️'], ['https://almaty.tv', 'Алматы', 'Городской канал Алматы', '🏔️'], ['https://atamekenbusiness.kz', 'Atameken Business', 'Деловой канал', '💼']
+    ].map(([u, t, d, i]) => `<a href="${u}" target="_blank" rel="noopener"><i>${i} эфир</i><b>${t} ↗</b><span>${d}</span></a>`).join('')}</div><div class="tm-note">Эфиры открываются на официальных сайтах каналов — так трансляции работают стабильнее и без нарушения прав.</div>`);
+  };
+
+  TOOL.links = pane => {
+    const L = [
+      ['Государство', [['https://egov.kz', 'eGov', 'Госуслуги онлайн'], ['https://adilet.zan.kz', 'Әділет', 'Законодательство РК'], ['https://www.gov.kz', 'Gov.kz', 'Сайты госорганов'], ['https://kgd.gov.kz', 'КГД', 'Налоги'], ['https://stat.gov.kz', 'Бюро нацстатистики', 'Статистика и регистр юрлиц'], ['https://data.egov.kz', 'Открытые данные', 'Госреестры']]],
+      ['Финансы', [['https://nationalbank.kz', 'Нацбанк РК', 'Курсы, ставка, статистика'], ['https://kase.kz', 'KASE', 'Фондовая биржа'], ['https://www.enpf.kz', 'ЕНПФ', 'Пенсионные накопления'], ['https://otbasybank.kz', 'Отбасы банк', 'Жилищные депозиты'], ['https://fgd.kz', 'КФГД', 'Гарантирование депозитов']]],
+      ['Работа и бизнес', [['https://www.enbek.kz', 'Enbek.kz', 'Вакансии и трудовые договоры'], ['https://goszakup.gov.kz', 'Госзакупки', 'Тендеры'], ['https://online.zakon.kz', 'Zakon.kz', 'Законы с комментариями'], ['https://atameken.kz', 'Атамекен', 'Палата предпринимателей']]],
+      ['Повседневное', [['https://post.kz', 'Казпочта', 'Посылки и платежи'], ['https://www.railways.kz', 'КТЖ', 'ЖД билеты'], ['https://2gis.kz', '2ГИС', 'Карты и организации'], ['https://www.gismeteo.kz', 'Gismeteo', 'Погода']]]
+    ];
+    const b = box(pane, 'Полезные ресурсы', 'Официальные и проверенные сайты, которые нужны в работе и в жизни.');
+    L.forEach(([h, a]) => b.insertAdjacentHTML('beforeend', `<div class="tm-f" style="margin-top:14px;font-weight:700;color:var(--ink)">${h}</div><div class="tm-links">${a.map(([u, t, d]) => `<a href="${u}" target="_blank" rel="noopener"><b>${t} ↗</b><span>${d}</span></a>`).join('')}</div>`));
+  };
+
+  T.info = function (c, sub, opts = {}) {
+    T.css('/assets/mod/mod.css');
+    c.innerHTML = opts.bare ? '' : '<h1 class="ttl">Инфо-панель</h1><p class="sub">Погода, новости, тренды, мировое время и ТВ онлайн</p>';
+    const wrap = document.createElement('div'); c.appendChild(wrap);
+    if (opts.only) { const p = document.createElement('div'); wrap.appendChild(p); TOOL[opts.only](p); return; }
+    T.tabs(wrap, TOOLS, (id, pane) => TOOL[id](pane), sub, opts.noHash ? null : 'info');
+  };
+})(window.TM);

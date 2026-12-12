@@ -43,11 +43,10 @@ const SYMBOLS = {
   '000001.SS': 'Шанхай Composite', '^HSI': 'Hang Seng (Гонконг)', 'DX-Y.NYB': 'Индекс доллара', 'BTC-USD': 'Bitcoin'
 };
 async function quote(sym) {
-  const d = await get(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=5d&interval=1d`, 600, 'json');
+  const d = await get(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=1d&interval=15m`, 600, 'json');
   const m = d && d.chart && d.chart.result && d.chart.result[0] && d.chart.result[0].meta;
   if (!m || !isFinite(m.regularMarketPrice)) throw new Error('нет данных ' + sym);
-  const closes = (d.chart.result[0].indicators.quote[0].close || []).filter(v => v != null);
-  const prev = m.chartPreviousClose && closes.length < 2 ? m.chartPreviousClose : closes.length >= 2 ? closes[closes.length - 2] : m.chartPreviousClose;
+  const prev = m.previousClose || m.chartPreviousClose;
   return { sym, name: SYMBOLS[sym], price: m.regularMarketPrice, prev, change: prev ? (m.regularMarketPrice / prev - 1) * 100 : null, cur: m.currency, time: m.regularMarketTime ? m.regularMarketTime * 1000 : null };
 }
 async function quotes(list) {
@@ -81,26 +80,38 @@ async function air() {
       planes: d.states.filter(s => s[5] != null && s[6] != null).slice(0, 400).map(s => ({ id: s[0], cs: (s[1] || '').trim(), from: s[2], lon: s[5], lat: s[6], alt: s[7] != null ? Math.round(s[7]) : null, spd: s[9] != null ? Math.round(s[9] * 3.6) : null, hdg: s[10] != null ? Math.round(s[10]) : 0, gnd: s[8] }))
     };
   } catch (e) { /* пробуем запасной */ }
-  const pts = [[51.16, 71.47], [43.24, 76.9], [42.3, 69.6], [50.28, 57.2], [47.1, 51.9], [49.95, 82.6]];
-  const res = await Promise.allSettled(pts.map(([la, lo]) => get(`https://api.airplanes.live/v2/point/${la}/${lo}/250`, 120, 'json')));
+  const pts = [[51.16, 71.47], [43.24, 76.9], [42.3, 69.6], [50.28, 57.2], [47.1, 51.9], [49.95, 82.6], [45.5, 63.5], [53.2, 63.6]];
+  const res = await Promise.allSettled(pts.flatMap(([la, lo]) => [get(`https://api.adsb.lol/v2/point/${la}/${lo}/250`, 120, 'json'), get(`https://api.airplanes.live/v2/point/${la}/${lo}/250`, 120, 'json')]));
   const map = new Map();
   res.forEach(r => { if (r.status === 'fulfilled' && r.value && r.value.ac) r.value.ac.forEach(a => { if (a.lat != null && !map.has(a.hex)) map.set(a.hex, { id: a.hex, cs: (a.flight || '').trim(), from: a.r || '', lon: a.lon, lat: a.lat, alt: typeof a.alt_baro === 'number' ? Math.round(a.alt_baro * 0.3048) : null, spd: a.gs != null ? Math.round(a.gs * 1.852) : null, hdg: Math.round(a.track || 0), gnd: a.alt_baro === 'ground' }); }); });
-  if (!map.size) throw new Error('Данные о самолётах временно недоступны');
-  return { source: 'airplanes.live', time: Date.now(), planes: [...map.values()].slice(0, 400) };
+  const okN = res.filter(r => r.status === 'fulfilled').length;
+  if (!okN) throw new Error('Данные о самолётах временно недоступны');
+  return { source: 'ADS-B (adsb.lol, airplanes.live)', time: Date.now(), planes: [...map.values()].slice(0, 400) };
 }
 
 async function post(track) {
   if (!/^[A-Z]{2}\d{9}[A-Z]{2}$|^[A-Z0-9]{8,20}$/.test(track)) throw new Error('Неверный трек-номер');
-  for (const u of [`https://post.kz/external-api/tracking/api/v2/${track}/events`, `https://post.kz/external-api/tracking/api/v2/${track}`]) {
-    try {
-      const d = await get(u, 300, 'json', { Accept: 'application/json', Referer: 'https://post.kz/services/postal/' + track });
-      if (d && (d.events || d.data || d.trackid || d.status)) return { source: 'АО «Казпочта»', track, raw: d };
-    } catch (e) { /* следующий */ }
-  }
-  throw new Error('Казпочта не отдала данные');
+  const h = { Accept: 'application/json', Referer: 'https://post.kz/services/postal/' + track };
+  const [info, ev] = await Promise.allSettled([
+    get(`https://post.kz/external-api/tracking/api/v2/${track}`, 300, 'json', h),
+    get(`https://post.kz/external-api/tracking/api/v2/${track}/events`, 300, 'json', h)
+  ]);
+  if (info.status !== 'fulfilled' && ev.status !== 'fulfilled') throw new Error('Казпочта не отдала данные');
+  return { source: 'АО «Казпочта»', track, info: info.value || null, events: ev.value || null };
+}
+
+async function news(q) {
+  q = String(q || 'Казахстан').slice(0, 80);
+  const xml = await get(`https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=ru&gl=KZ&ceid=KZ:ru`, 900);
+  const list = items(xml).slice(0, 30).map(x => {
+    const t = dec(tag(x, 'title')), src = dec(tag(x, 'source'));
+    return { title: src && t.endsWith(' - ' + src) ? t.slice(0, -(src.length + 3)) : t, url: tag(x, 'link'), source: src, date: tag(x, 'pubDate') };
+  }).filter(n => n.title);
+  return { source: 'Google Новости', list };
 }
 
 const SOURCES = {
+  news: { ttl: 900, run: u => news(u.searchParams.get('q')) },
   nbk: { ttl: 1800, run: () => nbk() },
   trends: { ttl: 1800, run: () => trends() },
   quotes: { ttl: 600, run: u => quotes(u.searchParams.get('list')) },
