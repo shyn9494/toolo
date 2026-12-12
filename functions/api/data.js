@@ -1,0 +1,119 @@
+// toolo — сборщик открытых данных: курсы Нацбанка, KASE, котировки, самолёты, тренды, Казпочта.
+// GET /api/data?s=<источник>. Только из белого списка источников, с кэшированием.
+const UA = {
+  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36',
+  'Accept-Language': 'ru-RU,ru;q=0.9,en;q=0.8'
+};
+const HDR = { 'Access-Control-Allow-Origin': '*', 'Content-Type': 'application/json; charset=utf-8' };
+const json = (obj, ttl = 0, status = 200) => new Response(JSON.stringify(obj), {
+  status, headers: { ...HDR, 'Cache-Control': ttl && status === 200 ? `public, max-age=${ttl}` : 'no-store' }
+});
+async function get(url, ttl, as = 'text', extra = {}) {
+  const r = await fetch(url, { headers: { ...UA, ...extra }, cf: { cacheTtl: ttl, cacheEverything: true } });
+  if (!r.ok) throw new Error(`${new URL(url).host}: HTTP ${r.status}`);
+  return as === 'json' ? r.json() : r.text();
+}
+const tag = (xml, t) => { const m = xml.match(new RegExp(`<${t}[^>]*>([\\s\\S]*?)</${t}>`)); return m ? m[1].replace(/<!\[CDATA\[|\]\]>/g, '').trim() : ''; };
+const items = xml => xml.split(/<item[\s>]/).slice(1).map(x => x.split('</item>')[0]);
+const dec = s => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+
+// ---------- источники ----------
+async function nbk() {
+  const xml = await get('https://nationalbank.kz/rss/rates_all.xml', 1800);
+  const rates = items(xml).map(x => ({
+    code: tag(x, 'title'), rate: parseFloat(tag(x, 'description')), quant: parseInt(tag(x, 'quant'), 10) || 1,
+    change: parseFloat(tag(x, 'change')) || 0, dir: tag(x, 'index'), date: tag(x, 'pubDate')
+  })).filter(r => r.code && isFinite(r.rate));
+  if (!rates.length) throw new Error('Нацбанк: пустой ответ');
+  return { date: rates[0].date, source: 'Национальный Банк РК', rates };
+}
+
+async function trends() {
+  const xml = await get('https://trends.google.com/trending/rss?geo=KZ', 1800);
+  const list = items(xml).map(x => ({
+    title: dec(tag(x, 'title')), traffic: tag(x, 'ht:approx_traffic'), date: tag(x, 'pubDate'),
+    news: (x.match(/<ht:news_item>[\s\S]*?<\/ht:news_item>/g) || []).slice(0, 2).map(n => ({ title: dec(tag(n, 'ht:news_item_title')), url: tag(n, 'ht:news_item_url'), source: tag(n, 'ht:news_item_source') }))
+  })).filter(t => t.title);
+  return { source: 'Google Trends', list };
+}
+
+const SYMBOLS = {
+  'BZ=F': 'Нефть Brent', 'CL=F': 'Нефть WTI', 'NG=F': 'Природный газ', 'GC=F': 'Золото', 'SI=F': 'Серебро', 'HG=F': 'Медь', 'PL=F': 'Платина', 'PA=F': 'Палладий',
+  '^GSPC': 'S&P 500', '^IXIC': 'NASDAQ', '^DJI': 'Dow Jones', '^GDAXI': 'DAX (Германия)', '^FTSE': 'FTSE 100 (Великобритания)', '^N225': 'Nikkei 225 (Япония)',
+  '000001.SS': 'Шанхай Composite', '^HSI': 'Hang Seng (Гонконг)', 'DX-Y.NYB': 'Индекс доллара', 'BTC-USD': 'Bitcoin'
+};
+async function quote(sym) {
+  const d = await get(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=5d&interval=1d`, 600, 'json');
+  const m = d && d.chart && d.chart.result && d.chart.result[0] && d.chart.result[0].meta;
+  if (!m || !isFinite(m.regularMarketPrice)) throw new Error('нет данных ' + sym);
+  const closes = (d.chart.result[0].indicators.quote[0].close || []).filter(v => v != null);
+  const prev = m.chartPreviousClose && closes.length < 2 ? m.chartPreviousClose : closes.length >= 2 ? closes[closes.length - 2] : m.chartPreviousClose;
+  return { sym, name: SYMBOLS[sym], price: m.regularMarketPrice, prev, change: prev ? (m.regularMarketPrice / prev - 1) * 100 : null, cur: m.currency, time: m.regularMarketTime ? m.regularMarketTime * 1000 : null };
+}
+async function quotes(list) {
+  const syms = (list || Object.keys(SYMBOLS).join(',')).split(',').filter(s => SYMBOLS[s]).slice(0, 20);
+  const res = await Promise.allSettled(syms.map(quote));
+  const ok = res.filter(r => r.status === 'fulfilled').map(r => r.value);
+  if (!ok.length) throw new Error('Котировки временно недоступны');
+  return { source: 'Yahoo Finance (задержка до 15 мин)', quotes: ok };
+}
+
+async function kase() {
+  const html = await get('https://kase.kz/ru/', 900);
+  const txt = html.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ');
+  const pick = (label) => {
+    const i = txt.indexOf(label); if (i < 0) return null;
+    const m = txt.slice(i + label.length, i + label.length + 160).match(/(-?[\d\s]+,\d+)\s*([+\-−]?\s*[\d,]+\s*%)?\s*(\d{1,2}\s+[а-яё]+\.?\s+\d{4},?\s*\d{1,2}:\d{2})?/i);
+    if (!m) return null;
+    return { value: parseFloat(m[1].replace(/\s/g, '').replace(',', '.')), change: m[2] ? parseFloat(m[2].replace(/\s/g, '').replace('−', '-').replace(',', '.')) : null, time: m[3] || '' };
+  };
+  const out = { source: 'Казахстанская фондовая биржа (KASE)', index: pick('Индекс KASE'), usd: pick('USDKZT_TOM'), eur: pick('EURKZT_TOM'), rub: pick('RUBKZT_TOM'), cny: pick('CNYKZT_TOM') };
+  if (!out.index && !out.usd) throw new Error('KASE: не удалось прочитать страницу');
+  return out;
+}
+
+async function air() {
+  // Самолёты над Казахстаном: OpenSky Network, запасной источник — airplanes.live.
+  try {
+    const d = await get('https://opensky-network.org/api/states/all?lamin=40.5&lomin=46.4&lamax=55.5&lomax=87.4', 120, 'json');
+    if (d && Array.isArray(d.states)) return {
+      source: 'OpenSky Network', time: d.time * 1000,
+      planes: d.states.filter(s => s[5] != null && s[6] != null).slice(0, 400).map(s => ({ id: s[0], cs: (s[1] || '').trim(), from: s[2], lon: s[5], lat: s[6], alt: s[7] != null ? Math.round(s[7]) : null, spd: s[9] != null ? Math.round(s[9] * 3.6) : null, hdg: s[10] != null ? Math.round(s[10]) : 0, gnd: s[8] }))
+    };
+  } catch (e) { /* пробуем запасной */ }
+  const pts = [[51.16, 71.47], [43.24, 76.9], [42.3, 69.6], [50.28, 57.2], [47.1, 51.9], [49.95, 82.6]];
+  const res = await Promise.allSettled(pts.map(([la, lo]) => get(`https://api.airplanes.live/v2/point/${la}/${lo}/250`, 120, 'json')));
+  const map = new Map();
+  res.forEach(r => { if (r.status === 'fulfilled' && r.value && r.value.ac) r.value.ac.forEach(a => { if (a.lat != null && !map.has(a.hex)) map.set(a.hex, { id: a.hex, cs: (a.flight || '').trim(), from: a.r || '', lon: a.lon, lat: a.lat, alt: typeof a.alt_baro === 'number' ? Math.round(a.alt_baro * 0.3048) : null, spd: a.gs != null ? Math.round(a.gs * 1.852) : null, hdg: Math.round(a.track || 0), gnd: a.alt_baro === 'ground' }); }); });
+  if (!map.size) throw new Error('Данные о самолётах временно недоступны');
+  return { source: 'airplanes.live', time: Date.now(), planes: [...map.values()].slice(0, 400) };
+}
+
+async function post(track) {
+  if (!/^[A-Z]{2}\d{9}[A-Z]{2}$|^[A-Z0-9]{8,20}$/.test(track)) throw new Error('Неверный трек-номер');
+  for (const u of [`https://post.kz/external-api/tracking/api/v2/${track}/events`, `https://post.kz/external-api/tracking/api/v2/${track}`]) {
+    try {
+      const d = await get(u, 300, 'json', { Accept: 'application/json', Referer: 'https://post.kz/services/postal/' + track });
+      if (d && (d.events || d.data || d.trackid || d.status)) return { source: 'АО «Казпочта»', track, raw: d };
+    } catch (e) { /* следующий */ }
+  }
+  throw new Error('Казпочта не отдала данные');
+}
+
+const SOURCES = {
+  nbk: { ttl: 1800, run: () => nbk() },
+  trends: { ttl: 1800, run: () => trends() },
+  quotes: { ttl: 600, run: u => quotes(u.searchParams.get('list')) },
+  kase: { ttl: 900, run: () => kase() },
+  air: { ttl: 120, run: () => air() },
+  post: { ttl: 300, run: u => post((u.searchParams.get('t') || '').toUpperCase().replace(/\s/g, '')) }
+};
+
+export async function onRequestGet({ request }) {
+  const url = new URL(request.url);
+  const s = SOURCES[url.searchParams.get('s')];
+  if (!s) return json({ error: 'unknown_source' }, 0, 400);
+  try { return json(await s.run(url), s.ttl); }
+  catch (e) { return json({ error: 'upstream', message: String(e.message || e) }, 0, 502); }
+}
+export async function onRequestOptions() { return new Response(null, { headers: HDR }); }
