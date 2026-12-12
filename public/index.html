@@ -204,7 +204,7 @@ function go(id,sub){
   window.scrollTo(0,0);
 }
 /* Разделы-модули: код подгружается только при открытии раздела. */
-const MODV='2';
+const MODV='3';
 async function openMod(name,c,sub){
   c.innerHTML='<div class="box muted">Загрузка раздела…</div>';
   try{ await loadScript('/assets/mod/'+name+'.js?v='+MODV); TM[name](c,sub); }
@@ -607,25 +607,7 @@ function refTab(t){
 function copyTxt(id){const t=$('#'+id); t.select(); navigator.clipboard&&navigator.clipboard.writeText(t.value).then(()=>{},()=>{});}
 
 /* ---- TEXT ---- */
-function renderText(c){
-  c.innerHTML=`<h1 class="ttl">Текст и язык</h1><p class="sub">Сумма прописью, транслитерация, калькулятор дат</p>
-  <div class="box"><h3>Сумма прописью (тенге)</h3>
-    <label class="f">Сумма</label><input id="numW" type="number" value="1557000" oninput="toWords()">
-    <div id="numWRes" class="res"></div>
-    <div class="note">📄 <a href="/summa-propisyu" style="color:var(--accent)">Статья: сумма прописью для документов →</a></div></div>
-  <div class="box"><h3>Транслитерация (кириллица → латиница)</h3>
-    <label class="f">Текст</label><textarea id="trIn" oninput="translit()">Құрметті әріптестер</textarea>
-    <div id="trRes" class="res"></div></div>
-  <div class="box"><h3>Калькулятор дат</h3>
-    <div class="row"><div><label class="f">От</label><input id="d1" type="date"></div><div><label class="f">До</label><input id="d2" type="date"></div></div>
-    <button class="btn" onclick="dateDiff()">Посчитать разницу</button>
-    <div id="dRes"></div></div>
-  <div class="box"><h3>Возраст и день недели</h3>
-    <label class="f">Дата рождения / дата</label><input id="bd" type="date" oninput="calcAge()">
-    <div id="bdRes" class="res"></div></div>
-  <div class="note">📄 Отдельные страницы: <a href="/summa-propisyu" style="color:var(--accent)">сумма прописью</a> · <a href="/transliteraciya" style="color:var(--accent)">транслитерация</a> · <a href="/kalkulyator-vozrasta" style="color:var(--accent)">калькулятор возраста</a></div>`;
-  toWords(); translit();
-}
+function renderText(c,sub){ openMod('text',c,sub); }
 function calcAge(){
   const v=$('#bd').value; if(!v){$('#bdRes').innerHTML='';return;}
   const b=new Date(v), now=new Date();

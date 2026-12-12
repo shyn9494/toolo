@@ -54,7 +54,7 @@ window.TM = window.TM || {};
       return await r.json();
     } catch (e) { clearTimeout(t); return null; }
   };
-  T.text = async (url, ms = 12000) => {
+  T.fetchText = async (url, ms = 12000) => {
     const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
     try { const r = await fetch(url, { signal: c.signal }); clearTimeout(t); return r.ok ? await r.text() : null; }
     catch (e) { clearTimeout(t); return null; }
