@@ -193,7 +193,7 @@ function go(id,sub){
   window.scrollTo(0,0);
 }
 /* Разделы-модули: код подгружается только при открытии раздела. */
-const MODV='8';
+const MODV='9';
 async function openMod(name,c,sub){
   c.innerHTML='<div class="box muted">Загрузка раздела…</div>';
   try{ await loadScript('/assets/mod/'+name+'.js?v='+MODV); TM[name](c,sub); }
@@ -693,7 +693,7 @@ function renderInfo(c,sub){ openMod('info',c,sub); }
 /* ---- search ---- */
 function doSearch(q){
   q=q.trim().toLowerCase(); if(!q)return;
-  const map={'зарплат':'calc','зп':'calc','кредит':'calc','ипотек':'calc','ндс':'calc','процент':'calc','вклад':'calc','имт':'calc','масс':'calc','калори':'calc','бжу':'calc','иин':'checks','бин':'checks','imei':'checks','почт':'checks','телефон':'checks','кнп':'ref','кбк':'ref','банк':'ref','мрп':'ref','мзп':'ref','шаблон':'ref','прописью':'text','транслит':'text','дат':'text','курс':'finance','валют':'finance','крипт':'finance','битк':'finance','металл':'finance','золот':'finance','нефть':'finance','намаз':'islam','кибла':'islam','pdf':'docs','объедин':'docs','погод':'info','новост':'info','спорт':'sport','футбол':'sport','виза':'travel','безвиз':'travel','конверт':'travel','путеше':'travel','возраст':'text','помощник':'ai','лм':'ai','топлив':'finance','реестр':'gov','компани':'gov','должник':'gov','банкрот':'gov','адвокат':'gov','лекарств':'gov','таможн':'gov','медорг':'gov','поликлин':'gov','окэд':'gov','като':'gov','история':'ref'};
+  const map={'зарплат':'calc','зп':'calc','кредит':'calc','ипотек':'calc','ндс':'calc','процент':'calc','вклад':'calc','имт':'calc','масс':'calc','калори':'calc','бжу':'calc','иин':'checks','бин':'checks','imei':'checks','почт':'checks','телефон':'checks','кнп':'ref','кбк':'ref','банк':'ref','мрп':'ref','мзп':'ref','шаблон':'ref','прописью':'text','транслит':'text','дат':'text','курс':'finance','валют':'finance','крипт':'finance','битк':'finance','металл':'finance','золот':'finance','нефть':'finance','намаз':'islam','кибла':'islam','pdf':'docs','объедин':'docs','погод':'info','новост':'info','спорт':'sport','футбол':'sport','виза':'travel','безвиз':'travel','конверт':'travel','путеше':'travel','возраст':'text','помощник':'ai','лм':'ai','топлив':'finance','реестр':'gov','компани':'gov','должник':'gov','банкрот':'gov','адвокат':'gov','лекарств':'gov','таможн':'gov','медорг':'gov','поликлин':'gov','окэд':'gov','като':'gov','история':'ref','праздн':'islam','закят':'islam','ораза':'islam','курбан':'islam','рамазан':'islam','отел':'travel','билет':'travel','авиа':'travel','поезд':'travel','матч':'sport','лига':'sport','чат':'ai','картин':'ai','презентац':'ai','нейросет':'ai'};
   for(const k in map){if(q.includes(k)){go(map[k]);return;}}
 }
 
