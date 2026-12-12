@@ -106,6 +106,7 @@
   .tt-tag{display:inline-block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;border-radius:6px;padding:1px 6px;margin-left:7px;vertical-align:2px}
   .tt-egov{background:color-mix(in srgb,#7c3aed 16%,var(--panel));color:#8b5cf6}.tt-new{background:color-mix(in srgb,#16a34a 16%,var(--panel));color:#16a34a}
 </style>
+<script src="/assets/i18n.js"></script>
 </head>
 <body>
 <aside id="side">
@@ -120,7 +121,7 @@
     <button class="burger" onclick="document.getElementById('side').classList.toggle('open')">☰</button>
     <input class="search" id="globalSearch" placeholder="Поиск по инструментам…" oninput="doSearch(this.value)" onkeydown="if(event.key==='Enter'&&this.value.trim())location.href='/instrumenty?q='+encodeURIComponent(this.value.trim())">
     <button class="theme" onclick="toggleTheme()" id="themeBtn">🌙 Тема</button>
-    <button class="lang" onclick="cycleLang()" id="langBtn">RU</button>
+    <button class="lang" onclick="cycleLang()" id="langBtn" title="Тілді ауыстыру · Change language">RU</button>
   </header>
   <div class="wrap" id="content"></div>
 </main>
@@ -192,7 +193,7 @@ function go(id,sub){
   window.scrollTo(0,0);
 }
 /* Разделы-модули: код подгружается только при открытии раздела. */
-const MODV='6';
+const MODV='7';
 async function openMod(name,c,sub){
   c.innerHTML='<div class="box muted">Загрузка раздела…</div>';
   try{ await loadScript('/assets/mod/'+name+'.js?v='+MODV); TM[name](c,sub); }
@@ -207,11 +208,7 @@ function toggleTheme(){
   $('#themeBtn').textContent = n==='dark'?'☀️ Тема':'🌙 Тема';
   try{localStorage.setItem('toolo_theme',n)}catch(e){}
 }
-const LANGS=['RU','ҚАЗ','EN']; let li=0;
-function cycleLang(){ li=(li+1)%3; $('#langBtn').textContent=LANGS[li];
-  if(li>0) alert('Казахская и английская версии будут добавлены следующим шагом — пока интерфейс на русском.');
-  li=0; $('#langBtn').textContent='RU';
-}
+function cycleLang(){ tooloNextLang(); }
 
 /* ================= PAGES ================= */
 
@@ -703,6 +700,7 @@ function doSearch(q){
 /* ---- init ---- */
 try{const th=localStorage.getItem('toolo_theme'); if(th==='dark'){document.documentElement.setAttribute('data-theme','dark');}}catch(e){}
 buildNav();
+$('#langBtn').textContent=tooloLangLabel();
 const [hSec,hSub]=location.hash.slice(1).split('/');
 go(SECTIONS.find(s=>s.id===hSec)?hSec:'home',hSub);
 window.addEventListener('hashchange',()=>{const [h,sb]=location.hash.slice(1).split('/'); if(h&&(h!==CUR||sb)&&SECTIONS.find(s=>s.id===h))go(h,sb);});
