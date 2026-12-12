@@ -578,8 +578,7 @@ function refTab(t){
   else if(t==='tpl'){
     const t1=`Прошу Вас произвести оплату по счёту №___ от __.__.2026 г. на сумму _______ тенге за _______.`;
     b.innerHTML=`<div class="box"><h3>Письмо на оплату <button class="copy" onclick="copyTxt('tpl1')">Копировать</button></h3><textarea id="tpl1">${t1}</textarea></div>
-    <div class="box"><h3>Шапка АВР <button class="copy" onclick="copyTxt('tpl2')">Копировать</button></h3><textarea id="tpl2">АКТ выполненных работ (оказанных услуг) № ___ от __.__.2026 г.\nИсполнитель: ______ (БИН/ИИН ______)\nЗаказчик: ______ (БИН/ИИН ______)</textarea></div>
-    <div class="note">Полноценный генератор АВР/счёта в Word — в десктоп-версии «(удалено)».</div>`;
+    <div class="box"><h3>Шапка АВР <button class="copy" onclick="copyTxt('tpl2')">Копировать</button></h3><textarea id="tpl2">АКТ выполненных работ (оказанных услуг) № ___ от __.__.2026 г.\nИсполнитель: ______ (БИН/ИИН ______)\nЗаказчик: ______ (БИН/ИИН ______)</textarea></div>`;
   }
 }
 function copyTxt(id){const t=$('#'+id); t.select(); navigator.clipboard&&navigator.clipboard.writeText(t.value).then(()=>{},()=>{});}
@@ -693,7 +692,7 @@ function renderInfo(c,sub){ openMod('info',c,sub); }
 /* ---- search ---- */
 function doSearch(q){
   q=q.trim().toLowerCase(); if(!q)return;
-  const map={'зарплат':'calc','зп':'calc','кредит':'calc','ипотек':'calc','ндс':'calc','процент':'calc','вклад':'calc','имт':'calc','масс':'calc','калори':'calc','бжу':'calc','иин':'checks','бин':'checks','imei':'checks','почт':'checks','телефон':'checks','кнп':'ref','кбк':'ref','банк':'ref','мрп':'ref','мзп':'ref','шаблон':'ref','прописью':'text','транслит':'text','дат':'text','курс':'finance','валют':'finance','крипт':'finance','битк':'finance','металл':'finance','золот':'finance','нефть':'finance','намаз':'islam','кибла':'islam','pdf':'docs','объедин':'docs','погод':'info','новост':'info','спорт':'sport','футбол':'sport','виза':'travel','безвиз':'travel','конверт':'travel','путеше':'travel','возраст':'text','помощник':'ai','лм':'ai','топлив':'finance','реестр':'gov','компани':'gov','должник':'gov','банкрот':'gov','адвокат':'gov','лекарств':'gov','таможн':'gov','медорг':'gov','поликлин':'gov','окэд':'gov','като':'gov','история':'ref','праздн':'islam','закят':'islam','ораза':'islam','курбан':'islam','рамазан':'islam','отел':'travel','билет':'travel','авиа':'travel','поезд':'travel','матч':'sport','лига':'sport','чат':'ai','картин':'ai','презентац':'ai','нейросет':'ai'};
+  const map={'зарплат':'calc','зп':'calc','кредит':'calc','ипотек':'calc','ндс':'calc','процент':'calc','вклад':'calc','имт':'calc','масс':'calc','калори':'calc','бжу':'calc','иин':'checks','бин':'checks','imei':'checks','почт':'checks','телефон':'checks','кнп':'ref','кбк':'ref','банк':'ref','мрп':'ref','мзп':'ref','шаблон':'ref','прописью':'text','транслит':'text','дат':'text','курс':'finance','валют':'finance','крипт':'finance','битк':'finance','металл':'finance','золот':'finance','нефть':'finance','намаз':'islam','кибла':'islam','pdf':'docs','объедин':'docs','погод':'info','новост':'info','спорт':'sport','футбол':'sport','виза':'travel','безвиз':'travel','конверт':'travel','путеше':'travel','возраст':'text','помощник':'ai','топлив':'finance','реестр':'gov','компани':'gov','должник':'gov','банкрот':'gov','адвокат':'gov','лекарств':'gov','таможн':'gov','медорг':'gov','поликлин':'gov','окэд':'gov','като':'gov','история':'ref','праздн':'islam','закят':'islam','ораза':'islam','курбан':'islam','рамазан':'islam','отел':'travel','билет':'travel','авиа':'travel','поезд':'travel','матч':'sport','лига':'sport','чат':'ai','картин':'ai','презентац':'ai','нейросет':'ai'};
   for(const k in map){if(q.includes(k)){go(map[k]);return;}}
 }
 

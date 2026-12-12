@@ -176,6 +176,28 @@ async function weather(lat, lon) {
   return { source: 'MET Norway', temp: i.air_temperature, wind: i.wind_speed, hum: i.relative_humidity, symbol: t.data.next_1_hours && t.data.next_1_hours.summary.symbol_code };
 }
 
+// ТВ: официальные YouTube-каналы телеканалов. Находим ID канала и текущий прямой эфир (если идёт).
+const TV = {
+  '24kz': '/channel/UCnAFKvDuqBGkIfV8Vn0J_CQ', khabar: '/c/KhabarSHOWTV', qazsport: '/user/kazsporttv', atameken: '/c/atamekentv',
+  kazakhtv: '/@KazakhTV', qazaqstan: '/@QazaqstanTV', astanatv: '/@astanatvkz', almatytv: '/@AlmatyTV', kanal31: '/@31kanal', kazakhfilm: '/@kazakhfilm', balapan: '/user/balapantv',
+  euronews: '/@euronewsru', dw: '/@dwrussian', ntk: '/user/NTKKazakhstan', jibekjoly: '/@JibekJolyTV', eltv: '/@ElArnaTV'
+};
+async function ytOne(path) {
+  const html = await get('https://www.youtube.com' + path + '/live', 600, 'text', { Cookie: 'CONSENT=YES+cb; SOCS=CAI' });
+  const ch = (html.match(/"externalId":"(UC[\w-]{22})"/) || html.match(/itemprop="identifier" content="(UC[\w-]{22})"/) || html.match(/"channelId":"(UC[\w-]{22})"/) || [])[1] || null;
+  const vid = (html.match(/<link rel="canonical" href="https:\/\/www\.youtube\.com\/watch\?v=([\w-]{11})"/) || [])[1] || null;
+  const live = !!vid && /"isLiveNow":true|"isLive":true/.test(html);
+  const title = ((html.match(/<meta name="title" content="([^"]*)"/) || html.match(/<title>([^<]*)<\/title>/) || [])[1] || '').replace(/ - YouTube$/, '');
+  return { channel: ch, live: live ? vid : null, title: dec(title) };
+}
+async function tv(ids) {
+  const list = (ids || Object.keys(TV).join(',')).split(',').filter(k => TV[k]).slice(0, 20);
+  const res = await Promise.allSettled(list.map(k => ytOne(TV[k])));
+  const out = {};
+  list.forEach((k, i) => { out[k] = res[i].status === 'fulfilled' ? res[i].value : { error: String(res[i].reason && res[i].reason.message || 'fail') }; });
+  return { source: 'YouTube', channels: out };
+}
+
 const SOURCES = {
   news: { ttl: 900, run: u => news(u.searchParams.get('debug')) },
   nbk: { ttl: 1800, run: () => nbk() },
@@ -187,6 +209,7 @@ const SOURCES = {
   table: { ttl: 900, run: u => table(u.searchParams.get('l') || 'eng.1') },
   sportnews: { ttl: 900, run: u => sportnews(u.searchParams.get('debug')) },
   weather: { ttl: 900, run: u => weather(u.searchParams.get('lat'), u.searchParams.get('lon')) },
+  tv: { ttl: 600, run: u => tv(u.searchParams.get('c')) },
   post: { ttl: 300, run: u => post((u.searchParams.get('t') || '').toUpperCase().replace(/\s/g, '')) }
 };
 

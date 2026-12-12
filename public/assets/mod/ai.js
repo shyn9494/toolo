@@ -1,4 +1,4 @@
-/* toolo — ИИ: чат (бесплатная онлайн-модель или своя LM Studio), картинка по тексту, презентация по тексту. */
+/* toolo — ИИ: чат, картинка по тексту, презентация по тексту. */
 (function (T) {
   'use strict';
   const esc = T.esc;
@@ -13,9 +13,8 @@
   const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
 
   async function ask(messages, opt = {}) {
-    const mode = opt.mode || 'online';
-    const url = mode === 'local' ? opt.url : ONLINE;
-    const body = { model: mode === 'local' ? (opt.model || 'local-model') : 'openai', messages, temperature: opt.temp ?? 0.7, stream: false };
+    const url = ONLINE;
+    const body = { model: 'openai', messages, temperature: opt.temp ?? 0.7, stream: false };
     const c = new AbortController(), t = setTimeout(() => c.abort(), opt.ms || 90000);
     try {
       const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: c.signal });
@@ -45,38 +44,28 @@
 
   const TOOL = {};
   TOOL.chat = pane => {
-    const b = box(pane, 'ИИ-чат', 'Задайте вопрос — ответ на русском, казахском или английском. Онлайн-модель бесплатна и работает без регистрации.', `
-      <div class="tm-chips" data-mode><button type="button" data-m="online">🌐 Онлайн (бесплатно)</button><button type="button" data-m="local">🖥️ Моя LM Studio</button></div>
-      <div data-local style="display:none;margin-top:10px"><div class="tm-row"><div><label class="tm-f">Адрес LM Studio</label><input data-url></div><div><label class="tm-f">Модель</label><input data-model></div></div>
-        <div class="tm-note">LM Studio → Developer → Start Server, включите «Enable CORS». Браузер разрешает обращение с https-сайта к http://localhost только в Chrome/Edge; если не подключается — откройте toolo локально.</div></div>
+    const b = box(pane, 'ИИ-чат', 'Задайте вопрос — ответ на русском, казахском или английском. Бесплатно и без регистрации.', `
       <div data-log style="margin-top:12px;display:flex;flex-direction:column;gap:10px"></div>
       <label class="tm-f">Сообщение</label><textarea data-msg rows="3" placeholder="Например: составь служебную записку о переносе отпуска"></textarea>
       <div class="tm-btns"><button class="tm-btn" data-send type="button">Отправить</button><button class="tm-btn alt" data-clear type="button">Новый диалог</button></div>
       <div class="tm-chips" data-ex style="margin-top:12px">${['Объясни простыми словами, что такое ИПН', 'Напиши заявление на отпуск', 'Переведи на казахский: Добрый день, коллеги', 'Составь план презентации о продукте'].map(x => `<button type="button">${x}</button>`).join('')}</div>
       <div class="tm-note">Ответы ИИ могут содержать ошибки — проверяйте важное. Не вводите паспортные данные, пароли и номера карт.</div>`);
-    let mode = store('toolo_ai_mode') || 'online', hist = [];
-    g(b, '[data-url]').value = store('toolo_ai_url') || 'http://127.0.0.1:1234/v1/chat/completions';
-    g(b, '[data-model]').value = store('toolo_ai_model') || 'local-model';
-    const setMode = m => { mode = m; store('toolo_ai_mode', m); T.qa('[data-m]', b).forEach(x => x.classList.toggle('on', x.dataset.m === m)); g(b, '[data-local]').style.display = m === 'local' ? '' : 'none'; };
-    setMode(mode);
+    let hist = [];
     const bubble = (who, html) => { const d = document.createElement('div'); d.style.cssText = `padding:10px 12px;border-radius:12px;max-width:92%;line-height:1.55;${who === 'me' ? 'align-self:flex-end;background:var(--accent);color:#fff' : 'align-self:flex-start;background:var(--bg);border:1px solid var(--line)'}`; d.innerHTML = html; g(b, '[data-log]').appendChild(d); return d; };
     const send = async () => {
       const msg = g(b, '[data-msg]').value.trim(); if (!msg) return;
       g(b, '[data-msg]').value = ''; bubble('me', esc(msg).replace(/\n/g, '<br>'));
       hist.push({ role: 'user', content: msg });
       const out = bubble('ai', '<span class="tm-spin"></span> Думаю…'), btn = g(b, '[data-send]'); btn.disabled = true;
-      store('toolo_ai_url', g(b, '[data-url]').value); store('toolo_ai_model', g(b, '[data-model]').value);
       try {
         const sys = { role: 'system', content: 'Ты — помощник портала toolo для жителей Казахстана. Отвечай кратко и по делу, на языке вопроса. Суммы — в тенге, законы — Республики Казахстан. Справка на 2026 год (используй её, не путай термины): ИПН — индивидуальный подоходный налог 10% (15% с годового дохода свыше 8500 МРП), базовый вычет 30 МРП; ИИН — 12-значный индивидуальный идентификационный номер физлица; БИН — бизнес-идентификационный номер юрлица; ОПВ — обязательные пенсионные взносы 10%; ОПВР — 3,5% за счёт работодателя; СО — социальные отчисления 5%; ВОСМС — 2% с работника; СН — социальный налог 6%; НДС — 16%; КПН — 20%; МРП — 4325 тенге; МЗП — 85 000 тенге. Если не уверен — так и скажи и посоветуй проверить на kgd.gov.kz или egov.kz.' };
-        const ans = await ask([sys, ...hist.slice(-12)], { mode, url: g(b, '[data-url]').value, model: g(b, '[data-model]').value });
+        const ans = await ask([sys, ...hist.slice(-12)]);
         hist.push({ role: 'assistant', content: ans });
         out.innerHTML = md(ans) + `<div style="margin-top:6px"><button class="tm-btn alt sm" type="button" data-cp>Копировать</button></div>`;
         g(out, '[data-cp]').onclick = () => T.copy(ans);
       } catch (e) {
         hist.pop();
-        out.innerHTML = mode === 'local'
-          ? '<span style="color:var(--bad)">Не удалось подключиться к LM Studio. Проверьте, что сервер запущен, CORS включён и адрес верный.</span>'
-          : '<span style="color:var(--bad)">Онлайн-модель сейчас перегружена. Повторите через минуту.</span>';
+        out.innerHTML = '<span style="color:var(--bad)">ИИ сейчас перегружен. Повторите через минуту.</span>';
       }
       btn.disabled = false;
     };
@@ -84,7 +73,6 @@
     g(b, '[data-msg]').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) send(); });
     g(b, '[data-clear]').onclick = () => { hist = []; g(b, '[data-log]').innerHTML = ''; };
     b.addEventListener('click', e => {
-      const m = e.target.closest('[data-m]'); if (m) setMode(m.dataset.m);
       const ex = e.target.closest('[data-ex] button'); if (ex) { g(b, '[data-msg]').value = ex.textContent; send(); }
     });
   };
