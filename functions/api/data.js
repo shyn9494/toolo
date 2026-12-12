@@ -119,7 +119,7 @@ async function news(debug) {
 }
 
 // Футбол — открытые табло ESPN: счета, статус матча, голы; турнирные таблицы.
-const LEAGUES = { 'eng.1': 'АПЛ', 'uefa.champions': 'Лига чемпионов', 'uefa.europa': 'Лига Европы', 'esp.1': 'Ла Лига', 'ita.1': 'Серия А', 'ger.1': 'Бундеслига', 'fra.1': 'Лига 1', 'kaz.1': 'Премьер-лига Казахстана', 'uefa.europa.conf': 'Лига конференций' };
+const LEAGUES = { 'eng.1': 'АПЛ', 'uefa.champions': 'Лига чемпионов', 'uefa.europa': 'Лига Европы', 'esp.1': 'Ла Лига', 'ita.1': 'Серия А', 'ger.1': 'Бундеслига', 'fra.1': 'Лига 1', 'uefa.europa.conf': 'Лига конференций' };
 async function scores(league, dates) {
   if (!LEAGUES[league]) throw new Error('Неизвестная лига');
   const q = /^\d{8}(-\d{8})?$/.test(dates || '') ? `?dates=${dates}&limit=200` : '';
@@ -148,10 +148,7 @@ async function table(league) {
 }
 const SPORT_FEEDS = [
   ['Championat', 'https://www.championat.com/rss/news/football/'],
-  ['Sports.ru', 'https://www.sports.ru/rss/rubric.xml?s=208'],
-  ['Vesti.kz', 'https://vesti.kz/rss/'],
-  ['Sports.kz', 'https://www.sports.kz/rss'],
-  ['Tengrinews Спорт', 'https://tengrinews.kz/sport/news.rss']
+  ['Sports.kz', 'https://www.sports.kz/rss']
 ];
 async function sportnews(debug) {
   const res = await Promise.allSettled(SPORT_FEEDS.map(([n, u]) => get(u, 900).then(xml => items(xml).slice(0, 30).map(x => ({ title: dec(tag(x, 'title')), url: dec(tag(x, 'link') || tag(x, 'guid')), source: n, date: tag(x, 'pubDate') })))));

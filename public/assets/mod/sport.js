@@ -2,7 +2,7 @@
 (function (T) {
   'use strict';
   const esc = T.esc;
-  const LG = [['eng.1', 'АПЛ'], ['uefa.champions', 'Лига чемпионов'], ['uefa.europa', 'Лига Европы'], ['esp.1', 'Ла Лига'], ['ita.1', 'Серия А'], ['ger.1', 'Бундеслига'], ['fra.1', 'Лига 1'], ['kaz.1', 'КПЛ (Казахстан)']];
+  const LG = [['eng.1', 'АПЛ'], ['uefa.champions', 'Лига чемпионов'], ['uefa.europa', 'Лига Европы'], ['esp.1', 'Ла Лига'], ['ita.1', 'Серия А'], ['ger.1', 'Бундеслига'], ['fra.1', 'Лига 1']];
   const TOOLS = [
     { id: 'scores', t: 'Матчи и счёт', ico: '⚽' },
     { id: 'table', t: 'Турнирные таблицы', ico: '📊' },
@@ -52,8 +52,9 @@
         const pre = e.state === 'pre', inp = e.state === 'in'; if (inp) live = true;
         const tm = pre ? dt.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' }) : inp ? `<span class="sp-live">● ${esc(e.clock || '')}</span>` : (e.detail === 'FT' ? 'Завершён' : esc(e.detail || ''));
         const sc = s => pre ? '' : esc(s.score ?? '');
-        const gl = e.goals.length ? e.goals.map(x => `${x.team === e.home.id ? '🏠' : '✈️'} ${esc(x.who || '')} ${esc(x.min || '')}${x.pen ? ' (пен.)' : ''}${x.og ? ' (автогол)' : ''}`).join(' · ') : '';
-        const rd = e.reds.length ? ' · ' + e.reds.map(x => `🟥 ${esc(x.who || '')} ${esc(x.min || '')}`).join(' · ') : '';
+        const side = t => e.goals.filter(x => x.team === t.id).map(x => `${esc(x.who || '')} ${esc(x.min || '')}${x.pen ? ' (пен.)' : ''}${x.og ? ' (автогол)' : ''}`).concat(e.reds.filter(x => x.team === t.id).map(x => `🟥 ${esc(x.who || '')} ${esc(x.min || '')}`)).join(', ');
+        const gh = side(e.home), ga = side(e.away);
+        const gl = gh || ga ? `⚽ ${gh ? `<b>${esc(e.home.name)}:</b> ${gh}` : ''}${gh && ga ? ' · ' : ''}${ga ? `<b>${esc(e.away.name)}:</b> ${ga}` : ''}` : '', rd = '';
         return head + `<div class="sp-m"><div class="sp-time">${tm}</div><div><div class="sp-t ${e.home.win ? 'w' : ''}">${logo(e.home.logo)}${esc(e.home.name)}</div><div class="sp-t ${e.away.win ? 'w' : ''}">${logo(e.away.logo)}${esc(e.away.name)}</div></div><div class="sp-s"><div>${sc(e.home)}</div><div>${sc(e.away)}</div></div>${gl || rd ? `<div class="sp-g">${gl}${rd}</div>` : ''}</div>`;
       }).join('');
       clearTimeout(timer);

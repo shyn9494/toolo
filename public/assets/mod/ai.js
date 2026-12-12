@@ -67,7 +67,7 @@
       const out = bubble('ai', '<span class="tm-spin"></span> Думаю…'), btn = g(b, '[data-send]'); btn.disabled = true;
       store('toolo_ai_url', g(b, '[data-url]').value); store('toolo_ai_model', g(b, '[data-model]').value);
       try {
-        const sys = { role: 'system', content: 'Ты — помощник портала toolo для жителей Казахстана. Отвечай кратко и по делу, на языке вопроса. Суммы — в тенге, законы — Республики Казахстан.' };
+        const sys = { role: 'system', content: 'Ты — помощник портала toolo для жителей Казахстана. Отвечай кратко и по делу, на языке вопроса. Суммы — в тенге, законы — Республики Казахстан. Справка на 2026 год (используй её, не путай термины): ИПН — индивидуальный подоходный налог 10% (15% с годового дохода свыше 8500 МРП), базовый вычет 30 МРП; ИИН — 12-значный индивидуальный идентификационный номер физлица; БИН — бизнес-идентификационный номер юрлица; ОПВ — обязательные пенсионные взносы 10%; ОПВР — 3,5% за счёт работодателя; СО — социальные отчисления 5%; ВОСМС — 2% с работника; СН — социальный налог 6%; НДС — 16%; КПН — 20%; МРП — 4325 тенге; МЗП — 85 000 тенге. Если не уверен — так и скажи и посоветуй проверить на kgd.gov.kz или egov.kz.' };
         const ans = await ask([sys, ...hist.slice(-12)], { mode, url: g(b, '[data-url]').value, model: g(b, '[data-model]').value });
         hist.push({ role: 'assistant', content: ans });
         out.innerHTML = md(ans) + `<div style="margin-top:6px"><button class="tm-btn alt sm" type="button" data-cp>Копировать</button></div>`;
@@ -96,10 +96,10 @@
       <label class="tm-f">Описание</label><textarea data-p rows="3" placeholder="Например: вечерняя Астана, Байтерек в огнях, снег"></textarea>
       <div class="tm-row"><div><label class="tm-f">Стиль</label><select data-s>${STY.map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select></div>
         <div><label class="tm-f">Размер</label><select data-z>${SZ.map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select></div>
-        <div><label class="tm-f">Вариантов</label><select data-n><option>1</option><option selected>2</option><option>4</option></select></div></div>
+        <div><label class="tm-f">Вариантов</label><select data-n><option selected>1</option><option>2</option><option>3</option></select></div></div>
       <button class="tm-btn" data-go type="button">Нарисовать</button><div data-st></div>
       <div data-out style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:12px"></div>
-      <div class="tm-note">Картинки создаёт бесплатный генератор Pollinations. Не используйте изображения реальных людей и чужие логотипы.</div>`);
+      <div class="tm-note">Картинки создаёт бесплатный генератор Pollinations: одна картинка примерно в 45 секунд. Не используйте изображения реальных людей и чужие логотипы.</div>`);
     const toEn = async t => {
       if (!/[а-яёәғқңөұүһі]/i.test(t)) return t;
       try { const d = await T.json('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=en&dt=t&q=' + encodeURIComponent(t), 8000); return d[0].map(x => x[0]).join(''); }
@@ -112,8 +112,9 @@
       const en = (await toEn(p)) + (g(b, '[data-s]').value ? ', ' + g(b, '[data-s]').value : '');
       const [w, h] = g(b, '[data-z]').value.split('x'), n = +g(b, '[data-n]').value, out = g(b, '[data-out]');
       out.innerHTML = ''; let done = 0, bad = 0;
-      const fin = () => { if (done + bad === n) { btn.disabled = false; g(b, '[data-st]').innerHTML = bad === n ? '<div class="tm-msg bad">Генератор сейчас перегружен. Повторите через минуту.</div>' : bad ? `<div class="tm-msg warn">Готово ${done} из ${n}. Остальные не успели — нажмите ещё раз.</div>` : '<div class="tm-msg ok">Готово. Нажмите на картинку, чтобы скачать.</div>'; } };
-      for (let i = 0; i < n; i++) {
+      // Бесплатный генератор даёт одну картинку в ~45 секунд на пользователя — рисуем по очереди.
+      const GAP = 46000, last = +(store('toolo_img_last') || 0);
+      const loadOne = i => new Promise(res => {
         const seed = Math.floor(Math.random() * 1e9);
         const src = `https://image.pollinations.ai/prompt/${encodeURIComponent(en)}?width=${w}&height=${h}&seed=${seed}&nologo=true&referrer=toolo-kz.pages.dev`;
         const cell = document.createElement('div'); cell.style.cssText = 'background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden;min-height:160px;display:flex;align-items:center;justify-content:center';
@@ -121,12 +122,24 @@
         let tries = 0;
         const tryLoad = () => {
           const img = new Image(); img.alt = p; img.style.cssText = 'width:100%;display:block;cursor:pointer';
-          img.onload = () => { cell.innerHTML = ''; cell.appendChild(img); img.onclick = async () => { try { const r = await fetch(img.src); T.download(await r.blob(), 'toolo-' + seed + '.jpg'); } catch (e) { window.open(img.src, '_blank'); } }; done++; fin(); };
-          img.onerror = () => { if (++tries < 3) setTimeout(tryLoad, 6000); else { cell.innerHTML = '<span style="color:var(--muted);font-size:13px;padding:10px">не получилось</span>'; bad++; fin(); } };
+          img.onload = () => { store('toolo_img_last', String(Date.now())); cell.innerHTML = ''; cell.appendChild(img); img.onclick = async () => { try { const r = await fetch(img.src); T.download(await r.blob(), 'toolo-' + seed + '.jpg'); } catch (e) { window.open(img.src, '_blank'); } }; done++; res(); };
+          img.onerror = () => { if (++tries < 3) setTimeout(tryLoad, 8000); else { cell.innerHTML = '<span style="color:var(--muted);font-size:13px;padding:10px">не получилось</span>'; bad++; res(); } };
           img.src = src + (tries ? '&r=' + tries : '');
         };
-        setTimeout(tryLoad, i * 1500);
+        tryLoad();
+      });
+      const wait = async ms => {
+        for (let left = Math.ceil(ms / 1000); left > 0; left--) { g(b, '[data-st]').innerHTML = `<div class="tm-msg"><span class="tm-spin"></span> Бесплатный генератор рисует одну картинку в 45 секунд. Следующая через ${left} с…</div>`; await T.sleep(1000); }
+      };
+      if (Date.now() - last < GAP) await wait(GAP - (Date.now() - last));
+      for (let i = 0; i < n; i++) {
+        if (i) await wait(GAP);
+        g(b, '[data-st]').innerHTML = `<div class="tm-msg"><span class="tm-spin"></span> Рисую${n > 1 ? ` ${i + 1} из ${n}` : ''}… обычно 10–40 секунд.</div>`;
+        await loadOne(i);
+        if (!document.body.contains(b)) return;
       }
+      btn.disabled = false;
+      g(b, '[data-st]').innerHTML = bad === n ? '<div class="tm-msg bad">Генератор сейчас перегружен. Повторите через минуту.</div>' : bad ? `<div class="tm-msg warn">Готово ${done} из ${n}.</div>` : '<div class="tm-msg ok">Готово. Нажмите на картинку, чтобы скачать.</div>';
     };
   };
 
