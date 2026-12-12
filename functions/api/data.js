@@ -100,18 +100,32 @@ async function post(track) {
   return { source: 'АО «Казпочта»', track, info: info.value || null, events: ev.value || null };
 }
 
-async function news(q) {
-  q = String(q || 'Казахстан').slice(0, 80);
-  const xml = await get(`https://news.google.com/rss/search?q=${encodeURIComponent(q)}&hl=ru&gl=KZ&ceid=KZ:ru`, 900);
-  const list = items(xml).slice(0, 30).map(x => {
-    const t = dec(tag(x, 'title')), src = dec(tag(x, 'source'));
-    return { title: src && t.endsWith(' - ' + src) ? t.slice(0, -(src.length + 3)) : t, url: tag(x, 'link'), source: src, date: tag(x, 'pubDate') };
-  }).filter(n => n.title);
-  return { source: 'Google Новости', list };
+// Новости — RSS казахстанских изданий (официальные ленты для агрегаторов).
+const FEEDS = [
+  ['Tengrinews', 'https://tengrinews.kz/news.rss'],
+  ['Zakon.kz', 'https://www.zakon.kz/rss/all.xml'],
+  ['Kapital.kz', 'https://kapital.kz/rss'],
+  ['Inform.kz', 'https://www.inform.kz/rss/ru.xml'],
+  ['Курсив', 'https://kz.kursiv.media/feed/'],
+  ['Informburo', 'https://informburo.kz/rss'],
+  ['NUR.KZ', 'https://www.nur.kz/rss/all.rss'],
+  ['Forbes.kz', 'https://forbes.kz/rss'],
+  ['Vlast.kz', 'https://vlast.kz/rss'],
+  ['24.kz', 'https://24.kz/ru/?format=feed&type=rss']
+];
+async function news(debug) {
+  const res = await Promise.allSettled(FEEDS.map(([n, u]) => get(u, 900).then(xml => items(xml).slice(0, 25).map(x => ({ title: dec(tag(x, 'title')), url: dec(tag(x, 'link') || tag(x, 'guid')), source: n, date: tag(x, 'pubDate') || tag(x, 'dc:date') })))));
+  const status = FEEDS.map(([n], i) => [n, res[i].status === 'fulfilled' ? res[i].value.length : String(res[i].reason && res[i].reason.message || 'fail')]);
+  if (debug) return { status };
+  const seen = new Set(), list = [];
+  res.forEach(r => r.status === 'fulfilled' && r.value.forEach(it => { const k = it.title.toLowerCase().slice(0, 60); if (it.title && it.url && !seen.has(k)) { seen.add(k); list.push(it); } }));
+  list.sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0));
+  if (!list.length) throw new Error('Ленты новостей недоступны');
+  return { source: 'RSS казахстанских СМИ', feeds: status.filter(x => typeof x[1] === 'number' && x[1] > 0).map(x => x[0]), list: list.slice(0, 80) };
 }
 
 const SOURCES = {
-  news: { ttl: 900, run: u => news(u.searchParams.get('q')) },
+  news: { ttl: 900, run: u => news(u.searchParams.get('debug')) },
   nbk: { ttl: 1800, run: () => nbk() },
   trends: { ttl: 1800, run: () => trends() },
   quotes: { ttl: 600, run: u => quotes(u.searchParams.get('list')) },
