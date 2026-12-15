@@ -1,10 +1,12 @@
-// toolo — сводная статистика из своего счётчика: только общие цифры, без личных данных.
+// toolo — сводная статистика из своего счётчика: только общие цифры, без личных данных. Доступ — по логину и паролю.
+import { checkAuth } from '../../lib/auth.js';
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 export async function onRequestGet({ request, env }) {
+  const deny = checkAuth(request, env);
+  if (deny) return deny;
   const db = env.STATS;
   if (!db || typeof db.prepare !== 'function') return J({ error: 'not_connected', message: 'База статистики ещё не подключена к сайту (привязка STATS).' }, 503);
   const u = new URL(request.url);
-  if (env.STATS_KEY && u.searchParams.get('key') !== env.STATS_KEY) return J({ error: 'forbidden' }, 403);
   const days = Math.min(Math.max(parseInt(u.searchParams.get('days') || '7', 10) || 7, 1), 365);
   const from = new Date(Date.now() + 5 * 3600e3 - (days - 1) * 864e5).toISOString().slice(0, 10);
   const q = (sql, ...a) => db.prepare(sql).bind(...a).all().then(r => r.results || []).catch(() => []);

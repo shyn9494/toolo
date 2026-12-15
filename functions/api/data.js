@@ -19,13 +19,24 @@ const dec = s => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;
 
 // ---------- источники ----------
 async function nbk() {
-  const xml = await get('https://nationalbank.kz/rss/rates_all.xml', 1800);
-  const rates = items(xml).map(x => ({
-    code: tag(x, 'title'), rate: parseFloat(tag(x, 'description')), quant: parseInt(tag(x, 'quant'), 10) || 1,
+  // Официальный курс Нацбанка: RSS, запасной — архив курсов Нацбанка на дату; третий — рыночный курс open.er-api (помечается как неофициальный).
+  const parse = xml => items(xml).map(x => ({
+    code: tag(x, 'title') || tag(x, 'fullname'), rate: parseFloat(tag(x, 'description')), quant: parseInt(tag(x, 'quant'), 10) || 1,
     change: parseFloat(tag(x, 'change')) || 0, dir: tag(x, 'index'), date: tag(x, 'pubDate')
-  })).filter(r => r.code && isFinite(r.rate));
-  if (!rates.length) throw new Error('Нацбанк: пустой ответ');
-  return { date: rates[0].date, source: 'Национальный Банк РК', rates };
+  })).filter(r => r.code && /^[A-Z]{3}$/.test(r.code) && isFinite(r.rate));
+  try {
+    const rates = parse(await get('https://nationalbank.kz/rss/rates_all.xml', 1800));
+    if (rates.length) return { date: rates[0].date, source: 'Национальный Банк РК', rates };
+  } catch (e) { /* запасной источник */ }
+  try {
+    const d = new Date(Date.now() + 5 * 3600e3), f = String(d.getUTCDate()).padStart(2, '0') + '.' + String(d.getUTCMonth() + 1).padStart(2, '0') + '.' + d.getUTCFullYear();
+    const rates = parse(await get('https://nationalbank.kz/rss/get_rates.cfm?fdate=' + f, 1800));
+    if (rates.length) return { date: f, source: 'Национальный Банк РК', rates };
+  } catch (e) { /* третий источник */ }
+  const j = await get('https://open.er-api.com/v6/latest/KZT', 1800, 'json');
+  if (!j || !j.rates) throw new Error('Курсы временно недоступны');
+  const rates = Object.entries(j.rates).filter(([c, v]) => c !== 'KZT' && v > 0).map(([code, v]) => ({ code, rate: Math.round(1 / v * 100) / 100, quant: 1, change: 0 }));
+  return { date: j.time_last_update_utc, source: 'Рыночный курс (не официальный курс Нацбанка)', unofficial: true, rates };
 }
 
 async function trends() {
@@ -72,7 +83,7 @@ async function kase() {
 }
 
 async function air() {
-  // Самолёты над Казахстаном: OpenSky Network, запасной источник — airplanes.live.
+  // Самолёты над Казахстаном: OpenSky Network; запасные — adsb.lol, airplanes.live и adsb.fi (опрашиваются вместе).
   try {
     const d = await get('https://opensky-network.org/api/states/all?lamin=40.5&lomin=46.4&lamax=55.5&lomax=87.4', 120, 'json');
     if (d && Array.isArray(d.states)) return {
@@ -81,12 +92,12 @@ async function air() {
     };
   } catch (e) { /* пробуем запасной */ }
   const pts = [[51.16, 71.47], [43.24, 76.9], [42.3, 69.6], [50.28, 57.2], [47.1, 51.9], [49.95, 82.6], [45.5, 63.5], [53.2, 63.6]];
-  const res = await Promise.allSettled(pts.flatMap(([la, lo]) => [get(`https://api.adsb.lol/v2/point/${la}/${lo}/250`, 120, 'json'), get(`https://api.airplanes.live/v2/point/${la}/${lo}/250`, 120, 'json')]));
+  const res = await Promise.allSettled(pts.flatMap(([la, lo]) => [get(`https://api.adsb.lol/v2/point/${la}/${lo}/250`, 120, 'json'), get(`https://api.airplanes.live/v2/point/${la}/${lo}/250`, 120, 'json'), get(`https://opendata.adsb.fi/api/v2/lat/${la}/lon/${lo}/dist/250`, 120, 'json')]));
   const map = new Map();
-  res.forEach(r => { if (r.status === 'fulfilled' && r.value && r.value.ac) r.value.ac.forEach(a => { if (a.lat != null && !map.has(a.hex)) map.set(a.hex, { id: a.hex, cs: (a.flight || '').trim(), from: a.r || '', lon: a.lon, lat: a.lat, alt: typeof a.alt_baro === 'number' ? Math.round(a.alt_baro * 0.3048) : null, spd: a.gs != null ? Math.round(a.gs * 1.852) : null, hdg: Math.round(a.track || 0), gnd: a.alt_baro === 'ground' }); }); });
+  res.forEach(r => { const list = r.status === 'fulfilled' && r.value && (r.value.ac || r.value.aircraft); if (list) list.forEach(a => { if (a.lat != null && !map.has(a.hex)) map.set(a.hex, { id: a.hex, cs: (a.flight || '').trim(), from: a.r || '', lon: a.lon, lat: a.lat, alt: typeof a.alt_baro === 'number' ? Math.round(a.alt_baro * 0.3048) : null, spd: a.gs != null ? Math.round(a.gs * 1.852) : null, hdg: Math.round(a.track || 0), gnd: a.alt_baro === 'ground' }); }); });
   const okN = res.filter(r => r.status === 'fulfilled').length;
   if (!okN) throw new Error('Данные о самолётах временно недоступны');
-  return { source: 'ADS-B (adsb.lol, airplanes.live)', time: Date.now(), planes: [...map.values()].slice(0, 400) };
+  return { source: 'ADS-B (adsb.lol, airplanes.live, adsb.fi)', time: Date.now(), planes: [...map.values()].slice(0, 400) };
 }
 
 async function post(track) {
@@ -161,7 +172,7 @@ async function sportnews(debug) {
   return { source: 'RSS спортивных СМИ', list: list.slice(0, 60) };
 }
 
-// Погода сейчас: Open-Meteo, запасной — MET Norway. Координаты округляются, ответ кэшируется.
+// Погода сейчас: Open-Meteo, запасные — MET Norway и wttr.in. Координаты округляются, ответ кэшируется.
 async function weather(lat, lon) {
   lat = Math.round(parseFloat(lat) * 100) / 100; lon = Math.round(parseFloat(lon) * 100) / 100;
   if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) throw new Error('Неверные координаты');
@@ -169,9 +180,15 @@ async function weather(lat, lon) {
     const d = await get(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,wind_speed_10m,relative_humidity_2m,weather_code&wind_speed_unit=ms&timezone=auto`, 900, 'json');
     if (d && d.current && !d.error) return { source: 'Open-Meteo', temp: d.current.temperature_2m, wind: d.current.wind_speed_10m, hum: d.current.relative_humidity_2m, code: d.current.weather_code };
   } catch (e) { /* запасной источник */ }
-  const m = await get(`https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${lat}&lon=${lon}`, 900, 'json', { 'User-Agent': 'toolo-kz.pages.dev (toolo portal)' });
+  let m = null;
+  try { m = await get(`https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${lat}&lon=${lon}`, 900, 'json', { 'User-Agent': 'toolo-kz.pages.dev (toolo portal)' }); } catch (e) { /* третий источник */ }
   const t = m && m.properties && m.properties.timeseries && m.properties.timeseries[0];
-  if (!t) throw new Error('Погода недоступна');
+  if (!t) {
+    const w = await get(`https://wttr.in/${lat},${lon}?format=j1`, 900, 'json');
+    const c = w && w.current_condition && w.current_condition[0];
+    if (!c) throw new Error('Погода недоступна');
+    return { source: 'wttr.in', temp: +c.temp_C, wind: Math.round(+c.windspeedKmph / 3.6 * 10) / 10, hum: +c.humidity };
+  }
   const i = t.data.instant.details;
   return { source: 'MET Norway', temp: i.air_temperature, wind: i.wind_speed, hum: i.relative_humidity, symbol: t.data.next_1_hours && t.data.next_1_hours.summary.symbol_code };
 }

@@ -53,7 +53,7 @@ async function load(days){
   const out=document.getElementById('out');
   out.innerHTML='<div class="msg">Загружаю…</div>';
   let d;
-  try{ const r=await fetch('/api/stats?days='+days+(key?'&key='+encodeURIComponent(key):'')); d=await r.json(); }catch(e){ d={error:'net'}; }
+  try{ const r=await fetch('/statistika/data?days='+days,{credentials:'same-origin'}); d=await r.json(); }catch(e){ d={error:'net'}; }
   if(d.error==='not_connected'){ out.innerHTML='<div class="msg"><b>База статистики ещё не подключена.</b><br>Cloudflare → Storage &amp; Databases → D1 → Create database «toolo-stats». Затем Workers &amp; Pages → toolo-kz → Settings → Bindings → Add → D1 database, имя переменной <b>STATS</b>, база toolo-stats. После этого сделайте любой новый деплой (или попросите меня).</div>'; return; }
   if(d.error==='forbidden'){ out.innerHTML='<div class="msg">Нужен ключ доступа: откройте страницу по ссылке с ?key=…</div>'; return; }
   if(d.error){ out.innerHTML='<div class="msg">Не удалось загрузить статистику. Обновите страницу.</div>'; return; }

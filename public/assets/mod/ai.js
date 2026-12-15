@@ -12,19 +12,28 @@
   const ONLINE = 'https://text.pollinations.ai/openai';
   const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
 
-  async function ask(messages, opt = {}) {
-    const url = ONLINE;
-    const body = { model: 'openai', messages, temperature: opt.temp ?? 0.7, stream: false };
-    const c = new AbortController(), t = setTimeout(() => c.abort(), opt.ms || 90000);
+  // Три источника ответа по очереди: Pollinations (OpenAI), запасной ИИ сайта (Cloudflare Workers AI), Pollinations (Mistral).
+  async function viaPollinations(model, messages, opt) {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), opt.ms || 60000);
     try {
-      const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: c.signal });
-      clearTimeout(t);
+      const r = await fetch(ONLINE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model, messages, temperature: opt.temp ?? 0.7, stream: false }), signal: c.signal });
       if (!r.ok) throw new Error('HTTP ' + r.status);
-      const d = await r.json();
-      const m = d.choices && d.choices[0] && d.choices[0].message;
+      const d = await r.json(), m = d.choices && d.choices[0] && d.choices[0].message;
       if (!m || !m.content) throw new Error('пустой ответ');
       return m.content.trim();
-    } catch (e) { clearTimeout(t); throw e; }
+    } finally { clearTimeout(t); }
+  }
+  async function viaSite(messages) {
+    const r = await fetch('/api/ai', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'chat', messages }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.text) throw new Error(d.error || 'HTTP ' + r.status);
+    return d.text;
+  }
+  async function ask(messages, opt = {}) {
+    const tries = [() => viaPollinations('openai', messages, opt), () => viaSite(messages), () => viaPollinations('mistral', messages, opt)];
+    let last;
+    for (const f of tries) { try { return await f(); } catch (e) { last = e; } }
+    throw last || new Error('нет ответа');
   }
   // Простая и безопасная разметка ответа: абзацы, списки, **жирный**, `код`.
   function md(s) {
@@ -111,7 +120,15 @@
         const tryLoad = () => {
           const img = new Image(); img.alt = p; img.style.cssText = 'width:100%;display:block;cursor:pointer';
           img.onload = () => { store('toolo_img_last', String(Date.now())); cell.innerHTML = ''; cell.appendChild(img); img.onclick = async () => { try { const r = await fetch(img.src); T.download(await r.blob(), 'toolo-' + seed + '.jpg'); } catch (e) { window.open(img.src, '_blank'); } }; done++; res(); };
-          img.onerror = () => { if (++tries < 3) setTimeout(tryLoad, 8000); else { cell.innerHTML = '<span style="color:var(--muted);font-size:13px;padding:10px">не получилось</span>'; bad++; res(); } };
+          img.onerror = async () => {
+            if (++tries < 2) { setTimeout(tryLoad, 8000); return; }
+            try { // запасной генератор сайта (Cloudflare Workers AI)
+              const r = await fetch('/api/ai', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'image', prompt: en }) });
+              if (!r.ok) throw new Error('HTTP ' + r.status);
+              const url = URL.createObjectURL(await r.blob()), im2 = new Image(); im2.alt = p; im2.src = url; im2.style.cssText = img.style.cssText;
+              const blob = await (await fetch(url)).blob(); im2.onclick = () => T.download(blob, 'toolo-' + seed + '.jpg'); cell.innerHTML = ''; cell.appendChild(im2); done++; res();
+            } catch (e) { cell.innerHTML = '<span style="color:var(--muted);font-size:13px;padding:10px">не получилось</span>'; bad++; res(); }
+          };
           img.src = src + (tries ? '&r=' + tries : '');
         };
         tryLoad();
