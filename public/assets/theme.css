@@ -1,5 +1,4 @@
 /* toolo — оформление «Небо и золото». Общие токены и компоненты для главной, разделов и отдельных страниц. */
-@import url("https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap");
 
 :root{
   --bg:#f5f9fb;--panel:#ffffff;--ink:#10212b;--muted:#4b6573;--line:#e3ebef;
