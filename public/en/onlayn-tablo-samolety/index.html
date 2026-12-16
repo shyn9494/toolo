@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live flight tracker over Kazakhstan and airport boards — toolo</title>
+<meta name="description" content="Live map of aircraft over Kazakhstan from ADS-B data: flight, altitude and speed. Departure and arrival boards for 17 Kazakhstan airports and passenger rights on delays.">
+<link rel="canonical" href="https://toolo-kz.pages.dev/en/onlayn-tablo-samolety/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="toolo"><meta property="og:locale" content="en_US">
+<meta property="og:title" content="Live flight tracker over Kazakhstan and airport boards — toolo"><meta property="og:description" content="Live map of aircraft over Kazakhstan from ADS-B data: flight, altitude and speed. Departure and arrival boards for 17 Kazakhstan airports and passenger rights on delays."><meta property="og:url" content="https://toolo-kz.pages.dev/en/onlayn-tablo-samolety/"><meta property="og:image" content="https://toolo-kz.pages.dev/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/seo.css">
+<link rel="stylesheet" href="/assets/mod/mod.css?v=12">
+<link rel="stylesheet" href="/assets/theme.css?v=4">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "toolo", "item": "https://toolo-kz.pages.dev/"}, {"@type": "ListItem", "position": 2, "name": "Checks and statuses", "item": "https://toolo-kz.pages.dev/#checks"}, {"@type": "ListItem", "position": 3, "name": "Live aircraft over Kazakhstan and airport boards", "item": "https://toolo-kz.pages.dev/en/onlayn-tablo-samolety/"}]}, {"@type": "WebApplication", "name": "Live aircraft over Kazakhstan and airport boards", "url": "https://toolo-kz.pages.dev/en/onlayn-tablo-samolety/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web", "inLanguage": "en", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KZT"}}, {"@type": "Article", "headline": "Live flight tracker over Kazakhstan and airport boards — toolo", "description": "Live map of aircraft over Kazakhstan from ADS-B data: flight, altitude and speed. Departure and arrival boards for 17 Kazakhstan airports and passenger rights on delays.", "datePublished": "2026-12-16", "dateModified": "2026-12-16", "inLanguage": "en", "author": {"@type": "Organization", "name": "toolo editorial team", "url": "https://toolo-kz.pages.dev/o-proekte"}, "publisher": {"@type": "Organization", "name": "toolo", "url": "https://toolo-kz.pages.dev/"}, "mainEntityOfPage": "https://toolo-kz.pages.dev/en/onlayn-tablo-samolety/", "image": "https://toolo-kz.pages.dev/assets/og.png"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Where does the aircraft data come from?", "acceptedAnswer": {"@type": "Answer", "text": "From open networks of ADS-B receivers: the main source is the OpenSky Network, with adsb.lol, airplanes.live and adsb.fi as backups. The aircraft themselves broadcast their coordinates, altitude and speed."}}, {"@type": "Question", "name": "Why can't I find my flight on the map?", "acceptedAnswer": {"@type": "Answer", "text": "There are few receivers over sparsely populated areas, and some aircraft do not broadcast a call sign. Try refreshing the map later or check the airport board."}}, {"@type": "Question", "name": "How accurate is the aircraft position?", "acceptedAnswer": {"@type": "Answer", "text": "The coordinates come from the aircraft itself, but the data is updated every one to two minutes, so the position on the map lags slightly behind the real one."}}, {"@type": "Question", "name": "What is the code of Astana airport?", "acceptedAnswer": {"@type": "Answer", "text": "NQZ. Almaty is ALA, Shymkent is CIT. The full list of 17 airports is in the tool's table."}}, {"@type": "Question", "name": "What is a passenger entitled to when a flight is delayed?", "acceptedAnswer": {"@type": "Answer", "text": "After 2 hours — drinks and communication, after 4 hours — a hot meal, after a long wait — a hotel. If the delay is the carrier's fault — a penalty of 3% of the ticket price per hour, but no more than the ticket price."}}]}]}
+</script>
+<script src="/assets/hit.js" defer></script>
+</head>
+<body>
+<header class="top"><a href="/en/">toolo<small>Kazakhstan work portal</small></a>
+  <nav class="tn"><a href="/en/">Home</a><a href="/en/instrumenty">All tools</a></nav></header>
+<div class="wrap">
+  <nav class="crumb"><a href="/en/">Home</a> / <a href="/en/#checks">Checks and statuses</a> / Live aircraft over Kazakhstan and airport boards</nav>
+  <h1>Live aircraft over Kazakhstan and airport boards</h1>
+  <p class="lead">The map shows aircraft currently in the air over Kazakhstan, and the table below gives quick links to departure and arrival boards of the country's airports. We explain where the data comes from and why not every aircraft is visible.</p>
+  <div class="tool" id="app"><div class="tm-msg"><span class="tm-spin"></span> Загрузка…</div></div>
+  <article class="art">
+  <div class="art-meta"><span><b>toolo editorial team</b></span><span>Updated 16 December 2026</span><span>7 min read</span></div>
+  <nav class="toc" aria-label="Contents"><b>Contents</b><ol><li><a href="#s1">What the tool shows</a></li><li><a href="#s2">Where the data comes from</a></li><li><a href="#s3">Why not all aircraft are on the map</a></li><li><a href="#s4">How to read a flight call sign</a></li><li><a href="#s5">Kazakhstan airports and their codes</a></li><li><a href="#s6">Flight delayed: passenger rights</a></li><li><a href="#s7">How to use an airport board</a></li><li><a href="#s8">Who will find the map useful</a></li><li><a href="#s9">What else the map tells you about an aircraft</a></li><li><a href="#s10">Tips</a></li><li><a href="#faq">Frequently asked questions</a></li></ol></nav>
+
+  <h2 id="s1">What the tool shows</h2>
+  <p>The tool has two parts.</p>
+  <ul>
+    <li><b>Aircraft map.</b> The map marks aircraft in the air over Kazakhstan and neighbouring areas. Each aircraft icon is rotated to match its heading. Tap it to see the flight's call sign, altitude in metres and speed in kilometres per hour, and for flights with a call sign, a link to flight details. Below the map is a table of up to 25 flights with call signs, altitude and speed, plus the number of aircraft in the air and the time of the last update.</li>
+    <li><b>Airport boards.</b> A table of 17 Kazakhstan airports with IATA codes and "Departures" and "Arrivals" buttons. The boards open on the external flight tracking service Flightradar24.</li>
+  </ul>
+  <p>The map loads as soon as the page opens. The "Refresh" button requests the data again, and the aircraft move to their current positions. Aircraft on the ground are not shown on the map.</p>
+
+  <h2 id="s2">Where the data comes from</h2>
+  <p>Almost all modern passenger aircraft carry an ADS-B transmitter: several times a second it broadcasts the aircraft's coordinates, altitude, speed and call sign. These signals are picked up by ground receivers, many of them set up by enthusiasts, and passed on to open networks.</p>
+  <p>The tool's main source is the OpenSky Network. If it does not respond, toolo queries backup open ADS-B networks (adsb.lol, airplanes.live, adsb.fi) at several points over Kazakhstan and merges the results without duplicates. If the portal's server does not respond either, the browser contacts a backup network directly. That is why the status line shows which source the data came from.</p>
+  <p>Transmitters report altitude in feet and speed in knots. The tool converts them into familiar units: metres (1 ft = 0.3048 m) and kilometres per hour (1 knot = 1.852 km/h).</p>
+  <p>Every aircraft has a unique 24-bit transmitter address. It does not change from flight to flight, so ADS-B networks use it to recognise the same aircraft, and the tool removes duplicates when an aircraft is seen by several receivers at once.</p>
+
+  <h2 id="s3">Why not all aircraft are on the map</h2>
+  <ul>
+    <li><b>Receiver coverage.</b> ADS-B signals travel only within line of sight. Over the steppe and deserts, where there are few receivers, an aircraft may "disappear" and then reappear.</li>
+    <li><b>Night and few flights.</b> Fewer aircraft fly over the country at night, and the tool says so honestly if there are no aircraft in the coverage area.</li>
+    <li><b>Not all aircraft broadcast ADS-B.</b> Military, some government and some older aircraft do not transmit the signal or hide their call sign.</li>
+    <li><b>Delay.</b> The data is updated every one to two minutes and cached, so the position on the map lags slightly behind the real one.</li>
+  </ul>
+
+  <h2 id="s4">How to read a flight call sign</h2>
+  <p>On the radio, an aircraft identifies itself not by the flight number on your ticket but by its call sign: the airline's three-letter ICAO code plus a number. The ticket shows the two-character IATA code. For example, Air Astana's IATA code is KC and its ICAO code is KZR, so flight KC 851 may appear as KZR851.</p>
+  <div class="ex"><b class="t">Example: meeting a relative</b>On the arrivals board of Astana airport (code NQZ) you find the flight and its landing time. Half an hour before arrival you open the map, tap the aircraft with the right call sign and see that it is at about 3,000 m and descending — landing is close, so it is time to leave for the airport.</div>
+  <p>Altitude tells you a lot too: at cruising level, jet airliners usually fly at about 10–12 km at 800–900 km/h, while an aircraft at 2–3 km is either approaching to land or climbing after take-off.</p>
+
+  <h2 id="s5">Kazakhstan airports and their codes</h2>
+  <table>
+    <tr><th>City</th><th>IATA code</th><th>City</th><th>IATA code</th></tr>
+    <tr><td>Astana</td><td>NQZ</td><td>Pavlodar</td><td>PWQ</td></tr>
+    <tr><td>Almaty</td><td>ALA</td><td>Semey</td><td>PLX</td></tr>
+    <tr><td>Shymkent</td><td>CIT</td><td>Kostanay</td><td>KSN</td></tr>
+    <tr><td>Atyrau</td><td>GUW</td><td>Oral (Uralsk)</td><td>URA</td></tr>
+    <tr><td>Aktau</td><td>SCO</td><td>Kyzylorda</td><td>KZO</td></tr>
+    <tr><td>Aktobe</td><td>AKX</td><td>Taraz</td><td>DMB</td></tr>
+    <tr><td>Karaganda</td><td>KGF</td><td>Turkistan</td><td>HSA</td></tr>
+    <tr><td>Oskemen (Ust-Kamenogorsk)</td><td>UKK</td><td>Kokshetau</td><td>KOV</td></tr>
+    <tr><td>Taldykorgan</td><td>TDK</td><td></td><td></td></tr>
+  </table>
+  <p>The codes are useful when searching for tickets and on the boards: for example, Astana is NQZ, not the outdated TSE that you may still see on old boarding passes.</p>
+  <p>Besides the three-letter IATA code, every airport has a four-letter ICAO code used by air traffic controllers and pilots. For Kazakhstan airports it starts with UA: for example, UACC is Astana and UAAA is Almaty. Passengers rarely need it, but it appears in aviation weather reports and on professional maps.</p>
+
+  <h2 id="s6">Flight delayed: passenger rights</h2>
+  <p>If you can see that the aircraft has not yet arrived from its previous stop, the flight will almost certainly be delayed. Under Kazakhstan law, when a departure is delayed, the carrier must provide passengers free of charge with:</p>
+  <table>
+    <tr><th>Waiting time</th><th>What you are entitled to</th></tr>
+    <tr><td>more than 2 hours</td><td>two phone calls or two electronic messages, soft drinks</td></tr>
+    <tr><td>more than 4 hours</td><td>a hot meal, then every 6 hours during the day and every 8 hours at night</td></tr>
+    <tr><td>more than 8 hours during the day or 6 hours at night</td><td>a hotel and transfer to and from it</td></tr>
+  </table>
+  <p>If a delay of more than 5 hours is the carrier's fault, the passenger may choose to fly on the next available flight or get a full refund of the ticket. For a delay caused by the airline, a penalty applies: 3% of the ticket price for each hour, but no more than the ticket price. Claims are filed via the airline's website or ticket offices.</p>
+  <div class="warn">The rules may be clarified. Before filing a claim, check the conditions of carriage on the airline's website and the current regulations on adilet.zan.kz.</div>
+
+  <h2 id="s7">How to use an airport board</h2>
+  <p>The "Departures" and "Arrivals" buttons in the table open the online board of the airport. It shows the flight number, city, scheduled time and actual or estimated time, as well as the flight status.</p>
+  <ul>
+    <li><b>Meeting someone</b> — check "Arrivals": if the estimated time has shifted, the flight is delayed en route or departed late.</li>
+    <li><b>Flying out</b> — check "Departures", but confirm the boarding gate and check-in closing time on the boards at the airport itself and in the airline's notifications.</li>
+    <li><b>Connecting</b> — open the boards of both airports to see whether the first flight will make the connection.</li>
+  </ul>
+  <div class="ex"><b class="t">Example: a flight from Almaty to Aktau</b>On the ALA departures board, the flight is marked as delayed by an hour. Opening the SCO arrivals board, you see the new estimated landing time and calmly leave to meet the flight an hour later.</div>
+
+  <h2 id="s8">Who will find the map useful</h2>
+  <ul>
+    <li><b>People meeting a flight</b> — to leave for the airport at the right time rather than by a schedule that may change.</li>
+    <li><b>People seeing someone off</b> — to make sure the aircraft carrying their loved ones has taken off and climbed.</li>
+    <li><b>Aviation enthusiasts</b> — to see which aircraft are flying over the city and at what altitude.</li>
+    <li><b>Teachers and schoolchildren</b> — to show the air routes over Kazakhstan: routes between Europe and Asia cross the country, and during the day the map shows many transit flights.</li>
+  </ul>
+
+  <h2 id="s9">What else the map tells you about an aircraft</h2>
+  <ul>
+    <li><b>Heading.</b> The aircraft icon points in the direction of flight, so you can see at once whether it is flying towards your city or away from it.</li>
+    <li><b>Speed.</b> This is ground speed. With a strong tailwind at altitude it can be noticeably higher than usual, and lower with a headwind.</li>
+    <li><b>Altitude.</b> Barometric altitude reported by the aircraft itself. If it is dropping quickly, the aircraft is descending towards an airport.</li>
+    <li><b>Call sign.</b> If the call sign is empty, the tooltip shows the transmitter's technical address. Such aircraft are not included in the table below the map.</li>
+  </ul>
+  <p>ADS-B signals are broadcast openly for air traffic control systems and other aircraft, so receiving and viewing them is common practice all over the world.</p>
+  <p>The map shows nothing secret: it reflects the same data that other airspace users see. ADS-B does not transmit schedules, gate numbers, flight load or passenger data — only the airline and the airport have that information.</p>
+
+  <h2 id="s10">Tips</h2>
+  <ul>
+    <li>For the exact departure time and gate number, rely on the airport board and airline notifications — the ADS-B map only shows the aircraft's position.</li>
+    <li>If the map is empty during the day, press "Refresh": one of the sources may have been temporarily unavailable.</li>
+    <li>If an aircraft is flying circles or "ovals" near an airport, it is most likely in a holding pattern: the controller is delaying its approach because of weather or runway congestion.</li>
+    <li>Near the mountains around Almaty and in other areas with difficult terrain, receivers may not see a low-flying aircraft — it will appear on the map once it gains altitude.</li>
+    <li>The base map is OpenStreetMap; on a slow connection it may load in pieces, and the aircraft appear once the data has loaded.</li>
+    <li>On a phone, move the map with two fingers; on a computer, the mouse wheel does not zoom the map so that the page scrolls smoothly — use the "+" and "−" buttons.</li>
+    <li>To see flight details — route, aircraft type, flight history — tap the aircraft and follow the link in the tooltip.</li>
+  </ul>
+
+  <p class="src">Sources: OpenSky Network and open ADS-B networks; legislation of the Republic of Kazakhstan on the use of airspace and aviation activities; explanations of air passenger rights (Kazakhstanskaya Pravda). This material is for reference only and does not replace professional advice.</p>
+  </article>
+  <h2 id="faq">Frequently asked questions</h2>
+  <div class="faq">
+    <details><summary>Where does the aircraft data come from?</summary><p>From open networks of ADS-B receivers: the main source is the OpenSky Network, with adsb.lol, airplanes.live and adsb.fi as backups. The aircraft themselves broadcast their coordinates, altitude and speed.</p></details>
+    <details><summary>Why can't I find my flight on the map?</summary><p>There are few receivers over sparsely populated areas, and some aircraft do not broadcast a call sign. Try refreshing the map later or check the airport board.</p></details>
+    <details><summary>How accurate is the aircraft position?</summary><p>The coordinates come from the aircraft itself, but the data is updated every one to two minutes, so the position on the map lags slightly behind the real one.</p></details>
+    <details><summary>What is the code of Astana airport?</summary><p>NQZ. Almaty is ALA, Shymkent is CIT. The full list of 17 airports is in the tool's table.</p></details>
+    <details><summary>What is a passenger entitled to when a flight is delayed?</summary><p>After 2 hours — drinks and communication, after 4 hours — a hot meal, after a long wait — a hotel. If the delay is the carrier's fault — a penalty of 3% of the ticket price per hour, but no more than the ticket price.</p></details>
+  </div>
+  <div class="related"><b>More toolo tools:</b><br>
+    <a href="/en/bezvizovye-strany">Visa-free countries</a><a href="/en/konverter-valyut">Currency converter</a><a href="/en/kurs-valyut-nbk">National Bank exchange rates</a><a href="/en/gosuslugi-egov">Public services and eGov</a><a href="/en/#checks">The whole "Checks and statuses" section</a><a href="/en/instrumenty"><b>All tools →</b></a></div>
+  <footer>© 2026 toolo. All rights reserved. · <a href="/en/o-proekte">About</a> · <a href="/en/politika-konfidencialnosti">Privacy policy</a> · <a href="/en/usloviya-ispolzovaniya">Terms of use</a></footer>
+</div>
+<script src="/assets/mod/core.js?v=12"></script>
+<script src="/assets/mod/checks.js?v=12"></script>
+<script>TM.checks(document.getElementById('app'), null, {"bare": true, "only": "air", "noHash": true});</script>
+</body>
+</html>
