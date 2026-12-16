@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/mod/mod.css?v=11">
+<link rel="stylesheet" href="/assets/mod/mod.css?v=12">
 <style>
   /* design: dark sidebar + light content, blue accent; tokens with dark-mode variants */
   :root{--bg:#eef2f7;--panel:#ffffff;--side:#0b1324;--side2:#18233c;--ink:#0b1220;--muted:#64748b;--line:#e4e9f0;--accent:#1d4ed8;--accent2:#3b82f6;--teal:#0ea5a4;--ok:#16a34a;--bad:#dc2626;--warn:#d97706;--chip:#eef4ff;--shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.06);--radius:16px}
@@ -366,7 +366,7 @@ function go(id,sub){
   window.scrollTo(0,0);
 }
 /* Разделы-модули: код подгружается только при открытии раздела. */
-const MODV='11';
+const MODV='12';
 async function openMod(name,c,sub){
   c.innerHTML='<div class="box muted">Загрузка раздела…</div>';
   try{ await loadScript('/assets/mod/'+name+'.js?v='+MODV); TM[name](c,sub); }
@@ -816,7 +816,7 @@ function renderIslamCore(c){
 }
 async function loadNamaz(){
   const city=$('#namazCity')?$('#namazCity').value:'Астана';
-  const d=await getJSON(`https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(city)}&country=Kazakhstan&method=2`);
+  const d=await getJSON(`https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(city)}&country=Kazakhstan&method=2&school=1`);
   const box=$('#namaz');
   if(d&&d.data&&d.data.timings){
     const tm=d.data.timings, keys=[['Fajr','Таң (Фаджр)'],['Sunrise','Күн шығу'],['Dhuhr','Бесін (Зухр)'],['Asr','Екінді (Аср)'],['Maghrib','Ақшам (Магриб)'],['Isha','Құптан (Иша)']];

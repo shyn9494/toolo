@@ -533,12 +533,14 @@
 
   // ---- Праздники РК: фиксированные + первый день Курбан айта; перенос, если праздник в выходной ----
   const KURBAN = { 2024: '2024-06-16', 2025: '2025-06-06', 2026: '2026-05-27', 2027: '2027-05-16', 2028: '2028-05-05', 2029: '2029-04-24', 2030: '2030-04-13' };
-  const FIXED = [['01-01', 'Новый год'], ['01-02', 'Новый год'], ['01-07', 'Православное Рождество', 1], ['03-08', 'Международный женский день'], ['03-21', 'Наурыз мейрамы'], ['03-22', 'Наурыз мейрамы'], ['03-23', 'Наурыз мейрамы'], ['05-01', 'День единства народа Казахстана'], ['05-07', 'День защитника Отечества'], ['05-09', 'День Победы'], ['07-06', 'День Столицы'], ['08-30', 'День Конституции'], ['10-25', 'День Республики'], ['12-16', 'День Независимости']];
+  const FIXED = [['01-01', 'Новый год'], ['01-02', 'Новый год'], ['01-07', 'Православное Рождество', 1], ['03-08', 'Международный женский день'], ['03-21', 'Наурыз мейрамы'], ['03-22', 'Наурыз мейрамы'], ['03-23', 'Наурыз мейрамы'], ['05-01', 'День единства народа Казахстана'], ['05-07', 'День защитника Отечества'], ['05-09', 'День Победы'], ['07-06', 'День Столицы'], ['10-25', 'День Республики'], ['12-16', 'День Независимости']];
   const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   T.kzHolidays = year => {
     const map = new Map(), add = (k, v) => map.set(k, map.has(k) ? map.get(k) + '; ' + v : v);
     const shifts = [];
-    FIXED.forEach(([md, name, noShift]) => {
+    // День Конституции: до 2025 г. — 30 августа; новая Конституция (референдум 15.03.2026) — 15 марта с 2027 г.; в 2026 г. праздника нет
+    const fx = FIXED.concat(year <= 2025 ? [['08-30', 'День Конституции']] : year >= 2027 ? [['03-15', 'День Конституции']] : []);
+    fx.forEach(([md, name, noShift]) => {
       const k = `${year}-${md}`; add(k, name);
       const d = new Date(year, +md.slice(0, 2) - 1, +md.slice(3));
       if (!noShift && (d.getDay() === 0 || d.getDay() === 6)) shifts.push(name);
@@ -546,7 +548,7 @@
     if (KURBAN[year]) add(KURBAN[year], 'Курбан айт (1-й день)');
     // перенос: на ближайшие рабочие дни после праздничного блока
     const isOff = d => d.getDay() === 0 || d.getDay() === 6 || map.has(ymd(d));
-    FIXED.forEach(([md, name, noShift]) => {
+    fx.forEach(([md, name, noShift]) => {
       const d = new Date(year, +md.slice(0, 2) - 1, +md.slice(3));
       if (noShift || !(d.getDay() === 0 || d.getDay() === 6)) return;
       const x = new Date(d); while (isOff(x)) x.setDate(x.getDate() + 1);
@@ -561,7 +563,7 @@
       <label class="tm-chk"><input type="checkbox" data-inc checked> Включать обе даты</label><div data-r1></div>
       <hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><div class="tm-row"><div><label class="tm-f">Дата</label><input type="date" data-c value="${iso}"></div><div><label class="tm-f">Прибавить (дней, можно минус)</label><input type="number" data-n value="10"></div><div><label class="tm-f">Считать</label><select data-k><option value="cal">Календарные дни</option><option value="work">Рабочие дни</option></select></div></div><div data-r2></div>
       <hr style="border:0;border-top:1px solid var(--line);margin:18px 0"><div class="tm-row"><div><label class="tm-f">Дата рождения</label><input type="date" data-bd value="1995-06-15"></div></div><div data-r3></div>
-      <div class="tm-note">Праздники: Новый год, 7 января, 8 марта, Наурыз, 1, 7 и 9 мая, 6 июля, 30 августа, 25 октября, 16 декабря и первый день Курбан айта. Если праздник выпадает на выходной, отдых переносится на следующий рабочий день (кроме Рождества и Курбан айта). Дополнительные переносы по постановлению Правительства сверяйте на egov.kz.</div>`);
+      <div class="tm-note">Праздники: Новый год, 7 января, 8 марта, Наурыз, 1, 7 и 9 мая, 6 июля, 15 марта — День Конституции (с 2027 г.; до 2025 г. — 30 августа), 25 октября, 16 декабря и первый день Курбан айта. Если праздник выпадает на выходной, отдых переносится на следующий рабочий день (кроме Рождества и Курбан айта). Дополнительные переносы по постановлению Правительства сверяйте на egov.kz.</div>`);
     const work = (d, six) => { const w = d.getDay(); if (w === 0 || (!six && w === 6)) return false; return !T.kzHolidays(d.getFullYear()).has(ymd(d)); };
     const run = () => {
       const a = g(b, '[data-a]').valueAsDate, bb = g(b, '[data-b]').valueAsDate, six = g(b, '[data-w]').value === '6';

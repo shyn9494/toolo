@@ -64,7 +64,7 @@ const sel=document.getElementById('city');sel.innerHTML=CITIES.map(c=>'<option>'
 async function load(){
   const city=sel.value,box=document.getElementById('res');box.textContent='Загрузка…';
   try{
-    const r=await fetch('https://api.aladhan.com/v1/timingsByCity?city='+encodeURIComponent(city)+'&country=Kazakhstan&method=2');
+    const r=await fetch('https://api.aladhan.com/v1/timingsByCity?city='+encodeURIComponent(city)+'&country=Kazakhstan&method=2&school=1');
     const d=await r.json();if(!d.data||!d.data.timings)throw 0;const tm=d.data.timings;
     const keys=[['Fajr','Таң (Фаджр)'],['Sunrise','Күн шығу'],['Dhuhr','Бесін (Зухр)'],['Asr','Екінді (Аср)'],['Maghrib','Ақшам (Магриб)'],['Isha','Құптан (Иша)']];
     box.innerHTML='<table>'+keys.map(k=>'<tr><td>'+k[1]+'</td><td style="text-align:right"><b>'+tm[k[0]]+'</b></td></tr>').join('')+'</table>';

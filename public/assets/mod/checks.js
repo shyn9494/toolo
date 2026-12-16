@@ -198,8 +198,9 @@
       const p = g(b, '[data-p]').value.replace(/\D/g, ''), m = g(b, '[data-m]').value.trim(); const o = [];
       if (p) {
         const n = p.length === 11 && /^[78]/.test(p) ? p.slice(1) : p.length === 10 ? p : null;
-        if (n && /^7\d{9}$/.test(n)) o.push(`<div class="tm-msg ok">✅ Мобильный номер Казахстана: <b>+7 ${n.slice(0, 3)} ${n.slice(3, 6)} ${n.slice(6, 8)} ${n.slice(8)}</b><br>Код ${n.slice(0, 3)}: ${OPS[n.slice(0, 3)] || 'оператор не определён'} (номер мог быть перенесён к другому оператору)</div><div class="tm-btns"><a class="tm-btn alt sm" href="https://wa.me/7${n}" target="_blank" rel="noopener">Написать в WhatsApp ↗</a><a class="tm-btn alt sm" href="tel:+7${n}">Позвонить</a></div>`);
-        else if (n && /^[1-6]\d{9}$/.test(n)) o.push(`<div class="tm-msg ok">✅ Городской номер: +7 ${n.slice(0, 3)} ${n.slice(3)}</div>`);
+        if (n && /^7(0\d|47|5\d|6\d|7\d)\d{7}$/.test(n)) o.push(`<div class="tm-msg ok">✅ Мобильный номер Казахстана: <b>+7 ${n.slice(0, 3)} ${n.slice(3, 6)} ${n.slice(6, 8)} ${n.slice(8)}</b><br>Код ${n.slice(0, 3)}: ${OPS[n.slice(0, 3)] || 'оператор не определён'} (номер мог быть перенесён к другому оператору)</div><div class="tm-btns"><a class="tm-btn alt sm" href="https://wa.me/7${n}" target="_blank" rel="noopener">Написать в WhatsApp ↗</a><a class="tm-btn alt sm" href="tel:+7${n}">Позвонить</a></div>`);
+        else if (n && /^7[12]\d{8}$/.test(n)) o.push(`<div class="tm-msg ok">✅ Городской номер Казахстана: <b>+7 ${n.slice(0, 4)} ${n.slice(4)}</b><br>Код города входит в первые цифры: например, 7172 — Астана, 727 — Алматы.</div><div class="tm-btns"><a class="tm-btn alt sm" href="tel:+7${n}">Позвонить</a></div>`);
+        else if (n && /^[3489]\d{9}$/.test(n)) o.push('<div class="tm-msg">ℹ️ Код +7, но номер не казахстанский: такие номера относятся к России.</div>');
         else o.push('<div class="tm-msg bad">❌ Не похоже на номер Казахстана: нужно 11 цифр, например +7 701 123 45 67.</div>');
       }
       if (m) {
