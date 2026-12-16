@@ -101,6 +101,8 @@
   function look(k) {
     if (MAP.has(k)) return MAP.get(k);
     for (const [re, out, idx] of TPL) { const m = k.match(re); if (m) return out.replace(/\{(\d)\}/g, (_, n) => m[idx.indexOf(+n) + 1]); }
+    const e = k.match(/^([^\p{L}\p{N}«"(]+?)\s*(\p{L}[\s\S]*)$/u); // префикс-эмодзи: «💼 Зарплата…»
+    if (e) { const v = look(e[2]); if (v != null) return e[1] + ' ' + v; }
     return null;
   }
 
@@ -117,7 +119,7 @@
       const v = el.getAttribute && el.getAttribute(a); if (!v) return;
       const t = look(v.trim()); if (t != null && t !== v.trim()) el.setAttribute(a, t);
     });
-    if (el.tagName === 'A' && lang !== 'ru') { // внутренние ссылки ведут на версию страницы этого языка, если она есть
+    if (el.tagName === 'A' && lang !== 'ru' && !el.hasAttribute('hreflang')) { // внутренние ссылки ведут на версию страницы этого языка, если она есть
       const h = el.getAttribute('href'), P = window.TOOLO_PAGES || [];
       const m = h && h.match(/^\/([a-z0-9-]*)\/?(#.*)?$/);
       if (m && (m[1] === '' || P.includes(m[1]))) el.setAttribute('href', '/' + lang + '/' + (m[1] ? m[1] + '/' : '') + (m[2] || ''));
