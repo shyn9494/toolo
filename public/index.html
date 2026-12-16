@@ -818,9 +818,11 @@ function renderIslamCore(c){
    <div class="note" style="margin-top:12px">📄 Отдельные страницы: <a href="/vremya-namaza" style="color:var(--accent)">время намаза</a> · <a href="/napravlenie-kibly" style="color:var(--accent)">направление киблы</a></div>`;
   loadNamaz(); initKibla();
 }
+const KZC={'Астана':[51.1694,71.4491],'Алматы':[43.2389,76.8897],'Шымкент':[42.3417,69.5901],'Актобе':[50.2839,57.167],'Караганда':[49.8047,73.1094],'Тараз':[42.9,71.3667],'Павлодар':[52.2873,76.9674],'Усть-Каменогорск':[49.9483,82.6275],'Семей':[50.4111,80.2275],'Атырау':[47.1167,51.8833],'Костанай':[53.2144,63.6246],'Кызылорда':[44.8488,65.4823],'Уральск':[51.2333,51.3667],'Петропавловск':[54.8667,69.15],'Актау':[43.65,51.15],'Туркестан':[43.2973,68.2517],'Кокшетау':[53.2833,69.3833],'Талдыкорган':[45.0156,78.3739]};
+const namazURL=c=>{const p=KZC[c];return p?'https://api.aladhan.com/v1/timings?latitude='+p[0]+'&longitude='+p[1]+'&method=2&school=1&timezonestring=Asia/Almaty':'https://api.aladhan.com/v1/timingsByCity?city='+encodeURIComponent(c)+'&country=Kazakhstan&method=2&school=1';};
 async function loadNamaz(){
   const city=$('#namazCity')?$('#namazCity').value:'Астана';
-  const d=await getJSON(`https://api.aladhan.com/v1/timingsByCity?city=${encodeURIComponent(city)}&country=Kazakhstan&method=2&school=1`);
+  const d=await getJSON(namazURL(city));
   const box=$('#namaz');
   if(d&&d.data&&d.data.timings){
     const tm=d.data.timings, keys=[['Fajr','Таң (Фаджр)'],['Sunrise','Күн шығу'],['Dhuhr','Бесін (Зухр)'],['Asr','Екінді (Аср)'],['Maghrib','Ақшам (Магриб)'],['Isha','Құптан (Иша)']];

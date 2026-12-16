@@ -12,7 +12,7 @@
   const g = (b, s) => b.querySelector(s);
 
   // Даты по календарю Умм аль-Кура; официальные даты ДУМК, где они уже объявлены.
-  const DUMK = { 2026: { r1: '2026-02-19', eid: '2026-03-20', kurban: '2026-05-27' } };
+  const DUMK = { 2026: { r1: '2026-02-19', qadr: '2026-03-17', eid: '2026-03-20', kurban: '2026-05-27' }, 2027: { r1: '2027-02-08', qadr: '2027-03-06', eid: '2027-03-09', arafa: '2027-05-15', kurban: '2027-05-16' } };
   const HOL = [
     ['miraj', 7, 27, 'Мирадж түні — Ночь вознесения', 'Ночь чудесного путешествия и вознесения Пророка ﷺ. Ночь накануне даты.'],
     ['baraat', 8, 15, 'Бараат түні — Ночь очищения', 'Ночь прощения и молитв в середине месяца Шаабан. Ночь накануне даты.'],
@@ -106,7 +106,7 @@
       const [q, r] = await Promise.all([T.json('/api/data?s=quotes&list=GC=F', 15000), T.json('/api/data?s=nbk', 15000)]);
       const gold = q && q.quotes && q.quotes[0], usd = r && r.rates && (r.rates.find(x => x.code === 'USD') || {}).rate;
       if (gold && usd) { nisab = gold.price / 31.1034768 * 85 * usd; g(b, '[data-n]').innerHTML = `<div class="tm-msg">Нисаб сегодня: <b>${num(nisab, 0)} ₸</b> (85 г золота по бирже, $${num(gold.price, 0)}/унция, курс ${num(usd, 2)} ₸)</div>`; }
-      else { nisab = 0; g(b, '[data-n]').innerHTML = '<div class="tm-msg warn">Не удалось получить цену золота — нисаб уточните на muftyat.kz.</div>'; }
+      else { nisab = null; g(b, '[data-out]').innerHTML = ''; g(b, '[data-n]').innerHTML = '<div class="tm-msg warn">Не удалось получить цену золота — нисаб уточните на muftyat.kz.</div>'; }
       run();
     })();
     b.addEventListener('input', run);

@@ -2,7 +2,7 @@
 (function (T) {
   'use strict';
   const esc = T.esc;
-  const LG = [['eng.1', 'АПЛ'], ['uefa.champions', 'Лига чемпионов'], ['uefa.europa', 'Лига Европы'], ['esp.1', 'Ла Лига'], ['ita.1', 'Серия А'], ['ger.1', 'Бундеслига'], ['fra.1', 'Лига 1']];
+  const LG = [['eng.1', 'АПЛ'], ['uefa.champions', 'Лига чемпионов'], ['uefa.europa', 'Лига Европы'], ['esp.1', 'Ла Лига'], ['ita.1', 'Серия А'], ['ger.1', 'Бундеслига'], ['fra.1', 'Лига 1'], ['uefa.europa.conf', 'Лига конференций']];
   const TOOLS = [
     { id: 'scores', t: 'Матчи и счёт', ico: '⚽' },
     { id: 'table', t: 'Турнирные таблицы', ico: '📊' },
