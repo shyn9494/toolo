@@ -3,9 +3,17 @@
 (function () {
   'use strict';
   const LANGS = ['ru', 'kk', 'en'], LABEL = { ru: 'RU', kk: 'ҚАЗ', en: 'EN' };
-  let lang = 'ru';
-  try { lang = localStorage.getItem('toolo_lang') || 'ru'; } catch (e) {}
+  // язык: из адреса (/kk/…, /en/…); на главной — из сохранённого выбора; остальные страницы без префикса — русские
+  const PATH_LANG = (location.pathname.match(/^\/(kk|en)(\/|$)/) || [])[1];
+  let lang = PATH_LANG || 'ru';
+  const IS_HUB = location.pathname === '/' || location.pathname === '/index.html' || /^\/(kk|en)\/?$/.test(location.pathname);
+  if (!PATH_LANG && IS_HUB) {
+    let saved = 'ru'; try { saved = localStorage.getItem('toolo_lang') || 'ru'; } catch (e) {}
+    if (saved === 'kk' || saved === 'en') { location.replace('/' + saved + '/' + location.search + location.hash); }
+  }
   if (!LANGS.includes(lang)) lang = 'ru';
+  // большой словарь интерфейса инструментов — отдельным файлом
+  if (lang !== 'ru' && document.readyState === 'loading') document.write('<script src="/assets/i18n/' + lang + '.js?v=1"><\/script>');
 
   // [русский, қазақша, English]
   const D = [
@@ -76,41 +84,78 @@
     ['Рассчитать', 'Есептеу', 'Calculate'], ['Город', 'Қала', 'City'], ['Сумма', 'Сома', 'Amount'], ['Откуда', 'Қайдан', 'From'], ['Куда', 'Қайда', 'To'], ['Туда', 'Бару', 'Departure'],
     ['Сообщение', 'Хабарлама', 'Message'], ['Описание', 'Сипаттама', 'Description'], ['Стиль', 'Стиль', 'Style'], ['Размер', 'Өлшем', 'Size'], ['Тема презентации', 'Презентация тақырыбы', 'Presentation topic']
   ];
-  const col = lang === 'kk' ? 1 : 2, MAP = new Map();
+  const col = lang === 'kk' ? 1 : 2, MAP = new Map(), TPL = [];
   if (lang !== 'ru') D.forEach(r => MAP.set(r[0], r[col]));
+  const esc = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  function loadDict() {
+    const X = window.TOOLO_DICT || {};
+    Object.keys(X).forEach(k => {
+      if (/\{\d\}/.test(k)) { // шаблон с подстановками: «Найдено {0} записей»
+        const parts = k.split(/\{(\d)\}/), idx = [];
+        let re = '^';
+        parts.forEach((p, i) => { if (i % 2) { re += '(.+?)'; idx.push(+p); } else re += esc(p); });
+        TPL.push([new RegExp(re + '$'), X[k], idx]);
+      } else MAP.set(k, X[k]);
+    });
+  }
+  function look(k) {
+    if (MAP.has(k)) return MAP.get(k);
+    for (const [re, out, idx] of TPL) { const m = k.match(re); if (m) return out.replace(/\{(\d)\}/g, (_, n) => m[idx.indexOf(+n) + 1]); }
+    return null;
+  }
 
+  function trText(n) {
+    const raw = n.nodeValue, k = raw.trim();
+    if (!k || !/[А-Яа-яЁё]/.test(k)) return;
+    const v = look(k); if (v == null || v === k) return;
+    const p = n.parentNode; // у <option> без value значением служит текст — сохраняем исходный, чтобы не сломать логику
+    if (p && p.tagName === 'OPTION' && !p.hasAttribute('value')) p.setAttribute('value', p.textContent);
+    n.nodeValue = raw.replace(k, v);
+  }
+  function trAttr(el) {
+    ['placeholder', 'title', 'aria-label', 'alt'].forEach(a => {
+      const v = el.getAttribute && el.getAttribute(a); if (!v) return;
+      const t = look(v.trim()); if (t != null && t !== v.trim()) el.setAttribute(a, t);
+    });
+    if (el.tagName === 'A' && lang !== 'ru') { // внутренние ссылки ведут на версию страницы этого языка, если она есть
+      const h = el.getAttribute('href'), P = window.TOOLO_PAGES || [];
+      const m = h && h.match(/^\/([a-z0-9-]*)\/?(#.*)?$/);
+      if (m && (m[1] === '' || P.includes(m[1]))) el.setAttribute('href', '/' + lang + '/' + (m[1] ? m[1] + '/' : '') + (m[2] || ''));
+    }
+    if ((el.tagName === 'INPUT' && (el.type === 'button' || el.type === 'submit')) && el.value) { const t = look(el.value.trim()); if (t) el.value = t; }
+  }
   function tr(node) {
     if (lang === 'ru') return;
-    if (node.nodeType === 3) {
-      const raw = node.nodeValue, k = raw.trim();
-      if (k && MAP.has(k) && MAP.get(k) !== k) node.nodeValue = raw.replace(k, MAP.get(k));
-      return;
-    }
+    if (node.nodeType === 3) return trText(node);
     if (node.nodeType !== 1 || node.tagName === 'SCRIPT' || node.tagName === 'STYLE' || node.tagName === 'TEXTAREA') return;
-    ['placeholder', 'title', 'aria-label'].forEach(a => { const v = node.getAttribute && node.getAttribute(a); if (v && MAP.has(v.trim()) && MAP.get(v.trim()) !== v.trim()) node.setAttribute(a, MAP.get(v.trim())); });
-    const w = document.createTreeWalker(node, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+    if (node.closest && node.closest('[data-notr]')) return;
+    trAttr(node);
+    const w = document.createTreeWalker(node, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT, { acceptNode: n => (n.nodeType === 1 && (n.tagName === 'SCRIPT' || n.tagName === 'STYLE' || n.tagName === 'TEXTAREA' || n.hasAttribute('data-notr'))) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
     let n = w.nextNode();
-    while (n) {
-      if (n.nodeType === 3) { const k = n.nodeValue.trim(); if (k && MAP.has(k) && MAP.get(k) !== k) n.nodeValue = n.nodeValue.replace(k, MAP.get(k)); }
-      else ['placeholder', 'title', 'aria-label'].forEach(a => { const v = n.getAttribute(a); if (v && MAP.has(v.trim()) && MAP.get(v.trim()) !== v.trim()) n.setAttribute(a, MAP.get(v.trim())); });
-      n = w.nextNode();
-    }
+    while (n) { if (n.nodeType === 3) trText(n); else trAttr(n); n = w.nextNode(); }
   }
 
   window.TOOLO_LANG = lang;
-  window.tooloT = s => (MAP.get(s) || s);
-  window.tooloSetLang = l => { try { localStorage.setItem('toolo_lang', l); } catch (e) {} location.reload(); };
+  window.tooloT = s => { const v = look(s); return v == null ? s : v; };
+  window.tooloPath = p => lang === 'ru' ? p : '/' + lang + (p.startsWith('/') ? p : '/' + p);
+  window.tooloSetLang = l => {
+    try { localStorage.setItem('toolo_lang', l); } catch (e) {}
+    const bare = location.pathname.replace(/^\/(kk|en)(\/|$)/, '/');
+    location.href = (l === 'ru' ? bare : '/' + l + bare) + location.search + location.hash;
+  };
   window.tooloNextLang = () => window.tooloSetLang(LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length]);
   window.tooloLangLabel = () => LABEL[lang];
 
-  document.documentElement.lang = lang === 'kk' ? 'kk' : lang;
+  document.documentElement.lang = lang;
   if (lang === 'ru') return;
   const start = () => {
-    tr(document.body);
+    loadDict();
+    tr(document.title ? (document.title = (look(document.title) || document.title), document.body) : document.body);
     new MutationObserver(ms => ms.forEach(m => {
       if (m.type === 'characterData') tr(m.target);
+      else if (m.type === 'attributes') trAttr(m.target);
       else m.addedNodes.forEach(tr);
-    })).observe(document.body, { childList: true, subtree: true, characterData: true });
+    })).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['placeholder', 'title', 'href'] });
   };
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 })();

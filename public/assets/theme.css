@@ -137,3 +137,12 @@ header.top>a:first-child{font-family:var(--display);font-weight:800;color:var(--
 @media(max-width:620px){.art{font-size:16px}.art h2{font-size:20px}}
 .foot-legal{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px;line-height:1.8}
 .foot-legal a{color:var(--muted)}
+header.top nav.tn{align-items:center}
+header.top nav.tn a{color:var(--ink);background:var(--sky)}
+header.top nav.tn a:hover{background:color-mix(in srgb,var(--accent) 14%,var(--sky));color:var(--ink)}
+header.top small{color:var(--muted)}
+header.top nav.tn .lng{display:inline-flex;gap:2px;border:1px solid var(--line);border-radius:999px;padding:2px;background:var(--panel)}
+header.top nav.tn .lng a{font-size:12px;font-weight:700;padding:4px 9px;background:none;color:var(--muted)}
+header.top nav.tn .lng a.on{background:var(--accent);color:#fff}
+@media(max-width:520px){header.top small{display:none}header.top nav.tn a{padding:6px 9px}}
+@media(max-width:620px){.art table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}}
