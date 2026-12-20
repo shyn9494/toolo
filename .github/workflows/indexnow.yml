@@ -1,0 +1,23 @@
+name: IndexNow
+
+on:
+  push:
+    branches: [main]
+    paths: ['public/**']
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'all — все адреса из sitemap, diff — только изменённые'
+        default: all
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Ждём выкладку на Cloudflare
+        run: sleep 180
+      - name: Отправка в IndexNow
+        run: python3 tools/indexnow.py ${{ github.event.inputs.mode || 'diff' }}
