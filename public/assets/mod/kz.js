@@ -115,6 +115,25 @@
     const s = out.join(' ');
     return s.charAt(0).toUpperCase() + s.slice(1) + ' тенге ' + String(t).padStart(2, '0') + ' тиын';
   };
+
+  const KU = ['', 'бір', 'екі', 'үш', 'төрт', 'бес', 'алты', 'жеті', 'сегіз', 'тоғыз'], KT = ['', 'он', 'жиырма', 'отыз', 'қырық', 'елу', 'алпыс', 'жетпіс', 'сексен', 'тоқсан'];
+  const kTri = n => { const h = Math.floor(n / 100), t = Math.floor(n % 100 / 10), u = n % 10, o = []; if (h) o.push((h > 1 ? KU[h] + ' ' : '') + 'жүз'); if (t) o.push(KT[t]); if (u) o.push(KU[u]); return o.join(' '); };
+  const wordsKk = x => {
+    const c = Math.round(x * 100), n = Math.floor(c / 100), t = String(c % 100).padStart(2, '0');
+    if (!n) return 'Нөл теңге ' + t + ' тиын';
+    const out = []; let r = n;
+    [[1e9, 'миллиард'], [1e6, 'миллион'], [1e3, 'мың']].forEach(([d, w]) => { const q = Math.floor(r / d); if (q) { out.push(kTri(q) + ' ' + w); r %= d; } });
+    if (r) out.push(kTri(r));
+    const s = out.join(' ');
+    return s.charAt(0).toUpperCase() + s.slice(1) + ' теңге ' + t + ' тиын';
+  };
+  const DOCT = {
+    ru: { bar: 'Нажмите Ctrl+P (или «Поделиться → Печать» на телефоне) и выберите «Сохранить как PDF».', hA: ['№', 'Наименование работ (услуг)', 'Дата выполнения', 'Ед. изм.', 'Кол-во', 'Цена за ед., ₸', 'Стоимость, ₸'], hI: ['№', 'Наименование', 'Кол-во', 'Ед.', 'Цена, ₸', 'Сумма, ₸'], itog: 'Итого:', vat: 'В том числе НДС 16%:', novat: 'Без НДС', all: (n, s) => `Всего наименований ${n}, на сумму ${s} ₸.`, wA: 'Сумма прописью', wI: 'Всего к оплате', invT: 'Счет на оплату', from: 'от', warn: 'Внимание! Оплата данного счета означает согласие с условиями поставки товара (оказания услуг). Обязательно указывайте номер счета в назначении платежа.', ben: 'Бенефициар', bin: 'ИИН/БИН', iik: 'ИИК', kbe: 'Кбе', bbank: 'Банк бенефициара', bik: 'БИК', knp: 'Код назначения платежа', sup: 'Поставщик', cli: 'Покупатель', dog: 'Договор', ex: 'Исполнитель', sig: 'подпись · М.П. (при наличии)', fio: 'ФИО', actT: 'Акт выполненных работ', r1: 'По образцу формы Р-1', cust: 'Заказчик', actH: 'АКТ ВЫПОЛНЕННЫХ РАБОТ (ОКАЗАННЫХ УСЛУГ)', done: 'Работы (услуги) выполнены полностью и в срок. Заказчик претензий по объёму, качеству и срокам не имеет.', gave: 'Сдал (Исполнитель)', took: 'Принял (Заказчик)', words: v => words(v),
+      poT: 'ПЛАТЕЖНОЕ ПОРУЧЕНИЕ', snd: 'Отправитель денег', kod: 'Код', sbank: 'Банк-отправитель', sum: 'Сумма', vd: 'Дата валютирования', knp2: 'КНП', sw: 'Сумма прописью', kbk: 'КБК', pur: 'Назначение платежа', boss: 'Руководитель', acc: 'Главный бухгалтер', sig2: 'подпись', mp: 'М.П. (при наличии)', bankm: 'Отметки банка' },
+    kk: { bar: 'Ctrl+P басыңыз (телефонда «Бөлісу → Басып шығару») және «PDF ретінде сақтау» таңдаңыз.', hA: ['№', 'Жұмыстардың (қызметтердің) атауы', 'Орындалған күні', 'Өлш. бірл.', 'Саны', 'Бірлік бағасы, ₸', 'Құны, ₸'], hI: ['№', 'Атауы', 'Саны', 'Өлш.', 'Бағасы, ₸', 'Сомасы, ₸'], itog: 'Барлығы:', vat: 'Оның ішінде ҚҚС 16%:', novat: 'ҚҚС-сыз', all: (n, s) => `Барлығы ${n} атау, ${s} ₸ сомаға.`, wA: 'Сома жазбаша', wI: 'Төлеуге барлығы', invT: 'Төлем шоты', from: 'күні', warn: 'Назар аударыңыз! Осы шотты төлеу тауарды жеткізу (қызмет көрсету) шарттарымен келісуді білдіреді. Төлем мақсатында шот нөмірін міндетті түрде көрсетіңіз.', ben: 'Бенефициар', bin: 'ЖСН/БСН', iik: 'ЖСК', kbe: 'Кбе', bbank: 'Бенефициардың банкі', bik: 'БСК', knp: 'Төлем мақсатының коды', sup: 'Жеткізуші', cli: 'Сатып алушы', dog: 'Шарт', ex: 'Орындаушы', sig: 'қолы · М.О. (бар болса)', fio: 'Аты-жөні', actT: 'Орындалған жұмыстар актісі', r1: 'Р-1 нысанының үлгісі бойынша', cust: 'Тапсырыс беруші', actH: 'ОРЫНДАЛҒАН ЖҰМЫСТАР (КӨРСЕТІЛГЕН ҚЫЗМЕТТЕР) АКТІСІ', done: 'Жұмыстар (қызметтер) толық көлемде және мерзімінде орындалды. Тапсырыс берушінің көлемі, сапасы және мерзімі бойынша наразылығы жоқ.', gave: 'Тапсырды (Орындаушы)', took: 'Қабылдады (Тапсырыс беруші)', words: v => wordsKk(v),
+      poT: 'ТӨЛЕМ ТАПСЫРМАСЫ', snd: 'Ақша жіберуші', kod: 'Код', sbank: 'Жіберуші банк', sum: 'Сома', vd: 'Валюталау күні', knp2: 'ТМК', sw: 'Сома жазбаша', kbk: 'БСЖ', pur: 'Төлемнің мақсаты', boss: 'Басшы', acc: 'Бас бухгалтер', sig2: 'қолы', mp: 'М.О. (бар болса)', bankm: 'Банк белгілері' }
+  };
+  const dlSel = () => `<div><label class="tm-f">${pick({ ru: 'Язык документа', kk: 'Құжат тілі', en: 'Document language' })}</label><select data-f="dl"><option value="ru" ${LG() !== 'kk' ? 'selected' : ''}>Русский</option><option value="kk" ${LG() === 'kk' ? 'selected' : ''}>Қазақша</option></select></div>`;
   const KEY = 'toolo_invoice_v1';
   TOOL.invoice = pane => {
     const S = pick({
@@ -124,7 +143,7 @@
     });
     const F = (k, lab, ph = '') => `<div><label class="tm-f">${lab}</label><input data-f="${k}" placeholder="${ph}"></div>`;
     const today = new Date(Date.now() + 5 * 3600e3).toISOString().slice(0, 10);
-    const b = box(pane, S.t, S.l + (LG() !== 'ru' ? ' ' + S.doc : ''), `
+    const b = box(pane, S.t, S.l, `
       <h4 style="margin:14px 0 6px">${S.sup}</h4>
       <div class="tm-row">${F('sn', S.nm, 'ИП Иванов И.И.')}${F('sb', S.bin, '123456789012')}</div>
       <div class="tm-row">${F('sa', S.adr)}${F('sh', S.boss)}</div>
@@ -133,7 +152,7 @@
       <h4 style="margin:14px 0 6px">${S.cli}</h4>
       <div class="tm-row">${F('cn', S.nm, 'ТОО «…»')}${F('cb', S.bin)}</div>
       <div class="tm-row">${F('ca', S.adr)}${F('dog', S.dog)}</div>
-      <div class="tm-row"><div><label class="tm-f">${S.num}</label><input data-f="no" value="1"></div><div><label class="tm-f">${S.dt}</label><input type="date" data-f="dt" value="${today}"></div><div><label class="tm-f">${S.vat}</label><select data-f="vat"><option value="0">${S.v0}</option><option value="16">${S.v16}</option></select></div></div>
+      <div class="tm-row"><div><label class="tm-f">${S.num}</label><input data-f="no" value="1"></div><div><label class="tm-f">${S.dt}</label><input type="date" data-f="dt" value="${today}"></div><div><label class="tm-f">${S.vat}</label><select data-f="vat"><option value="0">${S.v0}</option><option value="16">${S.v16}</option></select></div>${dlSel()}</div>
       <h4 style="margin:14px 0 6px">${S.it}</h4>
       <div data-items></div><button type="button" class="tm-btn alt sm" data-add>${S.add}</button>
       <div data-sum style="margin:10px 0;font-weight:700"></div>
@@ -145,7 +164,7 @@
     const items = g(b, '[data-items]');
     const row = (it = {}) => {
       const d = document.createElement('div'); d.className = 'tm-row'; d.dataset.it = '1';
-      d.innerHTML = `<div style="flex:3"><input data-n placeholder="${S.nm2}" value="${esc(it.n || '')}"></div><div><input data-q inputmode="decimal" placeholder="${S.q}" value="${esc(it.q || '1')}"></div><div><input data-u placeholder="${S.u}" value="${esc(it.u || 'услуга')}"></div><div><input data-p inputmode="decimal" placeholder="${S.p}" value="${esc(it.p || '')}"></div>`;
+      d.innerHTML = `<div style="flex:3"><input data-n placeholder="${S.nm2}" value="${esc(it.n || '')}"></div><div><input data-q inputmode="decimal" placeholder="${S.q}" value="${esc(it.q || '1')}"></div><div><input data-u placeholder="${S.u}" value="${esc(it.u || (LG() === 'kk' ? 'қызмет' : 'услуга'))}"></div><div><input data-p inputmode="decimal" placeholder="${S.p}" value="${esc(it.p || '')}"></div>`;
       items.appendChild(d); d.querySelectorAll('input').forEach(i => (i.oninput = sum));
     };
     const list = () => [...items.querySelectorAll('[data-it]')].map(d => ({ n: g(d, '[data-n]').value.trim(), q: val(g(d, '[data-q]')) || 0, u: g(d, '[data-u]').value.trim(), p: val(g(d, '[data-p]')) || 0 })).filter(x => x.n && x.q > 0);
@@ -156,18 +175,18 @@
     const data = () => { const o = {}; b.querySelectorAll('[data-f]').forEach(el => (o[el.dataset.f] = el.value.trim())); o.items = list(); return o; };
     const dru = s => { const [y, m, d] = s.split('-'); return `${d}.${m}.${y}`; };
     const E = s => esc(s || '');
-    const page = (title, body) => `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>${E(title)}</title><style>
+    const page = (title, body, D) => `<!DOCTYPE html><html lang="${D === DOCT.kk ? 'kk' : 'ru'}"><head><meta charset="utf-8"><title>${E(title)}</title><style>
       @page{size:A4;margin:14mm}body{font:12px/1.4 Arial,sans-serif;color:#000;margin:0}h1{font-size:16px;margin:14px 0 10px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:4px 6px;vertical-align:top}th{background:#f2f2f2}.n{text-align:right;white-space:nowrap}.no td{border:0;padding:2px 0}.warn{border:1px solid #000;padding:6px;font-size:11px;margin-bottom:10px}.sig{margin-top:28px;display:flex;gap:40px}.sig div{flex:1}.line{border-bottom:1px solid #000;height:22px;margin:4px 0}.small{font-size:10px;color:#333}@media print{.bar{display:none}}.bar{padding:10px;background:#eef;margin-bottom:10px;font-family:sans-serif}
-      </style></head><body><div class="bar">Нажмите Ctrl+P (или «Поделиться → Печать» на телефоне) и выберите «Сохранить как PDF».</div>${body}<script>setTimeout(function(){print()},400)<\/script></body></html>`;
+      </style></head><body><div class="bar">${D.bar}</div>${body}<script>setTimeout(function(){print()},400)<\/script></body></html>`;
     const nr = (v, d = 0) => Number(v).toLocaleString('ru-RU', { minimumFractionDigits: d, maximumFractionDigits: d });
-    const itemsTable = (o, act) => {
+    const itemsTable = (o, act, D) => {
       const t = o.items.reduce((a, x) => a + x.q * x.p, 0);
       const vat = o.vat === '16' ? t * 16 / 116 : 0;
-      const head = act ? '<tr><th>№</th><th>Наименование работ (услуг)</th><th>Дата выполнения</th><th>Ед. изм.</th><th>Кол-во</th><th>Цена за ед., ₸</th><th>Стоимость, ₸</th></tr>' : '<tr><th>№</th><th>Наименование</th><th>Кол-во</th><th>Ед.</th><th>Цена, ₸</th><th>Сумма, ₸</th></tr>';
+      const head = '<tr>' + (act ? D.hA : D.hI).map(x => `<th>${x}</th>`).join('') + '</tr>';
       const rows = o.items.map((x, i) => act ? `<tr><td>${i + 1}</td><td>${E(x.n)}</td><td>${dru(o.dt)}</td><td>${E(x.u)}</td><td class="n">${nr(x.q, x.q % 1 ? 2 : 0)}</td><td class="n">${nr(x.p, 2)}</td><td class="n">${nr(x.q * x.p, 2)}</td></tr>` : `<tr><td>${i + 1}</td><td>${E(x.n)}</td><td class="n">${nr(x.q, x.q % 1 ? 2 : 0)}</td><td>${E(x.u)}</td><td class="n">${nr(x.p, 2)}</td><td class="n">${nr(x.q * x.p, 2)}</td></tr>`).join('');
       const span = act ? 6 : 5;
-      return { t, html: `<table>${head}${rows}<tr><td colspan="${span}" class="n"><b>Итого:</b></td><td class="n"><b>${nr(t, 2)}</b></td></tr><tr><td colspan="${span}" class="n">${vat ? 'В том числе НДС 16%:' : 'Без НДС'}</td><td class="n">${vat ? nr(vat, 2) : '—'}</td></tr></table>
-        <p>Всего наименований ${o.items.length}, на сумму ${nr(t, 2)} ₸.<br><b>${act ? 'Сумма прописью' : 'Всего к оплате'}: ${words(t)}</b></p>` };
+      return { t, html: `<table>${head}${rows}<tr><td colspan="${span}" class="n"><b>${D.itog}</b></td><td class="n"><b>${nr(t, 2)}</b></td></tr><tr><td colspan="${span}" class="n">${vat ? D.vat : D.novat}</td><td class="n">${vat ? nr(vat, 2) : '—'}</td></tr></table>
+        <p>${D.all(o.items.length, nr(t, 2))}<br><b>${act ? D.wA : D.wI}: ${D.words(t)}</b></p>` };
     };
     const open = kind => {
       const o = data(), out = g(b, '[data-o]');
@@ -176,24 +195,24 @@
       const w = window.open('', '_blank');
       if (!w) { T.msg(out, S.pop, 'warn'); return; }
       out.innerHTML = '';
-      const tb = itemsTable(o, kind === 'act');
+      const D = DOCT[o.dl] || DOCT.ru, tb = itemsTable(o, kind === 'act', D);
       let html;
       if (kind === 'inv') {
-        html = page(`Счет на оплату № ${o.no || ''}`, `<div class="warn">Внимание! Оплата данного счета означает согласие с условиями поставки товара (оказания услуг). Обязательно указывайте номер счета в назначении платежа.</div>
-          <table><tr><td style="width:55%"><b>Бенефициар:</b><br>${E(o.sn)}<br>ИИН/БИН: ${E(o.sb)}</td><td><b>ИИК</b><br>${E(o.iik)}</td><td><b>Кбе</b><br>${E(o.kbe)}</td></tr>
-          <tr><td><b>Банк бенефициара:</b><br>${E(o.bank)}</td><td><b>БИК</b><br>${E(o.bik)}</td><td><b>Код назначения платежа</b><br>${E(o.knp)}</td></tr></table>
-          <h1>Счет на оплату № ${E(o.no)} от ${dru(o.dt)}</h1>
-          <table class="no"><tr><td style="width:120px">Поставщик:</td><td><b>${E(o.sn)}</b>, ИИН/БИН ${E(o.sb)}${o.sa ? ', ' + E(o.sa) : ''}</td></tr>
-          <tr><td>Покупатель:</td><td><b>${E(o.cn)}</b>${o.cb ? ', ИИН/БИН ' + E(o.cb) : ''}${o.ca ? ', ' + E(o.ca) : ''}</td></tr>${o.dog ? `<tr><td>Договор:</td><td>${E(o.dog)}</td></tr>` : ''}</table><br>
-          ${tb.html}<div class="sig"><div>Исполнитель<div class="line"></div><span class="small">${o.sh ? E(o.sh) + ' · ' : ''}подпись · М.П. (при наличии)</span></div></div>`);
+        html = page(`${D.invT} № ${o.no || ''}`, `<div class="warn">${D.warn}</div>
+          <table><tr><td style="width:55%"><b>${D.ben}:</b><br>${E(o.sn)}<br>${D.bin}: ${E(o.sb)}</td><td><b>${D.iik}</b><br>${E(o.iik)}</td><td><b>${D.kbe}</b><br>${E(o.kbe)}</td></tr>
+          <tr><td><b>${D.bbank}:</b><br>${E(o.bank)}</td><td><b>${D.bik}</b><br>${E(o.bik)}</td><td><b>${D.knp}</b><br>${E(o.knp)}</td></tr></table>
+          <h1>${D === DOCT.kk ? `${dru(o.dt)} № ${E(o.no)} ${D.invT.toLowerCase()}` : `${D.invT} № ${E(o.no)} ${D.from} ${dru(o.dt)}`}</h1>
+          <table class="no"><tr><td style="width:120px">${D.sup}:</td><td><b>${E(o.sn)}</b>, ${D.bin} ${E(o.sb)}${o.sa ? ', ' + E(o.sa) : ''}</td></tr>
+          <tr><td>${D.cli}:</td><td><b>${E(o.cn)}</b>${o.cb ? ', ' + D.bin + ' ' + E(o.cb) : ''}${o.ca ? ', ' + E(o.ca) : ''}</td></tr>${o.dog ? `<tr><td>${D.dog}:</td><td>${E(o.dog)}</td></tr>` : ''}</table><br>
+          ${tb.html}<div class="sig"><div>${D.ex}<div class="line"></div><span class="small">${o.sh ? E(o.sh) + ' · ' : ''}${D.sig}</span></div></div>`, D);
       } else {
-        html = page(`Акт выполненных работ № ${o.no || ''}`, `<p class="small" style="text-align:right">По образцу формы Р-1</p>
-          <table class="no"><tr><td style="width:150px">Заказчик:</td><td><b>${E(o.cn)}</b>${o.cb ? ', ИИН/БИН ' + E(o.cb) : ''}${o.ca ? ', ' + E(o.ca) : ''}</td></tr>
-          <tr><td>Исполнитель:</td><td><b>${E(o.sn)}</b>, ИИН/БИН ${E(o.sb)}${o.sa ? ', ' + E(o.sa) : ''}</td></tr>
-          <tr><td>Договор:</td><td>${E(o.dog) || '—'}</td></tr></table>
-          <h1 style="text-align:center">АКТ ВЫПОЛНЕННЫХ РАБОТ (ОКАЗАННЫХ УСЛУГ)<br>№ ${E(o.no)} от ${dru(o.dt)}</h1>
-          ${tb.html}<p>Работы (услуги) выполнены полностью и в срок. Заказчик претензий по объёму, качеству и срокам не имеет.</p>
-          <div class="sig"><div><b>Сдал (Исполнитель)</b><div class="line"></div><span class="small">${o.sh ? E(o.sh) + ' · ' : ''}подпись · М.П. (при наличии)</span></div><div><b>Принял (Заказчик)</b><div class="line"></div><span class="small">ФИО · подпись · М.П. (при наличии)</span></div></div>`);
+        html = page(`${D.actT} № ${o.no || ''}`, `<p class="small" style="text-align:right">${D.r1}</p>
+          <table class="no"><tr><td style="width:150px">${D.cust}:</td><td><b>${E(o.cn)}</b>${o.cb ? ', ' + D.bin + ' ' + E(o.cb) : ''}${o.ca ? ', ' + E(o.ca) : ''}</td></tr>
+          <tr><td>${D.ex}:</td><td><b>${E(o.sn)}</b>, ${D.bin} ${E(o.sb)}${o.sa ? ', ' + E(o.sa) : ''}</td></tr>
+          <tr><td>${D.dog}:</td><td>${E(o.dog) || '—'}</td></tr></table>
+          <h1 style="text-align:center">${D.actH}<br>${D === DOCT.kk ? `${dru(o.dt)} № ${E(o.no)}` : `№ ${E(o.no)} ${D.from} ${dru(o.dt)}`}</h1>
+          ${tb.html}<p>${D.done}</p>
+          <div class="sig"><div><b>${D.gave}</b><div class="line"></div><span class="small">${o.sh ? E(o.sh) + ' · ' : ''}${D.sig}</span></div><div><b>${D.took}</b><div class="line"></div><span class="small">${D.fio} · ${D.sig}</span></div></div>`, D);
       }
       w.document.open(); w.document.write(html); w.document.close();
     };
@@ -658,8 +677,8 @@
     const KEY2 = 'toolo_payorder_v1', today = new Date(Date.now() + 5 * 3600e3).toISOString().slice(0, 10);
     const F = (k, lab, ph = '', extra = '') => `<div${extra}><label class="tm-f">${lab}</label><input data-f="${k}" placeholder="${ph}"></div>`;
     const ref = (window.tooloPath ? window.tooloPath('/spravochnik-knp-kbk') : '/spravochnik-knp-kbk');
-    const b = box(pane, S.t, S.l + (LG() !== 'ru' ? ' ' + S.doc : ''), `
-      <div class="tm-row"><div><label class="tm-f">${S.num}</label><input data-f="no" value="1"></div><div><label class="tm-f">${S.dt}</label><input type="date" data-f="dt" value="${today}"></div><div><label class="tm-f">${S.vd}</label><input type="date" data-f="vd" value="${today}"></div></div>
+    const b = box(pane, S.t, S.l, `
+      <div class="tm-row"><div><label class="tm-f">${S.num}</label><input data-f="no" value="1"></div><div><label class="tm-f">${S.dt}</label><input type="date" data-f="dt" value="${today}"></div><div><label class="tm-f">${S.vd}</label><input type="date" data-f="vd" value="${today}"></div>${dlSel()}</div>
       <h4 style="margin:14px 0 6px">${S.snd}</h4>
       <div class="tm-row">${F('sn', S.nm, 'ТОО «…»', ' style="flex:2"')}${F('sb', S.bin, '123456789012')}</div>
       <div class="tm-row">${F('si', S.iik, 'KZ…', ' style="flex:2"')}${F('sk', S.kod, '17')}</div>
@@ -690,20 +709,20 @@
       const w = window.open('', '_blank');
       if (!w) { T.msg(out, S.pop, 'warn'); return; }
       out.innerHTML = warn.length ? `<div class="tm-msg warn">${warn.join('<br>')}</div>` : '';
-      const cell = (l, v, st = '') => `<td${st}><span class="l">${l}</span><br><b>${v || '&nbsp;'}</b></td>`;
-      const html = `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>Платежное поручение № ${E(o.no)}</title><style>
+      const D = DOCT[o.dl] || DOCT.ru, cell = (l, v, st = '') => `<td${st}><span class="l">${l}</span><br><b>${v || '&nbsp;'}</b></td>`;
+      const html = `<!DOCTYPE html><html lang="${o.dl === 'kk' ? 'kk' : 'ru'}"><head><meta charset="utf-8"><title>${D.poT} № ${E(o.no)}</title><style>
         @page{size:A4;margin:14mm}body{font:12px/1.35 Arial,sans-serif;color:#000;margin:0}h1{font-size:15px;margin:6px 0 10px;text-align:center}table{border-collapse:collapse;width:100%;margin-bottom:-1px}td{border:1px solid #000;padding:4px 6px;vertical-align:top}.l{font-size:10px;color:#333}.sig td{border:0;padding:16px 6px 2px}.line{border-bottom:1px solid #000;height:18px}.bar{background:#fff7d6;padding:8px;font:13px Arial;margin-bottom:10px}@media print{.bar{display:none}}
-        </style></head><body><div class="bar">Нажмите Ctrl+P (или «Поделиться → Печать» на телефоне) и выберите «Сохранить как PDF».</div>
-        <h1>ПЛАТЕЖНОЕ ПОРУЧЕНИЕ № ${E(o.no)}<br><span style="font-weight:400;font-size:12px">от ${dru(o.dt)}</span></h1>
-        <table><tr>${cell('Отправитель денег', E(o.sn), ' style="width:50%"')}${cell('ИИК', E(o.si))}${cell('Код', E(o.sk), ' style="width:60px"')}</tr>
-        <tr>${cell('ИИН/БИН', E(o.sb))}${cell('Банк-отправитель', E(o.sbank))}${cell('БИК', E(o.sbik))}</tr>
-        <tr>${cell('Бенефициар', E(o.bn))}${cell('ИИК', E(o.bi))}${cell('Кбе', E(o.bk))}</tr>
-        <tr>${cell('ИИН/БИН', E(o.bb))}${cell('Банк бенефициара', E(o.bbank))}${cell('БИК', E(o.bbik))}</tr></table>
-        <table><tr>${cell('Сумма', sum.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₸', ' style="width:50%"')}${cell('Дата валютирования', dru(o.vd))}${cell('КНП', E(o.knp), ' style="width:60px"')}</tr>
-        <tr>${cell('Сумма прописью', words(sum), ' colspan="2"')}${cell('КБК', E(o.kbk))}</tr>
-        <tr>${cell('Назначение платежа', E(o.pur).replace(/\n/g, '<br>'), ' colspan="3"')}</tr></table>
-        <table class="sig"><tr><td style="width:50%">Руководитель<div class="line"></div><span class="l">${E(o.boss)} · подпись</span></td><td>Главный бухгалтер<div class="line"></div><span class="l">${E(o.acc)} · подпись</span></td></tr>
-        <tr><td>М.П. (при наличии)</td><td>Отметки банка<div class="line"></div></td></tr></table>
+        </style></head><body><div class="bar">${D.bar}</div>
+        <h1>${D.poT} № ${E(o.no)}<br><span style="font-weight:400;font-size:12px">${o.dl === 'kk' ? dru(o.dt) + ' ' + D.from : D.from + ' ' + dru(o.dt)}</span></h1>
+        <table><tr>${cell(D.snd, E(o.sn), ' style="width:50%"')}${cell(D.iik, E(o.si))}${cell(D.kod, E(o.sk), ' style="width:60px"')}</tr>
+        <tr>${cell(D.bin, E(o.sb))}${cell(D.sbank, E(o.sbank))}${cell(D.bik, E(o.sbik))}</tr>
+        <tr>${cell(D.ben, E(o.bn))}${cell(D.iik, E(o.bi))}${cell(D.kbe, E(o.bk))}</tr>
+        <tr>${cell(D.bin, E(o.bb))}${cell(D.bbank, E(o.bbank))}${cell(D.bik, E(o.bbik))}</tr></table>
+        <table><tr>${cell(D.sum, sum.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₸', ' style="width:50%"')}${cell(D.vd, dru(o.vd))}${cell(D.knp2, E(o.knp), ' style="width:60px"')}</tr>
+        <tr>${cell(D.sw, D.words(sum), ' colspan="2"')}${cell(D.kbk, E(o.kbk))}</tr>
+        <tr>${cell(D.pur, E(o.pur).replace(/\n/g, '<br>'), ' colspan="3"')}</tr></table>
+        <table class="sig"><tr><td style="width:50%">${D.boss}<div class="line"></div><span class="l">${E(o.boss)} · ${D.sig2}</span></td><td>${D.acc}<div class="line"></div><span class="l">${E(o.acc)} · ${D.sig2}</span></td></tr>
+        <tr><td>${D.mp}</td><td>${D.bankm}<div class="line"></div></td></tr></table>
         <script>setTimeout(function(){print()},400)<\/script></body></html>`;
       w.document.open(); w.document.write(html); w.document.close();
     };
