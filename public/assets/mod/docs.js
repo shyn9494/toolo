@@ -17,7 +17,11 @@
     { id: 'md', t: 'PDF → текст', ico: '📄' },
     { id: 'ocr', t: 'Распознать скан (OCR)', ico: '🔍' },
     { id: 'compare', t: 'Сравнить документы', ico: '⚖️' },
-    { id: 'topdf', t: 'Word / текст → PDF', ico: '🖨️' }
+    { id: 'topdf', t: 'Word / текст → PDF', ico: '🖨️' },
+    { id: 'xl2pdf', t: 'Excel → PDF', ico: '📗' },
+    { id: 'crop', t: 'Обрезать поля', ico: '📐' },
+    { id: 'addtext', t: 'Текст на PDF', ico: '🔤' },
+    { id: 'images', t: 'Извлечь картинки', ico: '🖼' }
   ];
   T.DOC_TOOLS = TOOLS;
 
@@ -447,7 +451,7 @@
     page.drawImage(img, { x, y, width: w, height: h, rotate: L.degrees(deg), opacity });
   }
 
-  TOOL.sign = pane => {
+  TOOL.sign = (pane, _p, m0) => {
     const z = box(pane, 'Подпись, печать, водяной знак, нумерация', 'Поставьте подпись или печать в нужное место, добавьте водяной знак или пронумеруйте страницы.');
     let file, pdf;
     singleFile(z, '.pdf,application/pdf', 'Перетащите PDF сюда', async f => {
@@ -455,7 +459,8 @@
       catch (e) { T.fail(z.out, e); }
     });
     z.opt.innerHTML = `<div class="tm-chips" data-modes><button type="button" data-m="sig" class="on">✍️ Подпись или печать</button><button type="button" data-m="wm">💧 Водяной знак</button><button type="button" data-m="num">#️⃣ Нумерация страниц</button></div><div data-body></div>`;
-    let mode = 'sig';
+    let mode = m0 || 'sig';
+    if (m0) z.opt.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x.dataset.m === m0));
     z.opt.querySelector('[data-modes]').onclick = e => {
       const b = e.target.closest('button[data-m]'); if (!b) return;
       mode = b.dataset.m; z.opt.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('on', x === b)); showMode();
@@ -903,10 +908,194 @@
   TOOL.md = (pane, pick) => textTool(pane, 'md', pick);
   TOOL.excel = (pane, pick) => textTool(pane, 'excel', pick);
 
+  // ---------- новые инструменты (тексты на трёх языках) ----------
+  const LG = () => window.TOOLO_LANG || 'ru', P = o => o[LG()] || o.ru;
+  const MM = 72 / 25.4;
+  async function stagePreview(st, pdf, n) {
+    const pg = await pdf.getPage(n), w1 = pg.getViewport({ scale: 1 }).width;
+    const r = await renderPage(pdf, n, Math.min(2, 680 / w1));
+    st.innerHTML = '<div class="tm-stage"></div>'; st.firstElementChild.appendChild(r.canvas);
+    return { s: st.firstElementChild, cv: r.canvas, wPt: r.wPt, hPt: r.hPt };
+  }
+
+  TOOL.crop = pane => {
+    const S = P({
+      ru: { t: 'Обрезать поля PDF', l: 'Срежьте лишние поля, чёрные края скана или колонтитулы. Задайте отступы в миллиметрах — рамка на превью покажет, что останется.', top: 'Сверху, мм', bot: 'Снизу, мм', left: 'Слева, мм', right: 'Справа, мм', pg: 'Страницы (пусто — все)', go: 'Обрезать и скачать', big: 'Отступы больше размера страницы.', ok: 'Готово: обрезано страниц — {n}.', note: 'Обрезка скрывает поля, но не удаляет содержимое из файла. Чтобы его не было совсем, после обрезки сохраните PDF как картинки.' },
+      kk: { t: 'PDF шеттерін кесу', l: 'Артық шеттерді, сканның қара жиектерін немесе колонтитулдарды кесіп тастаңыз. Шегіністі миллиметрмен беріңіз — алдын ала көрудегі жақтау не қалатынын көрсетеді.', top: 'Жоғарыдан, мм', bot: 'Төменнен, мм', left: 'Сол жақтан, мм', right: 'Оң жақтан, мм', pg: 'Беттер (бос — барлығы)', go: 'Кесіп, жүктеп алу', big: 'Шегініс бет өлшемінен үлкен.', ok: 'Дайын: кесілген беттер — {n}.', note: 'Кесу шеттерді жасырады, бірақ мазмұнды файлдан өшірмейді. Мүлдем болмауы үшін кескеннен кейін PDF-ті сурет ретінде сақтаңыз.' },
+      en: { t: 'Crop PDF margins', l: 'Cut off extra margins, dark scan edges or headers. Set the margins in millimetres — the frame on the preview shows what will remain.', top: 'Top, mm', bot: 'Bottom, mm', left: 'Left, mm', right: 'Right, mm', pg: 'Pages (empty — all)', go: 'Crop and download', big: 'The margins are larger than the page.', ok: 'Done: pages cropped — {n}.', note: 'Cropping hides the margins but does not remove the content from the file. To remove it completely, save the cropped PDF as images.' }
+    });
+    const z = box(pane, S.t, S.l); let file, pdf, prev;
+    singleFile(z, '.pdf,application/pdf', 'Перетащите PDF сюда', async f => {
+      try { clearBadge(z); pdf = await openPdf(f); file = f; fileBadge(z, f, ` · ${pdf.numPages} стр.`); z.out.innerHTML = ''; z.act.querySelector('[data-go]').disabled = false; prev = await stagePreview(z.opt.querySelector('[data-st]'), pdf, 1); frame(); }
+      catch (e) { T.fail(z.out, e); }
+    });
+    const inp = (k, v) => `<div><label class="tm-f">${S[k]}</label><input type="number" min="0" step="1" value="${v}" data-${k}></div>`;
+    z.opt.innerHTML = `<div class="tm-row">${inp('top', 10)}${inp('bot', 10)}${inp('left', 10)}${inp('right', 10)}</div><div class="tm-row"><div><label class="tm-f">${S.pg}</label><input data-r placeholder="1-3, 5"></div></div><div data-st></div>`;
+    const val = k => Math.max(0, +z.opt.querySelector('[data-' + k + ']').value || 0) * MM;
+    function frame() {
+      if (!prev) return; prev.s.querySelectorAll('.cropf').forEach(x => x.remove());
+      const d = document.createElement('div'); d.className = 'cropf';
+      d.style.cssText = `position:absolute;pointer-events:none;border:2px solid var(--accent);box-shadow:0 0 0 2000px rgba(0,0,0,.35);left:${val('left') / prev.wPt * 100}%;right:${val('right') / prev.wPt * 100}%;top:${val('top') / prev.hPt * 100}%;bottom:${val('bot') / prev.hPt * 100}%`;
+      prev.s.appendChild(d);
+    }
+    z.opt.addEventListener('input', frame);
+    z.act.innerHTML = `<div class="tm-btns"><button type="button" class="tm-btn" data-go disabled>${S.go}</button></div><div class="tm-note">${S.note}</div>${privacy}`;
+    z.act.querySelector('[data-go]').onclick = async () => {
+      try {
+        const d = await loadDoc(file), pages = d.getPages(), rv = z.opt.querySelector('[data-r]').value.trim();
+        const idx = rv ? parseRanges(rv, pages.length) : [...pages.keys()];
+        const [t, b, l, r] = ['top', 'bot', 'left', 'right'].map(val);
+        for (const i of idx) {
+          const p = pages[i], box0 = p.getCropBox(), rot = ((p.getRotation().angle % 360) + 360) % 360;
+          // поля задаются как на экране — переводим в систему страницы с учётом поворота
+          const m = { 0: [l, b, r, t], 90: [b, r, t, l], 180: [r, t, l, b], 270: [t, l, b, r] }[rot] || [l, b, r, t];
+          const w = box0.width - m[0] - m[2], h = box0.height - m[1] - m[3];
+          if (w < 10 || h < 10) throw new Error(S.big);
+          p.setCropBox(box0.x + m[0], box0.y + m[1], w, h);
+        }
+        doneMsg(z.out, S.ok.replace('{n}', idx.length), pdfBlob(await d.save({ useObjectStreams: true })), T.baseName(file.name) + '-obrezan.pdf');
+      } catch (e) { T.fail(z.out, e); }
+    };
+  };
+
+  TOOL.addtext = pane => {
+    const S = P({
+      ru: { t: 'Добавить текст в PDF', l: 'Впишите текст, дату или номер в готовый PDF: введите текст и нажмите на нужное место страницы. Можно добавить несколько надписей на разные страницы.', tx: 'Текст', ph: 'Например: Иванов И. И., 22.12.2026', fs: 'Размер, пт', c: 'Цвет', b: 'Жирный', pg: 'Страница', hint: 'Нажмите на страницу, чтобы поставить текст.', undo: 'Убрать последнюю', go: 'Сохранить PDF', none: 'Сначала поставьте хотя бы одну надпись.', emp: 'Введите текст.', ok: 'Готово: надписей — {n}.', cnt: 'Надписей: {n}' },
+      kk: { t: 'PDF-ке мәтін қосу', l: 'Дайын PDF-ке мәтін, күн немесе нөмір жазыңыз: мәтінді енгізіп, беттің керекті жерін басыңыз. Әр бетке бірнеше жазба қосуға болады.', tx: 'Мәтін', ph: 'Мысалы: Иванов И. И., 22.12.2026', fs: 'Өлшемі, пт', c: 'Түсі', b: 'Қалың', pg: 'Бет', hint: 'Мәтінді қою үшін бетті басыңыз.', undo: 'Соңғысын алып тастау', go: 'PDF сақтау', none: 'Алдымен кемінде бір жазба қойыңыз.', emp: 'Мәтін енгізіңіз.', ok: 'Дайын: жазбалар — {n}.', cnt: 'Жазбалар: {n}' },
+      en: { t: 'Add text to a PDF', l: 'Type text, a date or a number into a finished PDF: enter the text and tap the spot on the page. You can add several labels on different pages.', tx: 'Text', ph: 'For example: J. Smith, 22.12.2026', fs: 'Size, pt', c: 'Colour', b: 'Bold', pg: 'Page', hint: 'Tap the page to place the text.', undo: 'Remove the last one', go: 'Save PDF', none: 'Place at least one label first.', emp: 'Enter the text.', ok: 'Done: labels — {n}.', cnt: 'Labels: {n}' }
+    });
+    const z = box(pane, S.t, S.l); let file, pdf, prev, page = 1; const items = [];
+    singleFile(z, '.pdf,application/pdf', 'Перетащите PDF сюда', async f => {
+      try { clearBadge(z); pdf = await openPdf(f); file = f; items.length = 0; fileBadge(z, f, ` · ${pdf.numPages} стр.`); z.out.innerHTML = ''; const n = z.opt.querySelector('[data-pg]'); n.max = pdf.numPages; n.value = page = 1; await show(); }
+      catch (e) { T.fail(z.out, e); }
+    });
+    z.opt.innerHTML = `<label class="tm-f">${S.tx}</label><textarea data-t rows="2" placeholder="${S.ph}"></textarea>
+      <div class="tm-row"><div><label class="tm-f">${S.fs}</label><input type="number" data-fs min="5" max="72" value="12"></div><div><label class="tm-f">${S.c}</label><input type="color" data-c value="#0b2a8a"></div><div><label class="tm-f">${S.pg}</label><input type="number" data-pg min="1" value="1"></div><div style="display:flex;align-items:end"><label class="tm-f"><input type="checkbox" data-b> ${S.b}</label></div></div>
+      <div class="tm-note">${S.hint} <span data-cnt></span></div><div data-st></div>`;
+    const q = s => z.opt.querySelector(s);
+    q('[data-pg]').onchange = () => { page = Math.min(Math.max(1, +q('[data-pg]').value || 1), pdf ? pdf.numPages : 1); q('[data-pg]').value = page; show(); };
+    async function show() {
+      if (!pdf) return; prev = await stagePreview(q('[data-st]'), pdf, page);
+      prev.s.onclick = e => {
+        const txt = q('[data-t]').value.trim(); if (!txt) { T.msg(z.out, S.emp, 'bad'); return; }
+        const rc = prev.cv.getBoundingClientRect(), fs = Math.min(72, Math.max(5, +q('[data-fs]').value || 12));
+        items.push({ page, rx: (e.clientX - rc.left) / rc.width, ry: (e.clientY - rc.top) / rc.height, cv: textImage(txt, fs * 3, q('[data-c]').value, q('[data-b]').checked) });
+        z.out.innerHTML = ''; marks();
+      };
+      marks();
+    }
+    function marks() {
+      q('[data-cnt]').textContent = items.length ? S.cnt.replace('{n}', items.length) : '';
+      if (!prev) return; prev.s.querySelectorAll('img.mark').forEach(x => x.remove());
+      for (const it of items.filter(i => i.page === page)) {
+        const im = document.createElement('img'); im.className = 'mark'; im.src = it.cv.toDataURL('image/png');
+        im.style.width = (it.cv.width / 3) / prev.wPt * 100 + '%'; im.style.left = it.rx * 100 + '%'; im.style.top = it.ry * 100 + '%'; prev.s.appendChild(im);
+      }
+    }
+    z.act.innerHTML = `<div class="tm-btns"><button type="button" class="tm-btn" data-go>${S.go}</button><button type="button" class="tm-btn alt" data-undo>${S.undo}</button></div>${privacy}`;
+    z.act.querySelector('[data-undo]').onclick = () => { items.pop(); marks(); };
+    z.act.querySelector('[data-go]').onclick = async () => {
+      try {
+        if (!items.length) throw new Error(S.none);
+        const L = await T.pdflib(), d = await loadDoc(file), pages = d.getPages();
+        for (const it of items) {
+          const p = await pdf.getPage(it.page), vp = p.getViewport({ scale: 1 });
+          const [cx, cy] = vp.convertToPdfPoint(it.rx * vp.width, it.ry * vp.height);
+          const img = await d.embedPng(await pngBytes(it.cv)), pg = pages[it.page - 1];
+          drawCentered(pg, img, cx, cy, it.cv.width / 3, it.cv.height / 3, -(pg.getRotation().angle % 360), L);
+        }
+        doneMsg(z.out, S.ok.replace('{n}', items.length), pdfBlob(await d.save({ useObjectStreams: true })), T.baseName(file.name) + '-s-tekstom.pdf');
+      } catch (e) { T.fail(z.out, e); }
+    };
+  };
+
+  TOOL.images = pane => {
+    const S = P({
+      ru: { t: 'Извлечь картинки из PDF', l: 'Сохраните все фото, логотипы и сканы из PDF в исходном размере — архивом ZIP.', min: 'Не меньше, пикселей', fmt: 'Формат', pg: 'Страницы (пусто — все)', go: 'Извлечь картинки', p: 'Страница {n}', none: 'Картинок в этом PDF не нашлось. Если это скан или текст без картинок, сохраните страницы целиком через «PDF → JPG».', ok: 'Готово: картинок — {n}.' },
+      kk: { t: 'PDF-тен суреттерді шығару', l: 'PDF ішіндегі барлық фото, логотип және скандарды бастапқы өлшемінде ZIP мұрағатымен сақтаңыз.', min: 'Кемінде, пиксель', fmt: 'Пішім', pg: 'Беттер (бос — барлығы)', go: 'Суреттерді шығару', p: '{n}-бет', none: 'Бұл PDF-те сурет табылмады. Егер бұл скан немесе суретсіз мәтін болса, беттерді «PDF → JPG» арқылы толық сақтаңыз.', ok: 'Дайын: суреттер — {n}.' },
+      en: { t: 'Extract images from a PDF', l: 'Save every photo, logo and scan inside a PDF at its original size, as a ZIP archive.', min: 'At least, pixels', fmt: 'Format', pg: 'Pages (empty — all)', go: 'Extract images', p: 'Page {n}', none: 'No images were found in this PDF. If it is a scan or text without pictures, save whole pages with “PDF → JPG”.', ok: 'Done: images — {n}.' }
+    });
+    const z = box(pane, S.t, S.l); let file, pdf;
+    singleFile(z, '.pdf,application/pdf', 'Перетащите PDF сюда', async f => {
+      try { clearBadge(z); pdf = await openPdf(f); file = f; fileBadge(z, f, ` · ${pdf.numPages} стр.`); z.out.innerHTML = ''; z.act.querySelector('[data-go]').disabled = false; } catch (e) { T.fail(z.out, e); }
+    });
+    z.opt.innerHTML = `<div class="tm-row"><div><label class="tm-f">${S.min}</label><select data-min><option value="32">32</option><option value="100" selected>100</option><option value="300">300</option></select></div><div><label class="tm-f">${S.fmt}</label><select data-fmt><option value="png">PNG</option><option value="jpg">JPG</option></select></div><div><label class="tm-f">${S.pg}</label><input data-r placeholder="1-3, 5"></div></div>`;
+    z.act.innerHTML = `<div class="tm-btns"><button type="button" class="tm-btn" data-go disabled>${S.go}</button></div>${privacy}`;
+    const getObj = (page, name) => new Promise(res => {
+      const store = name.startsWith('g_') ? page.commonObjs : page.objs, tm = setTimeout(() => res(null), 4000);
+      try { store.get(name, o => { clearTimeout(tm); res(o); }); } catch (e) { clearTimeout(tm); res(null); }
+    });
+    function toCanvas(o) {
+      const cv = document.createElement('canvas'), ctx = cv.getContext('2d');
+      if (o.bitmap) { cv.width = o.bitmap.width; cv.height = o.bitmap.height; ctx.drawImage(o.bitmap, 0, 0); return cv; }
+      if (!o.data || !o.width) return null;
+      cv.width = o.width; cv.height = o.height; const im = ctx.createImageData(o.width, o.height), d = im.data, s = o.data, n = o.width * o.height;
+      if (o.kind === 3) d.set(s.subarray(0, n * 4));
+      else if (o.kind === 2) for (let i = 0, j = 0; i < n; i++, j += 3) { d[i * 4] = s[j]; d[i * 4 + 1] = s[j + 1]; d[i * 4 + 2] = s[j + 2]; d[i * 4 + 3] = 255; }
+      else if (o.kind === 1) { const rb = (o.width + 7) >> 3; for (let y = 0; y < o.height; y++) for (let x = 0; x < o.width; x++) { const v = (s[y * rb + (x >> 3)] >> (7 - (x & 7))) & 1 ? 255 : 0, k = (y * o.width + x) * 4; d[k] = d[k + 1] = d[k + 2] = v; d[k + 3] = 255; } }
+      else return null;
+      ctx.putImageData(im, 0, 0); return cv;
+    }
+    z.act.querySelector('[data-go]').onclick = async () => {
+      try {
+        const lib = await T.pdfjs(), OPS = lib.OPS, min = +z.opt.querySelector('[data-min]').value, png = z.opt.querySelector('[data-fmt]').value === 'png';
+        const rv = z.opt.querySelector('[data-r]').value.trim(), idx = rv ? parseRanges(rv, pdf.numPages) : [...Array(pdf.numPages).keys()];
+        const JSZip = await T.zip(), zip = new JSZip(), seen = new Set(), base = T.baseName(file.name); let k = 0;
+        for (let j = 0; j < idx.length; j++) {
+          T.progress(z.out, S.p.replace('{n}', idx[j] + 1), (j / idx.length) * 100);
+          const page = await pdf.getPage(idx[j] + 1), ol = await page.getOperatorList();
+          for (let i = 0; i < ol.fnArray.length; i++) {
+            const fn = ol.fnArray[i]; let o = null;
+            if (fn === OPS.paintImageXObject || fn === OPS.paintImageXObjectRepeat) { const nm = ol.argsArray[i][0]; if (seen.has(nm)) continue; seen.add(nm); o = await getObj(page, nm); }
+            else if (fn === OPS.paintInlineImageXObject) o = ol.argsArray[i][0];
+            if (!o) continue;
+            const w = o.bitmap ? o.bitmap.width : o.width, h = o.bitmap ? o.bitmap.height : o.height;
+            if (!w || Math.max(w, h) < min) continue;
+            const cv = toCanvas(o); if (!cv) continue;
+            if (!png) { const c2 = document.createElement('canvas'); c2.width = cv.width; c2.height = cv.height; const x = c2.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c2.width, c2.height); x.drawImage(cv, 0, 0); zip.file(`${base}-str${idx[j] + 1}-${++k}.jpg`, await toBlob(c2, 'image/jpeg', 0.92)); }
+            else zip.file(`${base}-str${idx[j] + 1}-${++k}.png`, await toBlob(cv, 'image/png'));
+          }
+          page.cleanup();
+        }
+        if (!k) { T.msg(z.out, S.none, 'bad'); return; }
+        doneMsg(z.out, S.ok.replace('{n}', k), await zip.generateAsync({ type: 'blob' }), base + '-kartinki.zip');
+      } catch (e) { T.fail(z.out, e); }
+    };
+  };
+
+  TOOL.xl2pdf = pane => {
+    const S = P({
+      ru: { t: 'Excel → PDF', l: 'Загрузите .xlsx, .xls или .csv — таблица откроется в окне печати, выберите «Сохранить как PDF».', drop: 'Перетащите Excel-файл сюда', sh: 'Лист', all: 'Все листы', or: 'Ориентация', p: 'Книжная', ls: 'Альбомная', fs: 'Размер шрифта', go: 'Создать PDF', ok: 'Открылось окно печати. Выберите принтер «Сохранить как PDF».', pop: 'Браузер заблокировал окно печати. Разрешите всплывающие окна для этого сайта.', first: 'Сначала загрузите файл.', prep: 'Готовлю таблицу…' },
+      kk: { t: 'Excel → PDF', l: '.xlsx, .xls немесе .csv жүктеңіз — кесте басып шығару терезесінде ашылады, «PDF ретінде сақтау» таңдаңыз.', drop: 'Excel файлын осында сүйреңіз', sh: 'Парақ', all: 'Барлық парақтар', or: 'Бағдар', p: 'Кітаптық', ls: 'Альбомдық', fs: 'Қаріп өлшемі', go: 'PDF жасау', ok: 'Басып шығару терезесі ашылды. «PDF ретінде сақтау» принтерін таңдаңыз.', pop: 'Браузер басып шығару терезесін бұғаттады. Бұл сайт үшін қалқымалы терезелерге рұқсат беріңіз.', first: 'Алдымен файлды жүктеңіз.', prep: 'Кестені дайындап жатырмын…' },
+      en: { t: 'Excel → PDF', l: 'Upload an .xlsx, .xls or .csv file — the table opens in the print window, choose “Save as PDF”.', drop: 'Drop an Excel file here', sh: 'Sheet', all: 'All sheets', or: 'Orientation', p: 'Portrait', ls: 'Landscape', fs: 'Font size', go: 'Create PDF', ok: 'The print window has opened. Choose the “Save as PDF” printer.', pop: 'The browser blocked the print window. Allow pop-ups for this site.', first: 'Upload a file first.', prep: 'Preparing the table…' }
+    });
+    const z = box(pane, S.t, S.l); let wb = null, name = '';
+    T.drop(z.inp, { accept: '.xlsx,.xls,.csv,.ods', label: S.drop, onFiles: async fs => {
+      try { clearBadge(z); await T.load(T.LIB.xlsx); wb = XLSX.read(await fs[0].arrayBuffer(), { type: 'array', cellDates: true }); name = T.baseName(fs[0].name); fileBadge(z, fs[0], ` · ${wb.SheetNames.length}`);
+        z.opt.querySelector('[data-sh]').innerHTML = `<option value="*">${S.all}</option>` + wb.SheetNames.map((n, i) => `<option value="${i}" ${i ? '' : 'selected'}>${esc(n)}</option>`).join(''); z.out.innerHTML = ''; }
+      catch (e) { T.fail(z.out, e); }
+    } });
+    z.opt.innerHTML = `<div class="tm-row"><div><label class="tm-f">${S.sh}</label><select data-sh></select></div><div><label class="tm-f">${S.or}</label><select data-or><option value="landscape">${S.ls}</option><option value="portrait">${S.p}</option></select></div><div><label class="tm-f">${S.fs}</label><select data-fs><option>9</option><option>8</option><option>10</option><option>11</option><option>7</option></select></div></div>`;
+    z.act.innerHTML = `<div class="tm-btns"><button type="button" class="tm-btn" data-go>${S.go}</button></div>${privacy}`;
+    z.act.querySelector('[data-go]').onclick = () => {
+      if (!wb) { T.msg(z.out, S.first, 'bad'); return; }
+      const w = window.open('', '_blank'); if (!w) { T.msg(z.out, S.pop, 'bad'); return; }
+      const v = z.opt.querySelector('[data-sh]').value, list = v === '*' ? wb.SheetNames : [wb.SheetNames[+v]];
+      const html = list.map((n, i) => `${list.length > 1 ? `<h2>${esc(n)}</h2>` : ''}${XLSX.utils.sheet_to_html(wb.Sheets[n], { header: '', footer: '' })}`).join('<div style="page-break-after:always"></div>');
+      w.document.open();
+      w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(name)}</title><style>@page{size:A4 ${z.opt.querySelector('[data-or]').value};margin:10mm}body{font-family:Arial,sans-serif;font-size:${z.opt.querySelector('[data-fs]').value}pt;color:#000}table{border-collapse:collapse}td,th{border:1px solid #777;padding:2pt 4pt;vertical-align:top}h2{font-size:12pt;margin:0 0 6pt}tr{page-break-inside:avoid}</style></head><body>${html}<script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>`);
+      w.document.close(); T.msg(z.out, S.ok, 'ok');
+    };
+  };
+
+  TOOL.wm = pane => TOOL.sign(pane, null, 'wm');
+  TOOL.num = pane => TOOL.sign(pane, null, 'num');
+  TOOL.delpages = pane => { TOOL.split(pane); const m = pane.querySelector('[data-mode]'); m.value = 'remove'; m.onchange(); };
+
   // ---------- вход ----------
   T.docs = function (c, sub, opts = {}) {
     T.css('/assets/mod/mod.css');
-    c.innerHTML = opts.bare ? '' : '<h1 class="ttl">Документы</h1><p class="sub">14 инструментов для PDF прямо в браузере — файлы не покидают ваше устройство</p>';
+    c.innerHTML = opts.bare ? '' : '<h1 class="ttl">Документы</h1><p class="sub">18 инструментов для PDF прямо в браузере — файлы не покидают ваше устройство</p>';
     const wrap = document.createElement('div'); c.appendChild(wrap);
     if (opts.only) { const pane = document.createElement('div'); wrap.appendChild(pane); TOOL[opts.only](pane, id => (location.href = '/#docs/' + id)); return; }
     let pick;

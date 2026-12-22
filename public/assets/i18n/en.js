@@ -31,6 +31,7 @@ window.TOOLO_DICT = Object.assign(window.TOOLO_DICT || {}, {
 "12% — старая ставка (до 2026)": "12% — old rate (before 2026)",
 "14 МРП — пенсионер": "14 MCI — pensioner",
 "14 инструментов для PDF прямо в браузере — файлы не покидают ваше устройство": "14 PDF tools right in your browser — files never leave your device",
+"18 инструментов для PDF прямо в браузере — файлы не покидают ваше устройство": "18 PDF tools right in your browser — files never leave your device",
 "15% с суммы свыше 230 000 МРП": "15% on the amount above 230,000 MCI",
 "16% — базовая (2026)": "16% — standard (2026)",
 "16% — базовая (с 01.01.2026)": "16% — standard (from 01.01.2026)",
@@ -973,6 +974,24 @@ window.TOOLO_DICT = Object.assign(window.TOOLO_DICT || {}, {
 "БИН/ИИН по 8 реестрам: лжепредприятия, бездействующие, долги.": "BIN/IIN against 8 registers: sham companies, inactive, debts.",
 "Отслеживание посылок": "Parcel tracking",
 "Один трек-номер — Казпочта, CDEK, DHL, AliExpress, UPS, FedEx.": "One tracking number — Kazpost, CDEK, DHL, AliExpress, UPS, FedEx.",
+"Excel → PDF": "Excel → PDF",
+"Обрезать поля": "Crop margins",
+"Текст на PDF": "Text on PDF",
+"Извлечь картинки": "Extract images",
+"Водяной знак на PDF": "Watermark a PDF",
+"Надпись «Копия», «Образец» или название компании на всех страницах.": "A “Copy”, “Sample” or company name label on every page.",
+"Нумерация страниц PDF": "Number PDF pages",
+"Номера страниц внизу или вверху: «1», «стр. 1 из 10».": "Page numbers at the bottom or top: “1”, “page 1 of 10”.",
+"Обрезать поля PDF": "Crop PDF margins",
+"Срезать лишние поля и чёрные края скана, с превью.": "Cut off extra margins and dark scan edges, with a preview.",
+"Добавить текст в PDF": "Add text to a PDF",
+"Вписать ФИО, дату или номер в готовый PDF без программ.": "Type a name, date or number into a finished PDF without software.",
+"Извлечь картинки из PDF": "Extract images from a PDF",
+"Все фото и логотипы из PDF в исходном качестве, архивом.": "All photos and logos from a PDF in original quality, as an archive.",
+"Excel в PDF": "Excel to PDF",
+"Таблица .xlsx, .xls или .csv в PDF — книжная или альбомная.": "An .xlsx, .xls or .csv table to PDF — portrait or landscape.",
+"Удалить страницы из PDF": "Delete pages from a PDF",
+"Убрать лишние листы по номерам: 2, 5-7.": "Remove unwanted sheets by number: 2, 5-7.",
 "Отслеживание Jana Post": "Jana Post tracking",
 "Посылки с Pinduoduo по трек-номеру и когда ждать заказ из Китая.": "Pinduoduo parcels by tracking number and when to expect an order from China.",
 "Отслеживание Казпочты": "Kazpost tracking",
@@ -1767,5 +1786,5 @@ window.TOOLO_DICT = Object.assign(window.TOOLO_DICT || {}, {
 "🛃 Долги по таможенным платежам и налогам (свыше 4 месяцев)": "🛃 Debts on customs payments and taxes (over 4 months)",
 "🧸 Детям": "🧸 For kids"
 });
-window.TOOLO_PAGES = ["bankroty", "bezvizovye-strany", "bilety-na-poezd-avtobus", "ceny-na-neft-benzin", "ceny-na-zoloto", "chto-ishhut-v-kazahstane", "data-propisyu", "deshevye-aviabilety", "foto-v-pdf", "futbol-rezultaty", "generator-kartinok-ii", "generator-prezentaciy-ii", "generator-qr-koda", "gosuslugi-egov", "ii-chat", "instrumenty", "ipotechnyy-kalkulyator", "islamskie-prazdniki", "kak-chitat-namaz", "kalendar-buhgaltera", "kalkulyator-alimentov", "kalkulyator-dekretnyh", "kalkulyator-ent", "kalkulyator-imt", "kalkulyator-kalorij", "kalkulyator-nds", "kalkulyator-otpusknyh", "kalkulyator-poshliny-na-posylki", "kalkulyator-rabochih-dney", "kalkulyator-vklada", "kalkulyator-vozrasta", "kalkulyator-zakyata", "kalkulyator-zarplaty", "kase-birzha", "konverter-valyut", "kreditnyy-kalkulyator", "kurs-kriptovalyut", "kurs-valyut-nbk", "medorganizacii", "mirovoe-vremya", "mrp-i-mzp-2027", "nalog-ip-910", "nalog-na-transport", "napravlenie-kibly", "novosti-futbola", "novosti-kazahstana", "o-proekte", "obedinit-pdf", "okruglenie-chisel", "onlayn-tablo-samolety", "otslezhivanie-jana-post", "otslezhivanie-kazpochta", "otslezhivanie-posylok", "pdf-v-excel", "pdf-v-jpg", "pdf-v-powerpoint", "pdf-v-tekst", "pdf-v-word", "perevodchik-kazakhskiy", "podpis-pechat-pdf", "pogoda-kazahstan", "poisk-oteley", "politika-konfidencialnosti", "povernut-stranicy-pdf", "proverka-dolgov", "proverka-iin-bin", "proverka-imei", "proverka-kompanii-po-bin", "proverka-kontragenta", "proverka-orfografii", "proverka-telefona-email", "proverka-vin", "raspoznat-tekst-ocr", "razdelit-pdf", "reestr-lekarstv", "schet-na-oplatu-i-akt", "schetchik-simvolov", "sinonimy-antonimy", "sklonenie-fio", "spisok-advokatov", "sport-tv-onlayn", "spravki-egov", "spravochnik-knp-kbk", "sravnit-dokumenty", "summa-propisyu", "szhat-pdf", "tamozhennye-dolzhniki", "transliteraciya", "turnirnye-tablicy-futbol", "tv-onlayn-kazahstan", "usloviya-ispolzovaniya", "vremya-namaza", "word-v-pdf"];
+window.TOOLO_PAGES = ["bankroty", "bezvizovye-strany", "bilety-na-poezd-avtobus", "ceny-na-neft-benzin", "ceny-na-zoloto", "chto-ishhut-v-kazahstane", "data-propisyu", "deshevye-aviabilety", "dobavit-tekst-v-pdf", "excel-v-pdf", "foto-v-pdf", "futbol-rezultaty", "generator-kartinok-ii", "generator-prezentaciy-ii", "generator-qr-koda", "gosuslugi-egov", "ii-chat", "instrumenty", "ipotechnyy-kalkulyator", "islamskie-prazdniki", "izvlech-kartinki-iz-pdf", "kak-chitat-namaz", "kalendar-buhgaltera", "kalkulyator-alimentov", "kalkulyator-dekretnyh", "kalkulyator-ent", "kalkulyator-imt", "kalkulyator-kalorij", "kalkulyator-nds", "kalkulyator-otpusknyh", "kalkulyator-poshliny-na-posylki", "kalkulyator-rabochih-dney", "kalkulyator-vklada", "kalkulyator-vozrasta", "kalkulyator-zakyata", "kalkulyator-zarplaty", "kase-birzha", "konverter-valyut", "kreditnyy-kalkulyator", "kurs-kriptovalyut", "kurs-valyut-nbk", "medorganizacii", "mirovoe-vremya", "mrp-i-mzp-2027", "nalog-ip-910", "nalog-na-transport", "napravlenie-kibly", "novosti-futbola", "novosti-kazahstana", "o-proekte", "obedinit-pdf", "obrezat-pdf", "okruglenie-chisel", "onlayn-tablo-samolety", "otslezhivanie-jana-post", "otslezhivanie-kazpochta", "otslezhivanie-posylok", "pdf-v-excel", "pdf-v-jpg", "pdf-v-powerpoint", "pdf-v-tekst", "pdf-v-word", "perevodchik-kazakhskiy", "podpis-pechat-pdf", "pogoda-kazahstan", "poisk-oteley", "politika-konfidencialnosti", "povernut-stranicy-pdf", "pronumerovat-stranicy-pdf", "proverka-dolgov", "proverka-iin-bin", "proverka-imei", "proverka-kompanii-po-bin", "proverka-kontragenta", "proverka-orfografii", "proverka-telefona-email", "proverka-vin", "raspoznat-tekst-ocr", "razdelit-pdf", "reestr-lekarstv", "schet-na-oplatu-i-akt", "schetchik-simvolov", "sinonimy-antonimy", "sklonenie-fio", "spisok-advokatov", "sport-tv-onlayn", "spravki-egov", "spravochnik-knp-kbk", "sravnit-dokumenty", "summa-propisyu", "szhat-pdf", "tamozhennye-dolzhniki", "transliteraciya", "turnirnye-tablicy-futbol", "tv-onlayn-kazahstan", "udalit-stranicy-pdf", "usloviya-ispolzovaniya", "vodyanoy-znak-pdf", "vremya-namaza", "word-v-pdf"];
 /* extra */ window.TOOLO_DICT = Object.assign(window.TOOLO_DICT || {}, {"правила 2026": "2026 rules", "данные egov": "egov data", "онлайн-курс": "live rate"});
