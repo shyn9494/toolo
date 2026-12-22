@@ -111,6 +111,46 @@
     g(b, '[data-t]').addEventListener('keydown', e => e.key === 'Enter' && go());
   };
 
+  TOOL.jana = pane => {
+    const LG = window.TOOLO_LANG || 'ru', LOC = ({ en: 'en-GB', kk: 'kk-KZ' })[LG] || 'ru-RU';
+    const L = ({
+      ru: { t: 'Отследить посылку Jana Post и Pinduoduo', l: 'Введите трек-номер: скопируем его и откроем официальное отслеживание. Ниже можно посчитать, когда ждать посылку.', tr: 'Трек-номер', ph: 'Номер из Pinduoduo', go: 'Скопировать и открыть Jana Post', bad: 'Трек-номер — 6–30 латинских букв и цифр.', cp: 'Номер {n} скопирован. Вставьте его в поле поиска на сайте Jana Post. Если посылка ещё не в Алматы, её статус есть только в приложении Pinduoduo.', kp: 'Казпочта ↗', w: 'Когда придёт посылка', d: 'Дата заказа', s: 'Служба доставки', jp: 'Jana Post (8–14 дней)', kz: 'Казпочта (11–20 рабочих дней)', calc: 'Посчитать', exp: 'Ожидаемая доставка: <b>{a} — {b}</b>. Прошло дней: <b>{p}</b>.', e1: 'Посылка, скорее всего, ещё в пути из Китая. До сортировочного центра в Алматы следите за ней в приложении Pinduoduo.', e2: 'Посылка должна прийти в эти дни. Проверьте трек-номер в приложении Jana Post или на сайте и уведомления о пункте выдачи.', e3: 'Срок прошёл. В сезон распродаж задержки бывают. Проверьте трек-номер, адрес пункта выдачи и напишите в поддержку Pinduoduo или Jana Post.', fut: 'Дата заказа не может быть в будущем.', note: 'Сроки ориентировочные, по данным служб доставки. В праздники и распродажи они растут.' },
+      kk: { t: 'Jana Post және Pinduoduo сәлемдемесін бақылау', l: 'Трек-нөмірді енгізіңіз: оны көшіріп, ресми бақылау бетін ашамыз. Төменде сәлемдеменің қашан келетінін есептеуге болады.', tr: 'Трек-нөмір', ph: 'Pinduoduo нөмірі', go: 'Көшіріп, Jana Post ашу', bad: 'Трек-нөмір — 6–30 латын әрпі мен сан.', cp: '{n} нөмірі көшірілді. Оны Jana Post сайтындағы іздеу жолына қойыңыз. Сәлемдеме әлі Алматыға жетпесе, мәртебесі тек Pinduoduo қосымшасында көрінеді.', kp: 'Қазпошта ↗', w: 'Сәлемдеме қашан келеді', d: 'Тапсырыс күні', s: 'Жеткізу қызметі', jp: 'Jana Post (8–14 күн)', kz: 'Қазпошта (11–20 жұмыс күні)', calc: 'Есептеу', exp: 'Күтілетін жеткізу: <b>{a} — {b}</b>. Өткен күн: <b>{p}</b>.', e1: 'Сәлемдеме әлі Қытайдан жолда болуы мүмкін. Алматыдағы сұрыптау орталығына дейін оны Pinduoduo қосымшасынан қадағалаңыз.', e2: 'Сәлемдеме осы күндері келуі керек. Трек-нөмірді Jana Post қосымшасынан немесе сайтынан және беру пункті туралы хабарламаларды тексеріңіз.', e3: 'Мерзім өтті. Жеңілдіктер маусымында кідіріс болады. Трек-нөмірді, беру пунктінің мекенжайын тексеріп, Pinduoduo немесе Jana Post қолдау қызметіне жазыңыз.', fut: 'Тапсырыс күні болашақта болмайды.', note: 'Мерзімдер жеткізу қызметтерінің деректері бойынша шамамен алынған. Мерекелер мен жеңілдіктер кезінде ұзарады.' },
+      en: { t: 'Track a Jana Post or Pinduoduo parcel', l: 'Enter the tracking number: we copy it and open the official tracking. Below you can work out when to expect the parcel.', tr: 'Tracking number', ph: 'Number from Pinduoduo', go: 'Copy and open Jana Post', bad: 'A tracking number is 6–30 Latin letters and digits.', cp: 'Number {n} copied. Paste it into the search box on the Jana Post site. If the parcel has not reached Almaty yet, its status is only in the Pinduoduo app.', kp: 'Kazpost ↗', w: 'When will the parcel arrive', d: 'Order date', s: 'Delivery service', jp: 'Jana Post (8–14 days)', kz: 'Kazpost (11–20 working days)', calc: 'Calculate', exp: 'Expected delivery: <b>{a} — {b}</b>. Days passed: <b>{p}</b>.', e1: 'The parcel is most likely still on its way from China. Until it reaches the Almaty sorting centre, follow it in the Pinduoduo app.', e2: 'The parcel should arrive on these days. Check the tracking number in the Jana Post app or site and watch for pickup point notices.', e3: 'The window has passed. Delays happen in sale seasons. Check the tracking number and the pickup point address, then contact Pinduoduo or Jana Post support.', fut: 'The order date cannot be in the future.', note: 'Times are approximate, based on the delivery services. They grow during holidays and sales.' }
+    })[LG] || null;
+    const S = L || {};
+    const b = box(pane, S.t, S.l,
+      `<div class="tm-row"><div><label class="tm-f">${S.tr}</label><input data-t placeholder="${S.ph}" style="text-transform:uppercase"></div><div style="display:flex;align-items:end"><button type="button" class="tm-btn" data-go style="width:100%">${S.go}</button></div></div><div data-out></div>`);
+    const go = async () => {
+      const t = g(b, '[data-t]').value.toUpperCase().replace(/\s/g, ''), out = g(b, '[data-out]');
+      if (!/^[A-Z0-9-]{6,30}$/.test(t)) { T.msg(out, S.bad, 'bad'); return; }
+      window.open('https://janapost.com/' + (LG === 'en' ? 'en' : 'ru') + '/home', '_blank', 'noopener');
+      try { await navigator.clipboard.writeText(t); } catch (e) {}
+      out.innerHTML = `<div class="tm-msg ok">${esc(S.cp.replace('{n}', t))}</div><div class="tm-btns"><a class="tm-btn alt sm" href="https://janapost.com/${LG === 'en' ? 'en' : 'ru'}/home" target="_blank" rel="noopener">Jana Post ↗</a><a class="tm-btn alt sm" href="https://post.kz/services/postal/${t}" target="_blank" rel="noopener">${S.kp}</a><a class="tm-btn alt sm" href="https://t.17track.net/${LG === 'en' ? 'en' : 'ru'}#nums=${t}" target="_blank" rel="noopener">17TRACK ↗</a></div>`;
+    };
+    g(b, '[data-go]').onclick = go;
+    g(b, '[data-t]').addEventListener('keydown', e => e.key === 'Enter' && go());
+    const today = new Date(Date.now() + 5 * 3600e3).toISOString().slice(0, 10);
+    const c = box(pane, S.w, '',
+      `<div class="tm-row"><div><label class="tm-f">${S.d}</label><input type="date" data-d value="${today}" max="${today}"></div><div><label class="tm-f">${S.s}</label><select data-s><option value="jp">${S.jp}</option><option value="kz">${S.kz}</option></select></div></div><button type="button" class="tm-btn" data-c>${S.calc}</button><div data-r></div><p class="tm-lead" style="margin-top:10px">${S.note}</p>`);
+    c.style.marginTop = '18px';
+    const addDays = (d, n, work) => { const x = new Date(d); let k = 0; while (k < n) { x.setDate(x.getDate() + 1); if (!work || (x.getDay() % 6)) k++; } return x; };
+    const calc = () => {
+      const v = g(c, '[data-d]').value, r = g(c, '[data-r]');
+      if (!v) return;
+      const d0 = new Date(v + 'T00:00:00'), now = new Date(today + 'T00:00:00');
+      if (d0 > now) { T.msg(r, S.fut, 'bad'); return; }
+      const kz = g(c, '[data-s]').value === 'kz';
+      const a = addDays(d0, kz ? 11 : 8, kz), z = addDays(d0, kz ? 20 : 14, kz);
+      const p = Math.round((now - d0) / 864e5);
+      const f = x => x.toLocaleDateString(LOC, { day: 'numeric', month: 'long' });
+      const st = now < a ? ['', S.e1] : now <= z ? ['ok', S.e2] : ['warn', S.e3];
+      r.innerHTML = `<div class="tm-msg ${st[0]}">${S.exp.replace('{a}', f(a)).replace('{b}', f(z)).replace('{p}', p)}<br>${st[1]}</div>`;
+    };
+    g(c, '[data-c]').onclick = calc;
+    calc();
+  };
+
   TOOL.gov = pane => {
     box(pane, 'Госуслуги и официальные сервисы', 'Прямые ссылки на государственные порталы для проверок, справок и записи.', links([
       ['https://egov.kz', 'eGov — электронное правительство', 'Справки, документы, запись в ЦОН и госуслуги онлайн', 'egov.kz'],

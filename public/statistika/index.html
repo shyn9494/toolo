@@ -66,7 +66,8 @@ async function load(days){
      <div class="box"><h2>Откуда пришли</h2>${list(d.sources,r=>r.src)}</div>
      <div class="box"><h2>Города и страны</h2>${list(d.geo,r=>(r.city&&r.city!=='—'?r.city+', ':'')+r.country)}</div>
      <div class="box"><h2>Устройства</h2>${list(d.devices,r=>r.dev)}</div>
-   </div>`;
+   </div>
+   <div class="box"><h2>Предложения посетителей</h2>${(d.ideas||[]).length?'<table>'+d.ideas.map(r=>`<tr><td><b>${esc(r.text)}</b><div style="color:var(--muted);font-size:12px">${esc(r.ts)} · ${esc(r.lang)} · ${esc(NAMES[r.page]||r.page)}</div></td></tr>`).join('')+'</table>':'<p style="color:var(--muted)">Пока нет предложений</p>'}</div>`;
 }
 document.getElementById('per').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#per button').forEach(x=>x.classList.toggle('on',x===b));load(+b.dataset.d);});
 try{ if(localStorage.getItem('toolo_theme')==='dark') document.documentElement.setAttribute('data-theme','dark'); }catch(e){}
