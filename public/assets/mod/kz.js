@@ -647,6 +647,67 @@
     b.addEventListener('input', run); run();
   };
 
+  /* ---------- Платёжное поручение ---------- */
+  TOOL.payorder = pane => {
+    const S = pick({
+      ru: { t: 'Платёжное поручение', l: 'Заполните реквизиты — получите платёжное поручение, готовое к печати и сохранению в PDF. Подходит для оплаты поставщику и налогов в бюджет. Данные остаются только в вашем браузере.', snd: 'Отправитель денег', ben: 'Бенефициар (получатель)', nm: 'Наименование или ФИО', bin: 'ИИН/БИН', iik: 'ИИК (IBAN)', bank: 'Банк', bik: 'БИК', kod: 'Код', kbe: 'Кбе', num: 'Номер', dt: 'Дата', vd: 'Дата валютирования', sum: 'Сумма, ₸', knp: 'КНП', kbk: 'КБК (для платежей в бюджет)', pur: 'Назначение платежа', boss: 'Руководитель', acc: 'Главный бухгалтер', go: 'Создать платёжку (PDF)', tip: 'Откроется окно печати: выберите «Сохранить как PDF».', pop: 'Браузер заблокировал окно. Разрешите всплывающие окна для toolo.', need: 'Заполните отправителя, бенефициара, сумму и назначение платежа.', badI: 'ИИК {x} не проходит проверку — проверьте цифры.', badB: 'ИИН/БИН {x} должен состоять из 12 цифр.', doc: 'Документ составляется на русском языке.', ref: 'Коды КНП и КБК — в справочнике', refL: 'КНП и КБК' },
+      kk: { t: 'Төлем тапсырмасы', l: 'Деректемелерді толтырыңыз — басып шығаруға және PDF-ке сақтауға дайын төлем тапсырмасын аласыз. Жеткізушіге төлеуге және бюджетке салық төлеуге жарайды. Деректер тек браузеріңізде қалады.', snd: 'Ақша жіберуші', ben: 'Бенефициар (алушы)', nm: 'Атауы немесе аты-жөні', bin: 'ЖСН/БСН', iik: 'ЖСК (IBAN)', bank: 'Банк', bik: 'БСК', kod: 'Код', kbe: 'Кбе', num: 'Нөмірі', dt: 'Күні', vd: 'Валюталау күні', sum: 'Сома, ₸', knp: 'ТМК', kbk: 'БСЖ (бюджетке төлемдер үшін)', pur: 'Төлемнің мақсаты', boss: 'Басшы', acc: 'Бас бухгалтер', go: 'Төлем тапсырмасын жасау (PDF)', tip: 'Басып шығару терезесі ашылады: «PDF ретінде сақтау» таңдаңыз.', pop: 'Браузер терезені бұғаттады. toolo үшін қалқымалы терезелерге рұқсат беріңіз.', need: 'Жіберушіні, бенефициарды, соманы және төлем мақсатын толтырыңыз.', badI: '{x} ЖСК тексеруден өтпейді — цифрларды тексеріңіз.', badB: '{x} ЖСН/БСН 12 цифрдан тұруы керек.', doc: 'Құжат орыс тілінде жасалады.', ref: 'ТМК және БСЖ кодтары — анықтамалықта', refL: 'ТМК және БСЖ' },
+      en: { t: 'Payment order', l: 'Fill in the bank details to get a payment order ready to print and save as PDF. It works for paying a supplier and for tax payments to the budget. The data stays only in your browser.', snd: 'Payer', ben: 'Beneficiary (recipient)', nm: 'Name or full name', bin: 'IIN/BIN', iik: 'IIK (IBAN)', bank: 'Bank', bik: 'BIC', kod: 'Code', kbe: 'Kbe', num: 'Number', dt: 'Date', vd: 'Value date', sum: 'Amount, ₸', knp: 'KNP', kbk: 'KBK (for budget payments)', pur: 'Purpose of payment', boss: 'Director', acc: 'Chief accountant', go: 'Create the payment order (PDF)', tip: 'The print window opens: choose “Save as PDF”.', pop: 'The browser blocked the window. Allow pop-ups for toolo.', need: 'Fill in the payer, the beneficiary, the amount and the purpose of payment.', badI: 'IIK {x} fails the check — check the digits.', badB: 'IIN/BIN {x} must have 12 digits.', doc: 'The document is drawn up in Russian.', ref: 'KNP and KBK codes are in the reference', refL: 'KNP and KBK' }
+    });
+    const KEY2 = 'toolo_payorder_v1', today = new Date(Date.now() + 5 * 3600e3).toISOString().slice(0, 10);
+    const F = (k, lab, ph = '', extra = '') => `<div${extra}><label class="tm-f">${lab}</label><input data-f="${k}" placeholder="${ph}"></div>`;
+    const ref = (window.tooloPath ? window.tooloPath('/spravochnik-knp-kbk') : '/spravochnik-knp-kbk');
+    const b = box(pane, S.t, S.l + (LG() !== 'ru' ? ' ' + S.doc : ''), `
+      <div class="tm-row"><div><label class="tm-f">${S.num}</label><input data-f="no" value="1"></div><div><label class="tm-f">${S.dt}</label><input type="date" data-f="dt" value="${today}"></div><div><label class="tm-f">${S.vd}</label><input type="date" data-f="vd" value="${today}"></div></div>
+      <h4 style="margin:14px 0 6px">${S.snd}</h4>
+      <div class="tm-row">${F('sn', S.nm, 'ТОО «…»', ' style="flex:2"')}${F('sb', S.bin, '123456789012')}</div>
+      <div class="tm-row">${F('si', S.iik, 'KZ…', ' style="flex:2"')}${F('sk', S.kod, '17')}</div>
+      <div class="tm-row">${F('sbank', S.bank, 'АО «…»', ' style="flex:2"')}${F('sbik', S.bik)}</div>
+      <h4 style="margin:14px 0 6px">${S.ben}</h4>
+      <div class="tm-row">${F('bn', S.nm, 'ИП … / УГД по …', ' style="flex:2"')}${F('bb', S.bin)}</div>
+      <div class="tm-row">${F('bi', S.iik, 'KZ…', ' style="flex:2"')}${F('bk', S.kbe, '19')}</div>
+      <div class="tm-row">${F('bbank', S.bank, '', ' style="flex:2"')}${F('bbik', S.bik)}</div>
+      <h4 style="margin:14px 0 6px">${S.pur}</h4>
+      <div class="tm-row"><div><label class="tm-f">${S.sum}</label><input data-f="sum" inputmode="decimal" placeholder="100 000"></div>${F('knp', S.knp, '710')}${F('kbk', S.kbk, '101201')}</div>
+      <label class="tm-f">${S.pur}</label><textarea data-f="pur" rows="2" placeholder="Оплата по счёту № 15 от 20.12.2026, в т. ч. НДС 16%"></textarea>
+      <div class="tm-row">${F('boss', S.boss)}${F('acc', S.acc)}</div>
+      <div class="tm-note">${S.ref}: <a href="${ref}">${S.refL}</a></div>
+      <div class="tm-btns"><button type="button" class="tm-btn" data-go>${S.go}</button></div><div data-o></div><p class="tm-lead" style="margin-top:8px">${S.tip}</p>`);
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(KEY2) || '{}'); } catch (e) {}
+    b.querySelectorAll('[data-f]').forEach(el => { const k = el.dataset.f; if (saved[k] != null && !['dt', 'vd', 'no', 'sum', 'pur'].includes(k)) el.value = saved[k]; });
+    const ibanOk = s => { s = s.replace(/\s/g, '').toUpperCase(); if (!/^KZ\d{2}[A-Z0-9]{16}$/.test(s)) return false; const r = (s.slice(4) + s.slice(0, 4)).replace(/[A-Z]/g, c => c.charCodeAt(0) - 55); let m = 0; for (const ch of r) m = (m * 10 + +ch) % 97; return m === 1; };
+    const E = s => esc(s || ''), dru = s => { if (!s) return ''; const [y, m, d] = s.split('-'); return `${d}.${m}.${y}`; };
+    g(b, '[data-go]').onclick = () => {
+      const o = {}; b.querySelectorAll('[data-f]').forEach(el => (o[el.dataset.f] = el.value.trim()));
+      const out = g(b, '[data-o]'), sum = val({ value: o.sum });
+      try { localStorage.setItem(KEY2, JSON.stringify(o)); } catch (e) {}
+      if (!o.sn || !o.bn || !(sum > 0) || !o.pur) { T.msg(out, S.need, 'bad'); return; }
+      const warn = [];
+      for (const k of ['si', 'bi']) if (o[k] && !ibanOk(o[k])) warn.push(S.badI.replace('{x}', E(o[k])));
+      for (const k of ['sb', 'bb']) if (o[k] && !/^\d{12}$/.test(o[k])) warn.push(S.badB.replace('{x}', E(o[k])));
+      const w = window.open('', '_blank');
+      if (!w) { T.msg(out, S.pop, 'warn'); return; }
+      out.innerHTML = warn.length ? `<div class="tm-msg warn">${warn.join('<br>')}</div>` : '';
+      const cell = (l, v, st = '') => `<td${st}><span class="l">${l}</span><br><b>${v || '&nbsp;'}</b></td>`;
+      const html = `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>Платежное поручение № ${E(o.no)}</title><style>
+        @page{size:A4;margin:14mm}body{font:12px/1.35 Arial,sans-serif;color:#000;margin:0}h1{font-size:15px;margin:6px 0 10px;text-align:center}table{border-collapse:collapse;width:100%;margin-bottom:-1px}td{border:1px solid #000;padding:4px 6px;vertical-align:top}.l{font-size:10px;color:#333}.sig td{border:0;padding:16px 6px 2px}.line{border-bottom:1px solid #000;height:18px}.bar{background:#fff7d6;padding:8px;font:13px Arial;margin-bottom:10px}@media print{.bar{display:none}}
+        </style></head><body><div class="bar">Нажмите Ctrl+P (или «Поделиться → Печать» на телефоне) и выберите «Сохранить как PDF».</div>
+        <h1>ПЛАТЕЖНОЕ ПОРУЧЕНИЕ № ${E(o.no)}<br><span style="font-weight:400;font-size:12px">от ${dru(o.dt)}</span></h1>
+        <table><tr>${cell('Отправитель денег', E(o.sn), ' style="width:50%"')}${cell('ИИК', E(o.si))}${cell('Код', E(o.sk), ' style="width:60px"')}</tr>
+        <tr>${cell('ИИН/БИН', E(o.sb))}${cell('Банк-отправитель', E(o.sbank))}${cell('БИК', E(o.sbik))}</tr>
+        <tr>${cell('Бенефициар', E(o.bn))}${cell('ИИК', E(o.bi))}${cell('Кбе', E(o.bk))}</tr>
+        <tr>${cell('ИИН/БИН', E(o.bb))}${cell('Банк бенефициара', E(o.bbank))}${cell('БИК', E(o.bbik))}</tr></table>
+        <table><tr>${cell('Сумма', n0(sum, 2) + ' ₸', ' style="width:50%"')}${cell('Дата валютирования', dru(o.vd))}${cell('КНП', E(o.knp), ' style="width:60px"')}</tr>
+        <tr>${cell('Сумма прописью', words(sum), ' colspan="2"')}${cell('КБК', E(o.kbk))}</tr>
+        <tr>${cell('Назначение платежа', E(o.pur).replace(/\n/g, '<br>'), ' colspan="3"')}</tr></table>
+        <table class="sig"><tr><td style="width:50%">Руководитель<div class="line"></div><span class="l">${E(o.boss)} · подпись</span></td><td>Главный бухгалтер<div class="line"></div><span class="l">${E(o.acc)} · подпись</span></td></tr>
+        <tr><td>М.П. (при наличии)</td><td>Отметки банка<div class="line"></div></td></tr></table>
+        <script>setTimeout(function(){print()},400)<\/script></body></html>`;
+      w.document.open(); w.document.write(html); w.document.close();
+    };
+  };
+
   T.kz = function (c, sub, opts = {}) {
     T.css('/assets/mod/mod.css');
     c.innerHTML = '';

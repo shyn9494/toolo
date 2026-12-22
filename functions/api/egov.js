@@ -11,6 +11,8 @@
 
 const EGOV = 'https://data.egov.kz';
 const ALLOWED = new Set([
+  'kato', 'oked', 'okd', 'oked_2019',  // классификаторы КАТО и ОКЭД (проверка наличия)
+  'oblystar_men_kalalar_boiynsha_2', // операторы техосмотра (проверка)
   'gbd_ul',                          // юрлица, филиалы, представительства (Минюст)
   'darmensiz_boryshkerlerdin_tizi3', // несостоятельные должники / банкроты (КГД)
   '01102016_zhylgy_kezenine_tuy',    // долги по таможенным платежам и налогам > 4 мес. (КГД)
