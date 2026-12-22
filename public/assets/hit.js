@@ -15,5 +15,5 @@
   };
   if (!window.TOOLO_HUB) window.tooloHit();
   try { var sc = document.createElement('script'); sc.src = '/assets/idea.js?v=1'; sc.defer = true; document.head.appendChild(sc); } catch (e) {}
-  try { var sh = document.createElement('script'); sh.src = '/assets/share.js?v=1'; sh.defer = true; document.head.appendChild(sh); } catch (e) {}
+  try { var sh = document.createElement('script'); sh.src = '/assets/share.js?v=2'; sh.defer = true; document.head.appendChild(sh); } catch (e) {}
 })();

@@ -81,3 +81,5 @@
 .tool .tm-box{padding:0;background:none;border:0;box-shadow:none;margin:0}
 .tm-tbl td{overflow-wrap:anywhere}
 @media(max-width:420px){.tm-row{grid-template-columns:1fr!important}}
+/* сенсорные экраны: кнопки и галочки крупнее, по ним легче попасть пальцем */
+@media (pointer:coarse){.tm-btn.sm,.tm-chips button{min-height:38px;min-width:38px}.tm-box input[type=checkbox],.tm-box input[type=radio]{width:20px;height:20px}.tm-box input[type=color]{min-height:38px}}

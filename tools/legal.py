@@ -17,8 +17,8 @@ HEAD='''<!DOCTYPE html>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/seo.css">
-<link rel="stylesheet" href="/assets/theme.css?v=4">
-<script src="/assets/hit.js" defer></script>
+<link rel="stylesheet" href="/assets/theme.css?v=5">
+<script src="/assets/hit.js?v=2" defer></script>
 </head>
 <body>
 <header class="top"><a href="/">toolo<small>рабочий портал Казахстана</small></a>

@@ -1,6 +1,6 @@
 /* toolo — офлайн-режим: страницы берём из сети, при отсутствии связи — из кэша; файлы оформления и библиотеки — из кэша. */
 const V = 'toolo-v1';
-const CORE = ['/', '/instrumenty/', '/offline.html', '/assets/theme.css', '/assets/seo.css', '/assets/mod/mod.css?v=12', '/assets/catalog.js', '/icon.svg'];
+const CORE = ['/', '/instrumenty/', '/offline.html', '/assets/theme.css', '/assets/seo.css', '/assets/mod/mod.css?v=13', '/assets/catalog.js', '/icon.svg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 const LIBS = /^https:\/\/(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net)\//;

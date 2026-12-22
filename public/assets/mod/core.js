@@ -33,7 +33,7 @@ window.TM = window.TM || {};
     leafletCss: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'
   };
   T.css = href => {
-    if (document.querySelector(`link[href="${href}"]`)) return;
+    if (document.querySelector(`link[href^="${href}"]`)) return;
     const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.appendChild(l);
   };
   T.pdfjs = async () => {

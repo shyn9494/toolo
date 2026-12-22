@@ -144,5 +144,10 @@ header.top small{color:var(--muted)}
 header.top nav.tn .lng{display:inline-flex;gap:2px;border:1px solid var(--line);border-radius:999px;padding:2px;background:var(--panel)}
 header.top nav.tn .lng a{font-size:12px;font-weight:700;padding:4px 9px;background:none;color:var(--muted)}
 header.top nav.tn .lng a.on{background:var(--accent);color:#fff}
+/* шапка страниц инструментов: раскладка навигации (раньше была только в seo.css, а часть страниц его не подключает) */
+header.top:has(> nav.tn){display:flex;align-items:center;justify-content:space-between;gap:10px 12px;flex-wrap:wrap}
+header.top nav.tn{display:flex;gap:6px;flex-wrap:wrap}
+header.top nav.tn a{font-size:13px;font-weight:600;line-height:1.4;padding:6px 11px;border-radius:999px;letter-spacing:0;text-decoration:none}
+header.top nav.tn .lng a{font-size:12px;font-weight:700;padding:4px 9px}
 @media(max-width:520px){header.top small{display:none}header.top nav.tn a{padding:6px 9px}}
 @media(max-width:620px){.art table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}}

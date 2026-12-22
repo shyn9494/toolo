@@ -12,7 +12,7 @@ import json, html, os, re
 ROOT = '/home/claude/toolo/public/'
 DATE_ISO, DATE_RU = '2026-12-16', '16 декабря 2026'
 SITE = 'https://toolo-kz.pages.dev'
-MODV = '12'
+MODV = '13'
 
 
 def _strip(t):
@@ -70,11 +70,11 @@ def make(slug, mod, only, section, section_hash, h1, title, desc, lead, article,
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/seo.css">
 <link rel="stylesheet" href="/assets/mod/mod.css?v={MODV}">
-<link rel="stylesheet" href="/assets/theme.css?v=4">
+<link rel="stylesheet" href="/assets/theme.css?v=5">
 <script type="application/ld+json">
 {json.dumps(ld, ensure_ascii=False)}
 </script>
-<script src="/assets/hit.js" defer></script>
+<script src="/assets/hit.js?v=2" defer></script>
 </head>
 <body>
 <header class="top"><a href="/">toolo<small>рабочий портал Казахстана</small></a>
