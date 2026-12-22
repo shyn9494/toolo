@@ -103,18 +103,20 @@
 
   // Официальные YouTube-каналы телеканалов: если идёт эфир — показываем его, иначе свежие видео канала.
   const TVCH = [
-    ['24kz', '24KZ (Хабар 24)', 'Новости Казахстана 24/7', 'news'],
-    ['qazaqstan', 'Qazaqstan', 'Национальный канал', 'news'],
-    ['atameken', 'Atameken Business', 'Деловые новости и экономика', 'news'],
-    ['kanal31', '31 канал', 'Новости и программы', 'news'],
-    ['khabar', 'Хабар', 'Республиканский канал', 'news'],
-    ['euronews', 'Euronews', 'Мировые новости на русском', 'world'],
+    ['24kz', '24KZ (Хабар 24)', 'Новости Казахстана 24/7', 'news', 'https://24.kz/ru/live-24-kz'],
+    ['qazaqstan', 'Qazaqstan', 'Национальный канал', 'news', 'https://qazaqstan.tv/live'],
+    ['atameken', 'Atameken Business', 'Деловые новости и экономика', 'news', 'https://inbusiness.kz/ru/tv'],
+    ['kanal31', '31 канал', 'Новости и программы', 'news', 'https://31.kz/kz/live'],
+    ['khabar', 'Хабар', 'Республиканский канал', 'news', 'https://khabar.kz/kk/ba-darlama/onlajn-k-rsetilim'],
+    ['astanatv', 'Телеканал «Астана»', 'Новости и программы столицы', 'news', 'https://astanatv.kz/ru/live'],
+    ['almatytv', 'Almaty TV', 'Новости и программы Алматы', 'news', 'https://almaty.tv/ru/broadcasting'],
+    ['euronews', 'Euronews', 'Мировые новости на русском', 'world', 'https://ru.euronews.com/live'],
     ['dw', 'DW', 'Мировые новости на русском', 'world'],
-    ['qazsport', 'Qazsport', 'Спорт: обзоры, голы, трансляции', 'sport'],
+    ['qazsport', 'Qazsport', 'Спорт: обзоры, голы, трансляции', 'sport', 'https://qazsporttv.kz/kz/live'],
     ['kazakhfilm', 'Казахфильм', 'Казахстанское кино', 'kino'],
-    ['eltv', 'El Arna', 'Сериалы и шоу', 'kino'],
-    ['jibekjoly', 'Jibek Joly', 'Сериалы и развлечения', 'kino'],
-    ['balapan', 'Балапан', 'Детский канал', 'kids']
+    ['eltv', 'El Arna', 'Сериалы и шоу', 'kino', 'https://elarna.kz/ru/onlajn-translyatsiya'],
+    ['jibekjoly', 'Jibek Joly', 'Сериалы и развлечения', 'kino', 'https://jjtv.kz/ru/live'],
+    ['balapan', 'Балапан', 'Детский канал', 'kids', 'https://balapan.tv/live']
   ];
   const TVCAT = [['all', 'Все'], ['sport', '⚽ Спорт'], ['news', '📰 Новости Казахстана'], ['world', '🌍 Мир'], ['kino', '🎬 Кино и сериалы'], ['kids', '🧸 Детям']];
   TOOL.tv = (pane, opts = {}) => {
@@ -123,22 +125,24 @@
       <div data-now style="margin:10px 0 4px;font-weight:700"></div>
       <div class="tm-chips" data-cat>${TVCAT.map(([id, t]) => `<button type="button" data-k="${id}" class="${id === (opts.cat || 'all') ? 'on' : ''}">${t}</button>`).join('')}</div>
       <div data-list class="tm-links" style="margin-top:12px"></div>
-      <div class="tm-note">Видео воспроизводятся плеером YouTube с официальных каналов телеканалов. Некоторые трансляции владелец разрешает смотреть только на YouTube — тогда откройте канал по ссылке.</div>`);
+      <div class="tm-note">Видео воспроизводятся плеером YouTube с официальных каналов телеканалов. Некоторые трансляции владелец разрешает смотреть только на YouTube — тогда откройте канал по ссылке.</div>
+      <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">Если YouTube заблокирован</summary><p class="tm-note">Откройте эфир на официальном сайте телеканала — он работает без YouTube. Некоторые трансляции доступны только из Казахстана.</p><div class="tm-links">${TVCH.filter(c => c[4]).map(([id, t, d, k, u]) => `<a href="${u}" target="_blank" rel="noopener"><i>LIVE ↗</i><b>${esc(t)}</b><span>${esc(d)}</span></a>`).join('')}</div></details>`);
     let st = {}, cat = opts.cat || 'all', cur = null;
     const play = id => {
       const ch = TVCH.find(x => x[0] === id), s = st[id] || {};
       if (!ch) return; cur = id;
       const src = s.live ? `https://www.youtube-nocookie.com/embed/${s.live}?autoplay=1&rel=0` : s.channel ? `https://www.youtube-nocookie.com/embed/videoseries?list=UU${s.channel.slice(2)}&rel=0` : null;
       const pl = g(b, '[data-player]');
-      pl.innerHTML = src ? `<iframe src="${src}" title="${esc(ch[1])}" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>` : 'Канал временно недоступен';
-      g(b, '[data-now]').innerHTML = `${s.live ? '<span style="color:#dc2626">● Прямой эфир</span>' : '▶ Свежие видео'} · ${esc(ch[1])} · ${s.channel ? `<a href="https://www.youtube.com/channel/${s.channel}" target="_blank" rel="noopener">канал на YouTube ↗</a>` : ''}`;
+      const site = ch[4] ? `<a href="${ch[4]}" target="_blank" rel="noopener">эфир на сайте канала ↗</a>` : '';
+      pl.innerHTML = src ? `<iframe src="${src}" title="${esc(ch[1])}" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>` : ch[4] ? `<div style="text-align:center;padding:20px"><p style="margin:0 0 12px">Этот канал показывает эфир только на своём сайте.</p><a class="tm-btn" href="${ch[4]}" target="_blank" rel="noopener">Смотреть на сайте канала ↗</a></div>` : 'Канал временно недоступен';
+      g(b, '[data-now]').innerHTML = `${s.live ? '<span style="color:#dc2626">● Прямой эфир</span>' : s.channel ? '▶ Свежие видео' : '● LIVE'} · <b>${esc(ch[1])}</b> · ${s.channel ? `<a href="https://www.youtube.com/channel/${s.channel}" target="_blank" rel="noopener">канал на YouTube ↗</a>` : ''}${site ? (s.channel ? ' · ' : '') + site : ''}`;
       T.qa('[data-ch]', b).forEach(x => x.style.borderColor = x.dataset.ch === id ? 'var(--accent)' : '');
       try { localStorage.setItem('toolo_tv', id); } catch (e) {}
       if (innerWidth < 700) pl.scrollIntoView({ behavior: 'smooth', block: 'start' });
     };
     const draw = () => {
       const list = TVCH.filter(c => cat === 'all' || c[3] === cat);
-      g(b, '[data-list]').innerHTML = list.map(([id, t, d]) => { const s = st[id] || {}; return `<a href="#" data-ch="${id}"><i>${s.live ? '<span style="color:#dc2626">● эфир</span>' : 'видео'}</i><b>${esc(t)}</b><span>${esc(d)}</span></a>`; }).join('');
+      g(b, '[data-list]').innerHTML = list.map(([id, t, d]) => { const s = st[id] || {}; return `<a href="#" data-ch="${id}"><i>${s.live ? '<span style="color:#dc2626">● эфир</span>' : s.channel ? 'видео' : 'LIVE ↗'}</i><b>${esc(t)}</b><span>${esc(d)}</span></a>`; }).join('');
       T.qa('[data-ch]', b).forEach(x => x.style.borderColor = x.dataset.ch === cur ? 'var(--accent)' : '');
     };
     b.addEventListener('click', e => {
