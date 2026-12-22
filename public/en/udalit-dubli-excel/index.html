@@ -38,7 +38,7 @@
   <div class="tool" id="app"><div class="tm-msg"><span class="tm-spin"></span> Загрузка…</div></div>
   <article class="art">
   <div class="art-meta"><span><b>toolo editorial team</b></span><span>Updated 22 December 2026</span><span>3 min read</span></div>
-  <nav class="toc" aria-label="Contents"><b>Contents</b><ol><li><a href="#s1">How to remove duplicates</a></li><li><a href="#s2">Which row is kept</a></li><li><a href="#s3">Tips</a></li><li><a href="#faq">FAQ</a></li></ol></nav>
+  <nav class="toc" aria-label="Contents"><b>Contents</b><ol><li><a href="#s1">How to remove duplicates</a></li><li><a href="#s2">Which row is kept</a></li><li><a href="#s3">Tips</a></li><li><a href="#s4">Example: a client base</a></li><li><a href="#s5">Duplicates and reconciliation</a></li><li><a href="#faq">FAQ</a></li></ol></nav>
 <h2 id="s1">How to remove duplicates</h2>
 <ol>
 <li>Upload an Excel or CSV file and choose the sheet.</li>
@@ -53,6 +53,10 @@
 <li>Turn on “Ignore case and extra spaces” so that “Smith ” and “smith” count as the same.</li>
 <li>Phones written differently (+7, 8, spaces)? Bring them to one form, otherwise they count as different values.</li>
 </ul>
+  <h2 id="s4">Example: a client base</h2>
+<p>A table holds 2 000 clients gathered from three sources. Some people are listed twice with different capitalisation or spaces. Choose “Chosen columns”, tick the IIN column and turn on “Ignore case and extra spaces”. First export “Only the repeats” and check them by eye, then save the table without duplicates.</p>
+<h2 id="s5">Duplicates and reconciliation</h2>
+<p>Before <a href="/en/sverka-excel">comparing two tables</a>, it helps to remove accidental repeats: otherwise the amounts for one key add up and show a difference that does not exist. If the repeats are real separate payments, do not remove them: the comparison adds them correctly by document number.</p>
   <p class="src">Sources: the Office Open XML (ISO/IEC 29500) and CSV (RFC 4180) formats; processing is done in the browser. This is reference material and does not replace professional advice.</p>
   </article>
   <h2 id="faq">FAQ</h2>

@@ -7,7 +7,7 @@ Combine several Excel or CSV files into one table: one below another with column
   <!--TOOL-->
   <article class="art">
   <div class="art-meta"><span><b>toolo editorial team</b></span><span>Updated 22 December 2026</span><span>3 min read</span></div>
-  <nav class="toc" aria-label="Contents"><b>Contents</b><ol><li><a href="#s1">Two modes</a></li><li><a href="#s2">How to merge</a></li><li><a href="#s3">Tips</a></li><li><a href="#faq">FAQ</a></li></ol></nav>
+  <nav class="toc" aria-label="Contents"><b>Contents</b><ol><li><a href="#s1">Two modes</a></li><li><a href="#s2">How to merge</a></li><li><a href="#s3">Tips</a></li><li><a href="#s4">Example</a></li><li><a href="#s5">Common problems</a></li><li><a href="#faq">FAQ</a></li></ol></nav>
 <h2 id="s1">Two modes</h2>
 <ul>
 <li><b>Everything on one sheet</b> — the rows of all files go one below another. Columns with the same header land in one column, even if their order differs between files.</li>
@@ -24,6 +24,14 @@ Combine several Excel or CSV files into one table: one below another with column
 <li>Check that the headers are written the same way: “Amount” and “Amount, ₸” are different columns.</li>
 <li>If the files have no header row, untick “The first row is headers” — columns are joined by position.</li>
 <li>After merging you can <a href="/udalit-dubli-excel">remove duplicates</a>.</li>
+</ul>
+  <h2 id="s4">Example</h2>
+<p>Twelve files with monthly exports for the year, each with “Date”, “Amount” and “Counterparty” columns. Drop all the files, choose “Everything on one sheet” and turn on the “Source” column. You get one table for the whole year that shows which month each row came from, ready for filtering and pivot tables.</p>
+<h2 id="s5">Common problems</h2>
+<ul>
+<li><b>Dates became text.</b> Values are carried over as they are; if the source files use different date formats, bring them into one in Excel.</li>
+<li><b>Extra columns.</b> A column with a typo in its header becomes a separate one — fix the headers before merging.</li>
+<li><b>The file is too large.</b> Processing runs in the browser; on a phone it is easier to merge files of up to 20–30 thousand rows, on a computer more.</li>
 </ul>
   <p class="src">Sources: the Office Open XML (ISO/IEC 29500) and CSV (RFC 4180) formats; processing is done in the browser. This is reference material and does not replace professional advice.</p>
   </article>
