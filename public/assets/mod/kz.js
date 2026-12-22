@@ -709,6 +709,95 @@
     };
   };
 
+  /* ---------- Производственный календарь ---------- */
+  TOOL.prodcal = pane => {
+    const S = pick({
+      ru: { t: 'Производственный календарь', l: 'Рабочие, выходные и праздничные дни Казахстана с переносами, норма рабочего времени по месяцам и кварталам.', y: 'Год', wk: 'Рабочая неделя', w40: '40 часов (пятидневка)', w36: '36 часов', w24: '24 часа', m: 'Месяц', wd: 'Рабочих', off: 'Выходных и праздничных', h: 'Норма часов', q: 'квартал', tot: 'Год', hol: 'Праздники и переносы', lg: 'Праздник', lo: 'Выходной', note: 'Если праздник выпадает на субботу или воскресенье, выходным становится следующий рабочий день. Рождество (7 января) и первый день Курбан айта не переносятся. Дата Курбан айта может сдвинуться на день по решению ДУМК.', MS: ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'], D: ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'], tr: 'перенос' },
+      kk: { t: 'Өндірістік күнтізбе', l: 'Қазақстанның жұмыс, демалыс және мереке күндері ауыстырулармен, айлар мен тоқсандар бойынша жұмыс уақытының нормасы.', y: 'Жыл', wk: 'Жұмыс аптасы', w40: '40 сағат (бес күндік)', w36: '36 сағат', w24: '24 сағат', m: 'Ай', wd: 'Жұмыс күні', off: 'Демалыс және мереке', h: 'Сағат нормасы', q: 'тоқсан', tot: 'Жыл', hol: 'Мерекелер мен ауыстырулар', lg: 'Мереке', lo: 'Демалыс', note: 'Мереке сенбі немесе жексенбіге түссе, келесі жұмыс күні демалыс болады. Рождество (7 қаңтар) және Құрбан айттың бірінші күні ауыстырылмайды. Құрбан айт күні ҚМДБ шешімімен бір күнге жылжуы мүмкін.', MS: ['Қаңтар', 'Ақпан', 'Наурыз', 'Сәуір', 'Мамыр', 'Маусым', 'Шілде', 'Тамыз', 'Қыркүйек', 'Қазан', 'Қараша', 'Желтоқсан'], D: ['Дс', 'Сс', 'Ср', 'Бс', 'Жм', 'Сб', 'Жс'], tr: 'ауыстыру' },
+      en: { t: 'Working calendar', l: 'Working days, weekends and public holidays in Kazakhstan with day-off transfers, and working-time norms by month and quarter.', y: 'Year', wk: 'Working week', w40: '40 hours (five-day)', w36: '36 hours', w24: '24 hours', m: 'Month', wd: 'Working', off: 'Weekends and holidays', h: 'Hours norm', q: 'quarter', tot: 'Year', hol: 'Holidays and transfers', lg: 'Holiday', lo: 'Day off', note: 'If a holiday falls on a Saturday or Sunday, the next working day becomes a day off. Orthodox Christmas (7 January) and the first day of Kurban Ait are not moved. The Kurban Ait date may shift by a day by decision of the Muslim Spiritual Administration.', MS: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'], D: ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'], tr: 'transfer' }
+    });
+    const NM = pick({
+      ru: { '01-01': 'Новый год', '01-02': 'Новый год', '01-07': 'Рождество Христово', '03-08': 'Международный женский день', '03-15': 'День Конституции', '03-21': 'Наурыз мейрамы', '03-22': 'Наурыз мейрамы', '03-23': 'Наурыз мейрамы', '05-01': 'Праздник единства народа Казахстана', '05-07': 'День защитника Отечества', '05-09': 'День Победы', '07-06': 'День Столицы', '08-30': 'День Конституции', '10-25': 'День Республики', '12-16': 'День Независимости', kb: 'Курбан айт' },
+      kk: { '01-01': 'Жаңа жыл', '01-02': 'Жаңа жыл', '01-07': 'Православиелік Рождество', '03-08': 'Халықаралық әйелдер күні', '03-15': 'Конституция күні', '03-21': 'Наурыз мейрамы', '03-22': 'Наурыз мейрамы', '03-23': 'Наурыз мейрамы', '05-01': 'Қазақстан халқының бірлігі мерекесі', '05-07': 'Отан қорғаушы күні', '05-09': 'Жеңіс күні', '07-06': 'Астана күні', '08-30': 'Конституция күні', '10-25': 'Республика күні', '12-16': 'Тәуелсіздік күні', kb: 'Құрбан айт' },
+      en: { '01-01': 'New Year', '01-02': 'New Year', '01-07': 'Orthodox Christmas', '03-08': 'International Women’s Day', '03-15': 'Constitution Day', '03-21': 'Nauryz', '03-22': 'Nauryz', '03-23': 'Nauryz', '05-01': 'Unity Day of the People of Kazakhstan', '05-07': 'Defender of the Fatherland Day', '05-09': 'Victory Day', '07-06': 'Capital Day', '08-30': 'Constitution Day', '10-25': 'Republic Day', '12-16': 'Independence Day', kb: 'Kurban Ait' }
+    });
+    const cy = new Date().getFullYear(), years = [2026, 2027].concat(cy > 2027 ? [cy] : []);
+    const b = box(pane, S.t, S.l, `<div class="tm-row"><div><label class="tm-f">${S.y}</label><select data-y>${years.map(y => `<option ${y === Math.max(2027, Math.min(cy, 2027)) ? 'selected' : ''}>${y}</option>`).join('')}</select></div><div><label class="tm-f">${S.wk}</label><select data-w><option value="8">${S.w40}</option><option value="7.2">${S.w36}</option><option value="4.8">${S.w24}</option></select></div></div><div data-out></div><div class="tm-note">${S.note}</div>`);
+    const run = () => {
+      const y = +g(b, '[data-y]').value, hpd = +g(b, '[data-w]').value, H = hol(y);
+      const isHolName = d => { const k = ymd(d).slice(5); if (KURB[y] === ymd(d)) return NM.kb; return NM[k] && H.has(ymd(d)) && (k !== '08-30' || y <= 2025) && (k !== '03-15' || y >= 2027) ? NM[k] : null; };
+      const rows = [], cal = [], list = [];
+      let TW = 0, TO = 0, qw = 0, qo = 0;
+      for (let m = 0; m < 12; m++) {
+        let w = 0, o = 0; const n = new Date(y, m + 1, 0).getDate(), first = (new Date(y, m, 1).getDay() + 6) % 7;
+        let cells = '<tr>' + '<td></td>'.repeat(first);
+        for (let d = 1; d <= n; d++) {
+          const dt = new Date(y, m, d), work = isWork(dt), nm = isHolName(dt), tr = !work && !nm && dt.getDay() % 6 !== 0;
+          work ? w++ : o++;
+          if (nm) list.push([dt, nm]); else if (tr) list.push([dt, S.lo + ' (' + S.tr + ')']);
+          const st = work ? '' : nm || tr ? 'background:#fde2e2;color:#b91c1c;font-weight:700' : 'color:#dc2626';
+          cells += `<td style="text-align:center;padding:2px;${st}" ${nm ? `title="${esc(nm)}"` : ''}>${d}</td>`;
+          if ((first + d) % 7 === 0 && d < n) cells += '</tr><tr>';
+        }
+        cal.push(`<div style="min-width:200px;flex:1"><b>${S.MS[m]}</b><table style="width:100%;font-size:13px;border-collapse:collapse"><tr>${S.D.map((x, i) => `<th style="font-weight:600;color:${i > 4 ? '#dc2626' : 'var(--muted)'}">${x}</th>`).join('')}</tr>${cells}</tr></table></div>`);
+        TW += w; TO += o; qw += w; qo += o;
+        rows.push(`<tr><td>${S.MS[m]}</td><td class="r">${w}</td><td class="r">${o}</td><td class="r">${n0(w * hpd, hpd % 1 ? 1 : 0)}</td></tr>`);
+        if (m % 3 === 2) { rows.push(`<tr style="background:var(--soft,#f3f6f8)"><td><b>${(m + 1) / 3} ${S.q}</b></td><td class="r"><b>${qw}</b></td><td class="r"><b>${qo}</b></td><td class="r"><b>${n0(qw * hpd, hpd % 1 ? 1 : 0)}</b></td></tr>`); qw = qo = 0; }
+      }
+      rows.push(`<tr><td><b>${S.tot} ${y}</b></td><td class="r"><b>${TW}</b></td><td class="r"><b>${TO}</b></td><td class="r"><b>${n0(TW * hpd, hpd % 1 ? 1 : 0)}</b></td></tr>`);
+      g(b, '[data-out]').innerHTML = `<table class="tm-tbl" style="margin-top:10px"><tr><th>${S.m}</th><th class="r">${S.wd}</th><th class="r">${S.off}</th><th class="r">${S.h}</th></tr>${rows.join('')}</table>
+        <h4 style="margin:16px 0 6px">${S.hol}</h4><table class="tm-tbl">${list.map(([d, nm]) => `<tr><td>${fdate(d, { day: 'numeric', month: 'long', weekday: 'short' })}</td><td>${esc(nm)}</td></tr>`).join('')}</table>
+        <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:16px">${cal.join('')}</div>`;
+    };
+    b.addEventListener('change', run); run();
+  };
+
+  /* ---------- Взносы ИП за себя ---------- */
+  TOOL.ipself = pane => {
+    const S = pick({
+      ru: { t: 'Взносы ИП за себя', l: 'Сколько ИП платит за себя каждый месяц: ОПВ, ОПВР, СО и ВОСМС. Минимум считается от 1 МЗП, можно указать свой заявленный доход.', y: 'Год', inc: 'Заявленный доход в месяц, ₸', min: 'по минимуму (1 МЗП)', p: 'Платёж', base: 'База', rate: 'Ставка', m: 'В месяц', yr: 'За год', tot: 'Итого', opv: 'ОПВ — пенсионные взносы', opvr: 'ОПВР — работодателя в свою пользу', so: 'СО — социальные отчисления', vosms: 'ВОСМС — медстраховка', knp: 'КНП', note: 'База ОПВ и ОПВР — заявленный доход от 1 до 50 МЗП, база СО — от 1 до 7 МЗП, ВОСМС — 5% от 1,4 МЗП. Платить нужно до 25 числа следующего месяца.', mzp: 'МЗП' },
+      kk: { t: 'ЖК-ның өзі үшін жарналары', l: 'ЖК өзі үшін ай сайын не төлейді: МЗЖ, ЖМЗЖ, ӘА және МӘМСҚ жарналары. Ең азы 1 ЕТЖ-дан есептеледі, өз мәлімделген табысыңызды көрсетуге болады.', y: 'Жыл', inc: 'Айлық мәлімделген табыс, ₸', min: 'ең аз (1 ЕТЖ)', p: 'Төлем', base: 'База', rate: 'Мөлшерлеме', m: 'Айына', yr: 'Жылына', tot: 'Барлығы', opv: 'МЗЖ — зейнетақы жарналары', opvr: 'ЖМЗЖ — жұмыс берушінің өз пайдасына', so: 'ӘА — әлеуметтік аударымдар', vosms: 'МӘМСҚ жарналары', knp: 'ТМК', note: 'МЗЖ мен ЖМЗЖ базасы — 1-ден 50 ЕТЖ-ға дейінгі мәлімделген табыс, ӘА базасы — 1-ден 7 ЕТЖ-ға дейін, МӘМСҚ — 1,4 ЕТЖ-ның 5%. Келесі айдың 25-іне дейін төлеу керек.', mzp: 'ЕТЖ' },
+      en: { t: 'Sole trader contributions for oneself', l: 'What a sole trader pays for themselves each month: OPV, OPVR, SO and VOSMS. The minimum uses 1 minimum wage; you can enter your own declared income.', y: 'Year', inc: 'Declared monthly income, ₸', min: 'minimum (1 minimum wage)', p: 'Payment', base: 'Base', rate: 'Rate', m: 'Per month', yr: 'Per year', tot: 'Total', opv: 'OPV — pension contributions', opvr: 'OPVR — employer pension contributions for oneself', so: 'SO — social contributions', vosms: 'VOSMS — health insurance', knp: 'KNP', note: 'The OPV and OPVR base is declared income from 1 to 50 minimum wages, the SO base is 1 to 7 minimum wages, VOSMS is 5% of 1.4 minimum wages. Pay by the 25th of the following month.', mzp: 'min. wage' }
+    });
+    const b = box(pane, S.t, S.l, `<div class="tm-row"><div><label class="tm-f">${S.y}</label><select data-y><option>2027</option><option>2026</option></select></div><div><label class="tm-f">${S.inc}</label><input data-i inputmode="decimal" placeholder="${S.min}"></div></div><div data-out></div><div class="tm-note">${S.note}</div>`);
+    const run = () => {
+      const I = IDX[g(b, '[data-y]').value], mzp = I.mzp, inc = val(g(b, '[data-i]')) || mzp;
+      const cl = (x, lo, hi) => Math.min(Math.max(x, lo * mzp), hi * mzp);
+      const R = [[S.opv, cl(inc, 1, 50), 0.10, '010'], [S.opvr, cl(inc, 1, 50), I.opvr, ''], [S.so, cl(inc, 1, 7), 0.05, '012'], [S.vosms, 1.4 * mzp, 0.05, '122']];
+      let t = 0;
+      const rows = R.map(([n, base, r, k]) => { const v = Math.round(base * r); t += v; return `<tr><td>${n}${k ? `<br><span style="color:var(--muted);font-size:13px">${S.knp} ${k}</span>` : ''}</td><td class="r">${n0(base)} ₸</td><td class="r">${n0(r * 100, r * 100 % 1 ? 1 : 0)}%</td><td class="r"><b>${n0(v)} ₸</b></td><td class="r">${n0(v * 12)} ₸</td></tr>`; }).join('');
+      g(b, '[data-out]').innerHTML = `<table class="tm-tbl" style="margin-top:10px"><tr><th>${S.p}</th><th class="r">${S.base}</th><th class="r">${S.rate}</th><th class="r">${S.m}</th><th class="r">${S.yr}</th></tr>${rows}<tr><td><b>${S.tot}</b></td><td></td><td></td><td class="r"><b>${n0(t)} ₸</b></td><td class="r"><b>${n0(t * 12)} ₸</b></td></tr></table><div class="tm-note">${S.mzp} ${g(b, '[data-y]').value}: ${n0(mzp)} ₸</div>`;
+    };
+    b.addEventListener('input', run); b.addEventListener('change', run); run();
+  };
+
+  /* ---------- Пеня ---------- */
+  TOOL.penya = pane => {
+    const S = pick({
+      ru: { t: 'Калькулятор пени', l: 'Пеня за просрочку налогов и соцплатежей — 1,25 базовой ставки Нацбанка за каждый день. Также можно посчитать неустойку по договору.', k: 'Что считаем', tx: 'Пеня по налогам и платежам в бюджет', ct: 'Неустойка по договору', sum: 'Сумма долга, ₸', from: 'Срок уплаты был', to: 'Дата оплаты', br: 'Базовая ставка НБ РК, %', cr: 'Неустойка, % в день', cap: 'Не больше, % от долга (0 — без предела)', days: 'Дней просрочки', rate: 'Ставка пени в день', res: 'Пеня', tot: 'Долг вместе с пеней', bad: 'Дата оплаты должна быть позже срока уплаты.', note: 'Пеня начисляется со дня, следующего за сроком уплаты, по день оплаты включительно. Если базовая ставка за период менялась, посчитайте каждый отрезок отдельно по своей ставке. Базовая ставка с конца октября 2026 года — 15,75%.', ntc: 'Размер неустойки задаёт договор. Суд может уменьшить явно завышенную неустойку.' },
+      kk: { t: 'Өсімпұл калькуляторы', l: 'Салықтар мен әлеуметтік төлемдерді кешіктіргені үшін өсімпұл — әр күнге Ұлттық банктің базалық мөлшерлемесінің 1,25 еселенген мөлшері. Шарт бойынша тұрақсыздық айыбын да есептеуге болады.', k: 'Нені есептейміз', tx: 'Салықтар мен бюджетке төлемдер бойынша өсімпұл', ct: 'Шарт бойынша тұрақсыздық айыбы', sum: 'Берешек сомасы, ₸', from: 'Төлеу мерзімі', to: 'Төлеген күн', br: 'ҚР ҰБ базалық мөлшерлемесі, %', cr: 'Тұрақсыздық айыбы, күніне %', cap: 'Берешектің %-нан аспайды (0 — шексіз)', days: 'Кешіктірілген күн', rate: 'Күнделікті өсімпұл мөлшерлемесі', res: 'Өсімпұл', tot: 'Берешек өсімпұлмен бірге', bad: 'Төлеген күн төлеу мерзімінен кейін болуы керек.', note: 'Өсімпұл төлеу мерзімінен кейінгі күннен бастап төлеген күнді қоса алғанда есептеледі. Кезең ішінде базалық мөлшерлеме өзгерсе, әр бөлікті өз мөлшерлемесімен бөлек есептеңіз. 2026 жылғы қазанның соңынан базалық мөлшерлеме — 15,75%.', ntc: 'Тұрақсыздық айыбының мөлшерін шарт белгілейді. Сот тым жоғары айыпты азайта алады.' },
+      en: { t: 'Late payment penalty calculator', l: 'The penalty for late taxes and social payments is 1.25 times the National Bank base rate for each day. You can also work out a contractual penalty.', k: 'What to calculate', tx: 'Penalty on taxes and budget payments', ct: 'Contractual penalty', sum: 'Amount owed, ₸', from: 'Payment was due', to: 'Payment date', br: 'NBK base rate, %', cr: 'Penalty, % per day', cap: 'No more than, % of the debt (0 — no cap)', days: 'Days overdue', rate: 'Daily penalty rate', res: 'Penalty', tot: 'Debt with penalty', bad: 'The payment date must be after the due date.', note: 'The penalty accrues from the day after the due date up to and including the payment date. If the base rate changed during the period, calculate each part separately at its own rate. The base rate since late October 2026 is 15.75%.', ntc: 'The contract sets the penalty amount. A court may reduce a clearly excessive penalty.' }
+    });
+    const t0 = new Date(Date.now() + 5 * 3600e3), iso = d => d.toISOString().slice(0, 10), a0 = new Date(t0); a0.setDate(a0.getDate() - 30);
+    const b = box(pane, S.t, S.l, `<div class="tm-row"><div><label class="tm-f">${S.k}</label><select data-k><option value="t">${S.tx}</option><option value="c">${S.ct}</option></select></div><div><label class="tm-f">${S.sum}</label><input data-s inputmode="decimal" value="100 000"></div></div>
+      <div class="tm-row"><div><label class="tm-f">${S.from}</label><input type="date" data-a value="${iso(a0)}"></div><div><label class="tm-f">${S.to}</label><input type="date" data-b value="${iso(t0)}"></div></div>
+      <div class="tm-row" data-rt><div><label class="tm-f">${S.br}</label><input data-br inputmode="decimal" value="15,75"></div></div>
+      <div class="tm-row" data-rc style="display:none"><div><label class="tm-f">${S.cr}</label><input data-cr inputmode="decimal" value="0,1"></div><div><label class="tm-f">${S.cap}</label><input data-cap inputmode="decimal" value="10"></div></div><div data-out></div><div class="tm-note" data-n></div>`);
+    const run = () => {
+      const c = g(b, '[data-k]').value === 'c', out = g(b, '[data-out]');
+      g(b, '[data-rt]').style.display = c ? 'none' : ''; g(b, '[data-rc]').style.display = c ? '' : 'none'; g(b, '[data-n]').textContent = c ? S.ntc : S.note;
+      const s = val(g(b, '[data-s]')) || 0, a = new Date(g(b, '[data-a]').value + 'T00:00:00'), z = new Date(g(b, '[data-b]').value + 'T00:00:00');
+      if (isNaN(a) || isNaN(z) || !(s > 0)) { out.innerHTML = ''; return; }
+      if (z <= a) { T.msg(out, S.bad, 'bad'); return; }
+      const days = Math.round((z - a) / 864e5);
+      const r = c ? (val(g(b, '[data-cr]')) || 0) / 100 : (val(g(b, '[data-br]')) || 0) * 1.25 / 100 / 365;
+      let p = s * r * days; const cap = val(g(b, '[data-cap]')) || 0; if (c && cap > 0) p = Math.min(p, s * cap / 100);
+      const row = (l, v) => `<tr><td>${l}</td><td class="r">${v}</td></tr>`;
+      out.innerHTML = `<table class="tm-tbl" style="margin-top:10px">${row(S.days, '<b>' + days + '</b>')}${row(S.rate, n0(r * 100, 5) + '%')}${row(S.res, '<b>' + n0(p, 2) + ' ₸</b>')}${row(S.tot, n0(s + p, 2) + ' ₸')}</table>`;
+    };
+    b.addEventListener('input', run); b.addEventListener('change', run); run();
+  };
+
   T.kz = function (c, sub, opts = {}) {
     T.css('/assets/mod/mod.css');
     c.innerHTML = '';
