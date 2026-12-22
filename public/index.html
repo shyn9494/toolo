@@ -303,8 +303,11 @@
 <script src="/assets/mod/core.js"></script>
 <script>
 /* ---------- constants (edit here when laws change) ---------- */
-const MRP = 4325;     // 2026 (Закон РК № 239-VIII)
-const MZP = 85000;    // 2026 (не изменился с 2024)
+/* МРП и МЗП текущего года: с 01.01.2027 — 4 693 ₸ и 110 000 ₸ (закон о бюджете на 2027–2029 годы) */
+const ZPY={2026:{MRP:4325,MZP:85000,R:0.035,RL:'3,5%'},2027:{MRP:4693,MZP:110000,R:0.045,RL:'4,5%'}};
+const ZP_DEF=Date.now()>=Date.parse('2027-01-01T00:00:00+05:00')?'2027':'2026';
+const MRP = ZPY[ZP_DEF].MRP;
+const MZP = ZPY[ZP_DEF].MZP;
 const NDS = 16;       // % базовая ставка с 01.01.2026 (новый НК, Закон № 214-VIII). Льготные: 5% медикаменты, 10% печать
 const DED_MRP = 30;   // базовый вычет ИПН 2026: 30 МРП (было 14)
 const IPN_HI_YEAR_MRP = 8500; // порог ставки ИПН 15% — годовой доход свыше 8500 МРП
@@ -413,8 +416,8 @@ function renderHome(c){
      </div>
      <div class="h-kpi" aria-live="polite">
        <h2>Показатели на сегодня</h2>
-       <div class="r"><span>МРП 2026</span><b>${MRP.toLocaleString('ru-RU')} ₸</b></div>
-       <div class="r"><span>МЗП 2026</span><b>${MZP.toLocaleString('ru-RU')} ₸</b></div>
+       <div class="r"><span>МРП ${ZP_DEF}</span><b>${MRP.toLocaleString('ru-RU')} ₸</b></div>
+       <div class="r"><span>МЗП ${ZP_DEF}</span><b>${MZP.toLocaleString('ru-RU')} ₸</b></div>
        <div class="r"><span>USD · Нацбанк</span><b id="cUSD">…</b></div>
        <div class="r"><span>EUR · Нацбанк</span><b id="cEUR">…</b></div>
        <div class="r"><span>RUB · 100</span><b id="cRUB">…</b></div>
@@ -485,16 +488,16 @@ function renderCalc(c,sub){
 function calcTab(t){
   const b=$('#calcBody');
   if(t==='zp'){
-    b.innerHTML=`<div class="box"><h3>Зарплата: из «грязной» в «чистую» (2026)</h3>
+    b.innerHTML=`<div class="box"><h3>Зарплата: из «грязной» в «чистую»</h3>
       <label class="f">Оклад начисленный (gross), ₸</label><input id="zpG" type="number" value="300000" oninput="calcZP()">
-      <div class="row">
+      <div class="row"><div><label class="f">Год расчёта</label><select id="zpY" onchange="calcZP()"><option value="2027"${ZP_DEF==='2027'?' selected':''}>2027 — с 1 января</option><option value="2026"${ZP_DEF==='2026'?' selected':''}>2026</option></select></div>
         <div><label class="f">Применить вычет 30 МРП</label><select id="zpDed" onchange="calcZP()"><option value="30">Да — резидент, осн. место (30 МРП)</option><option value="14">Пенсионер (14 МРП)</option><option value="0">Без вычета</option></select></div>
         <div><label class="f">Режим работодателя</label><select id="zpMode" onchange="calcZP()"><option value="our">ОУР (общий)</option><option value="simple">Упрощёнка</option></select></div>
       </div>
       <button class="btn" onclick="calcZP()">Рассчитать</button>
       <div id="zpRes"></div>
       <div class="note" style="margin-top:12px">📄 <a href="/kalkulyator-zarplaty" style="color:var(--accent)">Подробная статья: как считается зарплата в Казахстане →</a></div>
-      <div class="note">2026: ОПВ 10%, ВОСМС 2%, ИПН 10% (15% с годового дохода свыше 8500 МРП), базовый вычет 30 МРП = ${(DED_MRP*MRP).toLocaleString('ru-RU')} ₸. Работодатель сверху: ОПВР 3,5%, СО 5%, ОСМС 3%, СН 6%.</div></div>`;
+      <div class="note" id="zpNote"></div></div>`;
   }else if(t==='credit'){
     b.innerHTML=`<div class="box"><h3>Кредит (аннуитет)</h3>
       <label class="f">Сумма кредита, ₸</label><input id="crS" type="number" value="1000000">
@@ -522,7 +525,8 @@ function calcTab(t){
       <label class="f">Ставка</label><select id="ndsR" onchange="calcNDS()">
         <option value="16">16% — базовая (с 01.01.2026)</option>
         <option value="10">10% — печатные издания</option>
-        <option value="5">5% — медикаменты и медуслуги</option>
+        <option value="10">10% — медикаменты и медуслуги (с 2027)</option>
+          <option value="5">5% — медикаменты и медуслуги (2026)</option>
         <option value="0">0% — экспорт</option>
         <option value="12">12% — старая ставка (до 2026)</option>
       </select>
@@ -574,6 +578,7 @@ function calcZP(){
   const dedMrp=+($('#zpDed')?$('#zpDed').value:30);
   const mode=$('#zpMode')?$('#zpMode').value:'our';
   const pensioner=dedMrp===14;
+  const yr=$('#zpY')?$('#zpY').value:ZP_DEF, P=ZPY[yr], MRP=P.MRP, MZP=P.MZP;
   const capOPV=50*MZP, capVO=20*MZP;
   const opvS=pensioner?0:Math.min(g,capOPV)*0.10;
   const voS =pensioner?0:Math.min(g,capVO)*0.02;
@@ -585,7 +590,7 @@ function calcZP(){
   // работодатель сверху
   let opvr=0,so=0,osms=0,sn=0;
   if(!pensioner){
-    opvr=Math.min(g,capOPV)*0.035;
+    opvr=Math.min(Math.max(g,MZP),capOPV)*P.R;
     const soBase=Math.min(Math.max(g-opvS,MZP),7*MZP); so=soBase*0.05;
     osms=Math.min(g,10*MZP)*0.03;
     if(mode==='our'){ const snBase=Math.max(g-opvS-voS,14*MRP); sn=snBase*0.06; }
@@ -599,12 +604,13 @@ function calcZP(){
     <tr><td><b>На руки</b></td><td style="text-align:right"><b class="big">${fmt(net)} ₸</b></td></tr>
   </table>
   <div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:.3px;margin:14px 0 4px">Платит работодатель сверх оклада</div><table>
-    <tr><td>ОПВР 3,5%</td><td style="text-align:right">${fmt(opvr)} ₸</td></tr>
+    <tr><td>ОПВР ${P.RL}</td><td style="text-align:right">${fmt(opvr)} ₸</td></tr>
     <tr><td>СО 5%</td><td style="text-align:right">${fmt(so)} ₸</td></tr>
     <tr><td>ОСМС 3%</td><td style="text-align:right">${fmt(osms)} ₸</td></tr>
     <tr><td>СН ${mode==='our'?'6%':'(упрощёнка — 0)'}</td><td style="text-align:right">${fmt(sn)} ₸</td></tr>
     <tr><td><b>Стоимость сотрудника</b></td><td style="text-align:right"><b>${fmt(cost)} ₸</b></td></tr>
   </table></div>${hi}`;
+  const nt=$('#zpNote'); if(nt) nt.textContent=yr==='2027'?`2027: ОПВ 10%, ВОСМС 2%, ИПН 10% (15% с годового дохода свыше 8500 МРП), базовый вычет 30 МРП = ${(30*MRP).toLocaleString('ru-RU')} ₸. Работодатель сверху: ОПВР 4,5%, СО 5%, ОСМС 3%, СН 6%.`:`2026: ОПВ 10%, ВОСМС 2%, ИПН 10% (15% с годового дохода свыше 8500 МРП), базовый вычет 30 МРП = ${(30*MRP).toLocaleString('ru-RU')} ₸. Работодатель сверху: ОПВР 3,5%, СО 5%, ОСМС 3%, СН 6%.`;
 }
 function calcCredit(){
   const S=+$('#crS').value, r=(+$('#crR').value)/12/100, n=+$('#crN').value;

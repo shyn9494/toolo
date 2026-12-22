@@ -3,15 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Жалақы калькуляторы 2026 Қазақстан — қолға тиетін сома онлайн | toolo</title>
-<meta name="description" content="Қазақстанға арналған жалақы калькуляторы 2026: жаңа Салық кодексі бойынша айлықақыдан қолға тиетін сома. МЗЖ 10%, МӘМС 2%, 30 АЕК шегерімімен ЖТС, жұмыс беруші шығыстары.">
+<title>Жалақы калькуляторы 2027 және 2026 — қолға тиетін сома | toolo</title>
+<meta name="description" content="Қазақстанға арналған жалақы калькуляторы 2027 және 2026: жаңа Салық кодексі бойынша айлықақыдан қолға тиетін сома. МЗЖ 10%, МӘМС 2%, 30 АЕК шегерімімен ЖТС, жұмыс беруші шығыстары.">
 <meta name="claude:search" content="SEO-страница калькулятора зарплаты для Казахстана 2026: онлайн-инструмент расчёта чистой зарплаты из оклада с удержаниями ОПВ, ВОСМС, ИПН и вычетом 30 МРП, плюс стоимость сотрудника для работодателя. Лендинг портала toolo.">
 <link rel="alternate" hreflang="ru" href="https://toolo-kz.pages.dev/kalkulyator-zarplaty/">
 <link rel="alternate" hreflang="kk" href="https://toolo-kz.pages.dev/kk/kalkulyator-zarplaty/">
 <link rel="alternate" hreflang="en" href="https://toolo-kz.pages.dev/en/kalkulyator-zarplaty/">
 <link rel="alternate" hreflang="x-default" href="https://toolo-kz.pages.dev/kalkulyator-zarplaty/">
 <link rel="canonical" href="https://toolo-kz.pages.dev/kk/kalkulyator-zarplaty/">
-<meta property="og:title" content="Жалақы калькуляторы 2026 Қазақстан — қолға тиетін сома онлайн | toolo">
+<meta property="og:title" content="Жалақы калькуляторы 2027 және 2026 — қолға тиетін сома | toolo">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://toolo-kz.pages.dev/kk/kalkulyator-zarplaty/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -48,7 +48,7 @@
 <script src="/assets/hit.js" defer></script>
 <meta property="og:site_name" content="toolo">
 <meta property="og:locale" content="kk_KZ">
-<meta property="og:description" content="Қазақстанға арналған жалақы калькуляторы 2026: жаңа Салық кодексі бойынша айлықақыдан қолға тиетін сома. МЗЖ 10%, МӘМС 2%, 30 АЕК шегерімімен ЖТС, жұмыс беруші шығыстары.">
+<meta property="og:description" content="Қазақстанға арналған жалақы калькуляторы 2027 және 2026: жаңа Салық кодексі бойынша айлықақыдан қолға тиетін сома. МЗЖ 10%, МӘМС 2%, 30 АЕК шегерімімен ЖТС, жұмыс беруші шығыстары.">
 <meta property="og:image" content="https://toolo-kz.pages.dev/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -61,13 +61,19 @@
 <div class="wrap">
   <nav class="crumb"><a href="/kk/">Басты бет</a> / Салықтар / Жалақы калькуляторы</nav>
   <span class="badge">2026 жылғы Салық кодексі бойынша жаңартылды</span>
-  <h1>Жалақы калькуляторы Қазақстан 2026 (қолға тиетін сома)</h1>
+  <h1>Жалақы калькуляторы Қазақстан 2027 және 2026 (қолға тиетін сома)</h1>
   <p class="lead">2026 жылғы жаңа Салық кодексі бойынша айлықақыдан қолға тиетін соманы есептеңіз: МЗЖ, МӘМС жарналары, <b>30 АЕК</b> базалық шегерімімен ЖТС, сондай-ақ жұмыс беруші үшін қызметкердің толық құны.</p>
 
+  <p class="lead" style="font-size:15px">2027 жылғы 1 қаңтардан: АЕК 4 693 ₸, ЕТЖ 110 000 ₸, 30 АЕК базалық шегерім = 140 790 ₸, жұмыс берушінің ЖМЗЖ 4,5%. Калькуляторда жылды таңдаңыз.</p>
   <div class="tool">
     <label for="g">Оклад начисленный (gross), ₸</label>
     <input id="g" type="number" value="300000" inputmode="decimal" oninput="calc()">
     <div class="row" style="margin-top:12px">
+      <div><label for="yr">Год расчёта</label>
+        <select id="yr" onchange="calc()">
+          <option value="2027">2027 — с 1 января</option>
+          <option value="2026">2026</option>
+        </select></div>
       <div><label for="ded">Вычет</label>
         <select id="ded" onchange="calc()">
           <option value="30">30 МРП — резидент, осн. место</option>
@@ -177,13 +183,17 @@
   <footer>© 2026 toolo. Барлық құқықтар қорғалған. · <a href="/kk/o-proekte">Жоба туралы</a> · <a href="/kk/politika-konfidencialnosti">Құпиялық саясаты</a> · <a href="/kk/usloviya-ispolzovaniya">Пайдалану шарттары</a></footer>
 </div>
 <script>
-const MRP=4325, MZP=85000, HIY=8500;
+const ZPY={2026:{MRP:4325,MZP:85000,R:0.035,RL:'3,5%'},2027:{MRP:4693,MZP:110000,R:0.045,RL:'4,5%'}};
+const ZP_DEF=Date.now()>=Date.parse('2027-01-01T00:00:00+05:00')?'2027':'2026';
+const HIY=8500;
+document.getElementById('yr').value=ZP_DEF;
 function fmt(n){return isFinite(n)?n.toLocaleString('ru-RU',{maximumFractionDigits:2}):'—';}
 function calc(){
   const g=+document.getElementById('g').value||0;
   const dedMrp=+document.getElementById('ded').value;
   const mode=document.getElementById('mode').value;
   const pensioner=dedMrp===14;
+  const P=ZPY[document.getElementById('yr').value], MRP=P.MRP, MZP=P.MZP;
   const capOPV=50*MZP, capVO=20*MZP;
   const opvS=pensioner?0:Math.min(g,capOPV)*0.10;
   const voS =pensioner?0:Math.min(g,capVO)*0.02;
@@ -193,7 +203,7 @@ function calc(){
   const net=g-opvS-voS-ipnS;
   let opvr=0,so=0,osms=0,sn=0;
   if(!pensioner){
-    opvr=Math.min(g,capOPV)*0.035;
+    opvr=Math.min(Math.max(g,MZP),capOPV)*P.R;
     const soBase=Math.min(Math.max(g-opvS,MZP),7*MZP); so=soBase*0.05;
     osms=Math.min(g,10*MZP)*0.03;
     if(mode==='our'){const snBase=Math.max(g-opvS-voS,14*MRP); sn=snBase*0.06;}
@@ -205,7 +215,7 @@ function calc(){
     <tr><td>ИПН ${base>hiM?'10/15%':'10%'} (вычет ${dedMrp} МРП)</td><td style="text-align:right">−${fmt(ipnS)} ₸</td></tr>
     <tr><td><b>На руки</b></td><td style="text-align:right"><b style="font-size:19px">${fmt(net)} ₸</b></td></tr></table>
     <div class="cap" style="margin-top:12px">Платит работодатель сверх оклада</div><table>
-    <tr><td>ОПВР 3,5%</td><td style="text-align:right">${fmt(opvr)} ₸</td></tr>
+    <tr><td>ОПВР ${P.RL}</td><td style="text-align:right">${fmt(opvr)} ₸</td></tr>
     <tr><td>СО 5%</td><td style="text-align:right">${fmt(so)} ₸</td></tr>
     <tr><td>ОСМС 3%</td><td style="text-align:right">${fmt(osms)} ₸</td></tr>
     <tr><td>СН ${mode==='our'?'6%':'(упрощёнка — 0)'}</td><td style="text-align:right">${fmt(sn)} ₸</td></tr>
