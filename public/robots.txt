@@ -3,3 +3,4 @@ Disallow: /statistika/
 Allow: /
 
 Sitemap: https://toolo-kz.pages.dev/sitemap.xml
+Sitemap: https://toolo-kz.pages.dev/sitemap-toolo.xml

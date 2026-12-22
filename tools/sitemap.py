@@ -22,4 +22,6 @@ for slug in pages:
         out.append(f'  <url><loc>{url(l)}</loc><lastmod>{lm.get(slug, "2026-12-16")}</lastmod>{alt}</url>'); n += 1
 out.append('</urlset>')
 open(P + 'sitemap.xml', 'w', encoding='utf-8').write('\n'.join(out) + '\n')
+# копия под другим именем: Google Search Console кэширует старый статус «Не получено» по прежнему адресу
+open(P + 'sitemap-toolo.xml', 'w', encoding='utf-8').write('\n'.join(out) + '\n')
 print(n, 'адресов в карте сайта')
