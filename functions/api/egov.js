@@ -15,7 +15,12 @@ const ALLOWED = new Set([
   'darmensiz_boryshkerlerdin_tizi3', // несостоятельные должники / банкроты (КГД)
   '01102016_zhylgy_kezenine_tuy',    // долги по таможенным платежам и налогам > 4 мес. (КГД)
   'gosudarstvenniy_reestr_lekarst',  // госреестр лекарственных средств
-  'advokattar_tizimi14'              // список адвокатов
+  'advokattar_tizimi14',             // список адвокатов
+  'areketsiz_dep_tanylgandardan_s',  // бездействующие налогоплательщики (КГД)
+  'tirkeu_zharamsyz_dep_tanylgan_',  // регистрация признана недействительной (КГД)
+  'zandy_meken-zhaiy_boiynsha_zho',  // отсутствуют по юридическому адресу (КГД)
+  '01102016_zhylgy_zhagdaiga_sa',    // налоговые должники: ИП, нотариусы, ЧСИ, адвокаты > 10 МРП (КГД)
+  '01102016_zhylgy_zhagdaiga_sa1'    // налоговые должники: юрлица > 150 МРП (КГД)
 ]);
 const MAX_SIZE = 50;
 const CORS = {
@@ -41,7 +46,12 @@ const KNOWN = {
   darmensiz_boryshkerlerdin_tizi3: 154,
   '01102016_zhylgy_kezenine_tuy': 69,
   gosudarstvenniy_reestr_lekarst: 73,
-  advokattar_tizimi14: 15
+  advokattar_tizimi14: 15,
+  areketsiz_dep_tanylgandardan_s: 93,
+  tirkeu_zharamsyz_dep_tanylgan_: 85,
+  'zandy_meken-zhaiy_boiynsha_zho': 122,
+  '01102016_zhylgy_zhagdaiga_sa': 53,
+  '01102016_zhylgy_zhagdaiga_sa1': 91
 };
 const BROWSER_HEADERS = {
   'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36',

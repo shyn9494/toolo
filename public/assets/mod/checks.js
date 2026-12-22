@@ -151,6 +151,49 @@
     calc();
   };
 
+  /* ---------- Проверка контрагента: все реестры КГД и юрлиц одним запросом ---------- */
+  TOOL.kontr = pane => {
+    const LG = window.TOOLO_LANG || 'ru';
+    const S = ({
+      ru: { t: 'Проверка контрагента по БИН или ИИН', l: 'Одним запросом проверяем компанию или ИП по 8 официальным реестрам data.egov.kz: от статуса регистрации до лжепредприятий и налоговых долгов.', ph: '12 цифр БИН или ИИН', go: 'Проверить', bad: 'Введите 12 цифр БИН или ИИН.', wait: 'Проверяем реестры…', sum: 'Итог проверки', ok: 'Не найден ни в одном списке риска. Это хороший знак, но не гарантия: проверьте и договор, и полномочия подписанта.', risk: 'Найден в списках риска: {n}. Перед сделкой разберитесь, в чём причина.', err: 'Часть реестров не ответила — повторите проверку позже.', found: 'есть', none: 'нет', fail: 'нет ответа', reg: 'Регистрация (Минюст)' ,
+        L: { gbd_ul: 'Юрлицо в реестре Минюста', darmensiz_boryshkerlerdin_tizi3: 'Банкроты и несостоятельные должники', '01102016_zhylgy_kezenine_tuy': 'Долги по таможенным платежам', '01102016_zhylgy_zhagdaiga_sa': 'Налоговый долг ИП, нотариуса, ЧСИ, адвоката (> 10 МРП)', '01102016_zhylgy_zhagdaiga_sa1': 'Налоговый долг юрлица (> 150 МРП)', areketsiz_dep_tanylgandardan_s: 'Бездействующие налогоплательщики', tirkeu_zharamsyz_dep_tanylgan_: 'Регистрация признана недействительной', 'zandy_meken-zhaiy_boiynsha_zho': 'Нет по юридическому адресу' } },
+      kk: { t: 'Контрагентті БСН немесе ЖСН бойынша тексеру', l: 'Бір сұраумен компанияны немесе ЖК-ны data.egov.kz-тің 8 ресми тізілімі бойынша тексереміз: тіркеу мәртебесінен жалған кәсіпорындар мен салық берешегіне дейін.', ph: 'БСН немесе ЖСН 12 цифры', go: 'Тексеру', bad: 'БСН немесе ЖСН-нің 12 цифрын енгізіңіз.', wait: 'Тізілімдерді тексеріп жатырмыз…', sum: 'Тексеру қорытындысы', ok: 'Бірде-бір тәуекел тізімінде табылмады. Бұл жақсы белгі, бірақ кепілдік емес: шартты да, қол қоюшының өкілеттігін де тексеріңіз.', risk: 'Тәуекел тізімдерінде табылды: {n}. Мәміле алдында себебін анықтаңыз.', err: 'Кейбір тізілімдер жауап бермеді — кейінірек қайта тексеріңіз.', found: 'бар', none: 'жоқ', fail: 'жауап жоқ', reg: 'Тіркеу (Әділет министрлігі)',
+        L: { gbd_ul: 'Әділет министрлігінің тізіліміндегі заңды тұлға', darmensiz_boryshkerlerdin_tizi3: 'Банкроттар және дәрменсіз борышкерлер', '01102016_zhylgy_kezenine_tuy': 'Кедендік төлемдер бойынша берешек', '01102016_zhylgy_zhagdaiga_sa': 'ЖК, нотариус, ЖСО, адвокаттың салық берешегі (> 10 АЕК)', '01102016_zhylgy_zhagdaiga_sa1': 'Заңды тұлғаның салық берешегі (> 150 АЕК)', areketsiz_dep_tanylgandardan_s: 'Әрекетсіз салық төлеушілер', tirkeu_zharamsyz_dep_tanylgan_: 'Тіркеуі жарамсыз деп танылғандар', 'zandy_meken-zhaiy_boiynsha_zho': 'Заңды мекенжайы бойынша жоқ' } },
+      en: { t: 'Counterparty check by BIN or IIN', l: 'One request checks a company or sole trader against 8 official data.egov.kz registers: from registration status to sham companies and tax debts.', ph: '12-digit BIN or IIN', go: 'Check', bad: 'Enter the 12 digits of a BIN or IIN.', wait: 'Checking the registers…', sum: 'Check result', ok: 'Not found in any risk list. A good sign, but not a guarantee: check the contract and the signatory’s authority too.', risk: 'Found in risk lists: {n}. Find out why before the deal.', err: 'Some registers did not respond — repeat the check later.', found: 'yes', none: 'no', fail: 'no response', reg: 'Registration (Ministry of Justice)',
+        L: { gbd_ul: 'Legal entity in the Ministry of Justice register', darmensiz_boryshkerlerdin_tizi3: 'Bankrupt and insolvent debtors', '01102016_zhylgy_kezenine_tuy': 'Customs payment debts', '01102016_zhylgy_zhagdaiga_sa': 'Tax debt of a sole trader, notary, bailiff, lawyer (> 10 MCI)', '01102016_zhylgy_zhagdaiga_sa1': 'Tax debt of a legal entity (> 150 MCI)', areketsiz_dep_tanylgandardan_s: 'Inactive taxpayers', tirkeu_zharamsyz_dep_tanylgan_: 'Registration declared invalid', 'zandy_meken-zhaiy_boiynsha_zho': 'Absent at the legal address' } }
+    })[LG] || null;
+    const RISK = ['darmensiz_boryshkerlerdin_tizi3', 'tirkeu_zharamsyz_dep_tanylgan_', 'areketsiz_dep_tanylgandardan_s', 'zandy_meken-zhaiy_boiynsha_zho', '01102016_zhylgy_zhagdaiga_sa1', '01102016_zhylgy_zhagdaiga_sa', '01102016_zhylgy_kezenine_tuy'];
+    const b = box(pane, S.t, S.l, `<div class="tm-row"><div style="flex:3"><input data-q inputmode="numeric" maxlength="14" placeholder="${S.ph}"></div><div style="display:flex;align-items:end"><button type="button" class="tm-btn" data-go style="width:100%">${S.go}</button></div></div><div data-sum></div><div data-list></div>`);
+    const run = async () => {
+      const q = g(b, '[data-q]').value.replace(/\D/g, ''), sum = g(b, '[data-sum]'), list = g(b, '[data-list]');
+      if (q.length !== 12) { T.msg(sum, S.bad, 'bad'); list.innerHTML = ''; return; }
+      try { history.replaceState(null, '', '?q=' + q); } catch (e) {}
+      if (typeof tgetJSON !== 'function') await T.load('/assets/egov.js');
+      const all = ['gbd_ul'].concat(RISK);
+      T.msg(sum, S.wait);
+      list.innerHTML = all.map(ds => `<details class="tm-acc" data-ds="${ds}" style="border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0"><summary style="cursor:pointer;display:flex;justify-content:space-between;gap:10px"><b>${S.L[ds]}</b><span data-st>…</span></summary><div data-body style="margin-top:8px"></div></details>`).join('');
+      const res = await Promise.all(all.map(async ds => {
+        const el = list.querySelector(`[data-ds="${ds}"]`), st = g(el, '[data-st]'), body = g(el, '[data-body]');
+        const src = { size: 20, query: { match: ds === 'gbd_ul' ? { bin: q } : { _all: q } } };
+        const d = await tgetJSON('/api/egov?ds=' + encodeURIComponent(ds) + '&v=latest&meta=1&source=' + encodeURIComponent(JSON.stringify(src)));
+        const items = d && !d.error ? (Array.isArray(d) ? d : d.items || []) : null;
+        const hit = items ? items.filter(r => JSON.stringify(r).includes(q)) : null;
+        const risky = ds !== 'gbd_ul';
+        if (hit === null) { st.innerHTML = `<span style="color:var(--muted)">${S.fail}</span>`; }
+        else if (hit.length) { st.innerHTML = risky ? `<b style="color:var(--bad,#b91c1c)">⚠️ ${S.found}</b>` : `<b style="color:var(--ok,#15803d)">✓ ${S.found}</b>`; if (risky) el.open = true; }
+        else st.innerHTML = risky ? `<span style="color:var(--ok,#15803d)">✓ ${S.none}</span>` : `<span style="color:var(--muted)">${S.none}</span>`;
+        if (d) { const dd = Array.isArray(d) ? hit : Object.assign({}, d, { items: hit || [] }); tRenderEgov(dd, body, { ds, empty: '—' }); }
+        return { ds, n: hit === null ? -1 : hit.length };
+      }));
+      const bad = res.filter(r => r.ds !== 'gbd_ul' && r.n > 0).length, err = res.some(r => r.n < 0);
+      sum.innerHTML = `<div class="tm-msg ${bad ? 'bad' : err ? 'warn' : 'ok'}"><b>${S.sum}:</b> ${bad ? S.risk.replace('{n}', bad) : S.ok}${err ? '<br>' + S.err : ''}</div>`;
+    };
+    g(b, '[data-go]').onclick = run;
+    g(b, '[data-q]').addEventListener('keydown', e => e.key === 'Enter' && run());
+    const q0 = new URLSearchParams(location.search).get('q');
+    if (q0) { g(b, '[data-q]').value = q0.slice(0, 14); run(); }
+  };
+
   TOOL.gov = pane => {
     box(pane, 'Госуслуги и официальные сервисы', 'Прямые ссылки на государственные порталы для проверок, справок и записи.', links([
       ['https://egov.kz', 'eGov — электронное правительство', 'Справки, документы, запись в ЦОН и госуслуги онлайн', 'egov.kz'],
