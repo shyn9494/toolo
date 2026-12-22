@@ -35,7 +35,7 @@
     out.forEach(h => { if (off[h.id]) { h.date = off[h.id]; h.dumk = true; } });
     return out.sort((a, b) => a.date.localeCompare(b.date));
   }
-  const fmtD = iso => { const d = new Date(iso + 'T12:00'); return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', weekday: 'short' }); };
+  const fmtD = iso => { const d = new Date(iso + 'T12:00'); return d.toLocaleDateString(({en:'en-GB',kk:'kk-KZ'})[window.TOOLO_LANG]||'ru-RU', { day: 'numeric', month: 'long', weekday: 'short' }); };
 
   const TOOL = {};
   TOOL.namaz = pane => {
