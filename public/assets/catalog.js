@@ -67,6 +67,7 @@ const TOOLO_TOOLS = [
   { g: 'travel', url: '/bezvizovye-strany', ico: '🛂', t: 'Безвизовые страны', d: 'Куда без визы, на сколько дней и что оформить заранее.', k: 'безвиз виза путешествия страны паспорт' },
   { g: 'travel', url: '/futbol-rezultaty', ico: '⚽', t: 'Результаты футбольных матчей', d: 'Счёт в реальном времени, голы и расписание топ-лиг.', k: 'футбол счет матч апл лига чемпионов результаты' },
 
+  { g: 'check', url: '/otslezhivanie-posylok', ico: '📮', t: 'Отслеживание посылок', d: 'Один трек-номер — Казпочта, CDEK, DHL, AliExpress, UPS, FedEx.', k: 'отследить посылку трек номер cdek сдэк dhl aliexpress cainiao ups fedex 17track' },
   { g: 'check', url: '/otslezhivanie-jana-post', ico: '🚚', t: 'Отслеживание Jana Post', d: 'Посылки с Pinduoduo по трек-номеру и когда ждать заказ из Китая.', k: 'jana post жана пост pinduoduo пиндуодуо посылка трек китай' },
   { g: 'check', url: '/otslezhivanie-kazpochta', ico: '📦', t: 'Отслеживание Казпочты', d: 'Статус и история посылки по трек-номеру, сроки хранения.', k: 'посылка трек казпочта post почта' },
   { g: 'check', url: '/gosuslugi-egov', ico: '🏛️', t: 'Госуслуги eGov', d: 'Прямые ссылки на eGov, ЦОН, КГД, реестр должников и другие госсервисы.', k: 'егов egov цон госуслуги' },

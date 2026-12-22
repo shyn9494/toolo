@@ -194,6 +194,48 @@
     if (q0) { g(b, '[data-q]').value = q0.slice(0, 14); run(); }
   };
 
+  /* ---------- Универсальное отслеживание посылок ---------- */
+  TOOL.track = pane => {
+    const LG = window.TOOLO_LANG || 'ru', lp = LG === 'en' ? 'en' : 'ru';
+    const S = ({
+      ru: { t: 'Отследить посылку по трек-номеру', l: 'Вставьте номер — определим службу доставки и откроем официальное отслеживание. Работает для Казпочты, Jana Post, CDEK, DHL, AliExpress (Cainiao), UPS, FedEx и международных отправлений.', ph: 'Трек-номер', go: 'Найти', bad: 'Трек-номер — 6–40 латинских букв и цифр.', best: 'Скорее всего, это:', all: 'Все службы', cp: 'Номер скопирован.', why: { upu: 'международный почтовый номер (формат XX123456789XX)', kz: 'отправление Казпочты', cn: 'посылка из Китая', cainiao: 'номер Cainiao / AliExpress', d10: '10 цифр — так выглядят номера CDEK и DHL Express', ups: 'номер UPS', fedex: 'номер FedEx' }, jana: 'Jana Post (номер скопируется, вставьте в поиск)' },
+      kk: { t: 'Сәлемдемені трек-нөмір бойынша бақылау', l: 'Нөмірді қойыңыз — жеткізу қызметін анықтап, ресми бақылауды ашамыз. Қазпошта, Jana Post, CDEK, DHL, AliExpress (Cainiao), UPS, FedEx және халықаралық жөнелтілімдер үшін жұмыс істейді.', ph: 'Трек-нөмір', go: 'Табу', bad: 'Трек-нөмір — 6–40 латын әрпі мен цифр.', best: 'Бұл, сірә:', all: 'Барлық қызметтер', cp: 'Нөмір көшірілді.', why: { upu: 'халықаралық пошта нөмірі (XX123456789XX пішімі)', kz: 'Қазпошта жөнелтілімі', cn: 'Қытайдан келген сәлемдеме', cainiao: 'Cainiao / AliExpress нөмірі', d10: '10 цифр — CDEK және DHL Express нөмірлері осындай', ups: 'UPS нөмірі', fedex: 'FedEx нөмірі' }, jana: 'Jana Post (нөмір көшіріледі, іздеуге қойыңыз)' },
+      en: { t: 'Track a parcel by tracking number', l: 'Paste the number: we identify the carrier and open the official tracking. Works for Kazpost, Jana Post, CDEK, DHL, AliExpress (Cainiao), UPS, FedEx and international mail.', ph: 'Tracking number', go: 'Find', bad: 'A tracking number is 6–40 Latin letters and digits.', best: 'Most likely:', all: 'All carriers', cp: 'Number copied.', why: { upu: 'an international postal number (XX123456789XX format)', kz: 'a Kazpost item', cn: 'a parcel from China', cainiao: 'a Cainiao / AliExpress number', d10: '10 digits — CDEK and DHL Express numbers look like this', ups: 'a UPS number', fedex: 'a FedEx number' }, jana: 'Jana Post (the number is copied, paste it into search)' }
+    })[LG];
+    const C = {
+      kazpost: [({ ru: 'Казпочта', kk: 'Қазпошта', en: 'Kazpost' })[LG] || 'Kazpost', t => `https://post.kz/services/postal/${t}`],
+      jana: [S.jana, () => `https://janapost.com/${lp}/home`],
+      cdek: ['CDEK', t => `https://www.cdek.kz/ru/tracking?order_id=${t}`],
+      dhl: ['DHL', t => `https://www.dhl.com/kz-${lp}/home/tracking.html?submit=1&tracking-id=${t}`],
+      cainiao: ['Cainiao (AliExpress, Taobao)', t => `https://global.cainiao.com/newDetail.htm?mailNoList=${t}`],
+      ups: ['UPS', t => `https://www.ups.com/track?tracknum=${t}`],
+      fedex: ['FedEx', t => `https://www.fedex.com/fedextrack/?trknbr=${t}`],
+      t17: ['17TRACK', t => `https://t.17track.net/${lp}#nums=${t}`]
+    };
+    const guess = t => {
+      if (/^[A-Z]{2}\d{9}KZ$/.test(t)) return [['kazpost', 't17'], 'kz'];
+      if (/^[A-Z]{2}\d{9}CN$/.test(t)) return [['kazpost', 'cainiao', 't17'], 'cn'];
+      if (/^[A-Z]{2}\d{9}[A-Z]{2}$/.test(t)) return [['kazpost', 't17'], 'upu'];
+      if (/^(LP|AEO|CAINIAO|LB|LT|UT|YT|ZY)[A-Z0-9]{6,}$/.test(t)) return [['cainiao', 'jana', 't17'], 'cainiao'];
+      if (/^1Z[0-9A-Z]{16}$/.test(t)) return [['ups'], 'ups'];
+      if (/^\d{10}$/.test(t)) return [['cdek', 'dhl'], 'd10'];
+      if (/^(\d{12}|\d{15}|\d{20})$/.test(t)) return [['fedex', 't17'], 'fedex'];
+      return [['jana', 't17'], null];
+    };
+    const b = box(pane, S.t, S.l, `<div class="tm-row"><div style="flex:3"><input data-t placeholder="${S.ph}" style="text-transform:uppercase"></div><div style="display:flex;align-items:end"><button type="button" class="tm-btn" data-go style="width:100%">${S.go}</button></div></div><div data-out></div>`);
+    const link = (k, t, main) => `<a class="tm-btn ${main ? '' : 'alt'} sm" data-c="${k}" href="${C[k][1](encodeURIComponent(t))}" target="_blank" rel="noopener">${C[k][0]} ↗</a>`;
+    const go = () => {
+      const t = g(b, '[data-t]').value.toUpperCase().replace(/[\s-]/g, ''), out = g(b, '[data-out]');
+      if (!/^[A-Z0-9]{6,40}$/.test(t)) { T.msg(out, S.bad, 'bad'); return; }
+      try { navigator.clipboard.writeText(t).catch(() => {}); } catch (e) {}
+      const [best, why] = guess(t);
+      out.innerHTML = `<div class="tm-msg ok">${S.cp} ${why ? `${S.best} <b>${S.why[why]}</b>.` : ''}</div><div class="tm-btns">${best.map(k => link(k, t, true)).join('')}</div><h4 style="margin:12px 0 6px">${S.all}</h4><div class="tm-btns">${Object.keys(C).filter(k => !best.includes(k)).map(k => link(k, t)).join('')}</div>`;
+    };
+    g(b, '[data-go]').onclick = go;
+    g(b, '[data-t]').addEventListener('keydown', e => e.key === 'Enter' && go());
+    const q0 = new URLSearchParams(location.search).get('t'); if (q0) { g(b, '[data-t]').value = q0.slice(0, 40); go(); }
+  };
+
   TOOL.gov = pane => {
     box(pane, 'Госуслуги и официальные сервисы', 'Прямые ссылки на государственные порталы для проверок, справок и записи.', links([
       ['https://egov.kz', 'eGov — электронное правительство', 'Справки, документы, запись в ЦОН и госуслуги онлайн', 'egov.kz'],
