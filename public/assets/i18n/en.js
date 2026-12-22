@@ -1038,6 +1038,7 @@ window.TOOLO_DICT = Object.assign(window.TOOLO_DICT || {}, {
 "Налоги и взносы ИП, счета, проверки контрагентов.": "Sole trader taxes and contributions, invoices, checks.",
 "Для студентов": "For students",
 "ЕНТ, GPA, тексты, переводы, PDF и ИИ-помощник.": "UNT, GPA, texts, translation, PDF and an AI assistant.",
+"Разработка —": "Built by",
 "Отслеживание Jana Post": "Jana Post tracking",
 "Посылки с Pinduoduo по трек-номеру и когда ждать заказ из Китая.": "Pinduoduo parcels by tracking number and when to expect an order from China.",
 "Отслеживание Казпочты": "Kazpost tracking",

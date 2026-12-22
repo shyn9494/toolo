@@ -13,7 +13,7 @@
   }
   if (!LANGS.includes(lang)) lang = 'ru';
   // большой словарь интерфейса инструментов — отдельным файлом
-  if (lang !== 'ru' && document.readyState === 'loading') document.write('<script src="/assets/i18n/' + lang + '.js?v=3"><\/script>');
+  if (lang !== 'ru' && document.readyState === 'loading') document.write('<script src="/assets/i18n/' + lang + '.js?v=4"><\/script>');
 
   // [русский, қазақша, English]
   const D = [

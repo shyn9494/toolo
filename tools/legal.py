@@ -30,7 +30,7 @@ HEAD='''<!DOCTYPE html>
   <article class="art">
 {body}
   </article>
-  <footer class="foot-legal">© 2026 toolo. Все права защищены. · <a href="/o-proekte">О проекте</a> · <a href="/politika-konfidencialnosti">Политика конфиденциальности</a> · <a href="/usloviya-ispolzovaniya">Условия использования</a></footer>
+  <footer class="foot-legal">© 2026 toolo. Все права защищены. · <a href="/o-proekte">О проекте</a> · <a href="/politika-konfidencialnosti">Политика конфиденциальности</a> · <a href="/usloviya-ispolzovaniya">Условия использования</a> · Разработка — <a href="https://daiyn-studio.pages.dev/" rel="noopener">Daiyn Studio</a></footer>
 </div>
 </body>
 </html>

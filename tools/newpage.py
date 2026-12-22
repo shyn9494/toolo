@@ -95,7 +95,7 @@ def make(slug, mod, only, section, section_hash, h1, title, desc, lead, article,
 {''.join(f'    <details><summary>{q}</summary><p>{a}</p></details>' + chr(10) for q, a in faq)}  </div>
   <div class="related"><b>Другие инструменты toolo:</b><br>
     {rel}<a href="/#{section_hash}">Весь раздел «{section}»</a><a href="/instrumenty"><b>Все инструменты →</b></a></div>
-  <footer>© 2026 toolo. Все права защищены. · <a href="/o-proekte">О проекте</a> · <a href="/politika-konfidencialnosti">Политика конфиденциальности</a> · <a href="/usloviya-ispolzovaniya">Условия использования</a></footer>
+  <footer>© 2026 toolo. Все права защищены. · <a href="/o-proekte">О проекте</a> · <a href="/politika-konfidencialnosti">Политика конфиденциальности</a> · <a href="/usloviya-ispolzovaniya">Условия использования</a> · Разработка — <a href="https://daiyn-studio.pages.dev/" rel="noopener">Daiyn Studio</a></footer>
 </div>
 <script src="/assets/mod/core.js?v={MODV}"></script>
 <script src="/assets/mod/{mod}.js?v={MODV}"></script>

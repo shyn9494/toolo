@@ -16,10 +16,10 @@ LOCALE = {'ru': 'ru_RU', 'kk': 'kk_KZ', 'en': 'en_US'}
 UI = {  # общие надписи шапки и подвала
     'kk': {'рабочий портал Казахстана': 'Қазақстанның жұмыс порталы', 'Главная': 'Басты бет', 'Все инструменты': 'Барлық құралдар',
            'Все права защищены.': 'Барлық құқықтар қорғалған.', 'О проекте': 'Жоба туралы', 'Политика конфиденциальности': 'Құпиялық саясаты',
-           'Условия использования': 'Пайдалану шарттары', 'Загрузка…': 'Жүктелуде…'},
+           'Условия использования': 'Пайдалану шарттары', 'Загрузка…': 'Жүктелуде…', 'Разработка —': 'Әзірлеген —'},
     'en': {'рабочий портал Казахстана': 'Kazakhstan work portal', 'Главная': 'Home', 'Все инструменты': 'All tools',
            'Все права защищены.': 'All rights reserved.', 'О проекте': 'About', 'Политика конфиденциальности': 'Privacy policy',
-           'Условия использования': 'Terms of use', 'Загрузка…': 'Loading…'},
+           'Условия использования': 'Terms of use', 'Загрузка…': 'Loading…', 'Разработка —': 'Built by'},
 }
 LABEL = {'ru': 'RU', 'kk': 'ҚАЗ', 'en': 'EN'}
 
@@ -158,7 +158,7 @@ def links():
             s = re.sub(r'<span class="lng">.*?</span></span>|<span class="lng">(?:<a [^>]*>[^<]*</a>)+</span>', '', s)
             s = s.replace('</nav></header>', switcher(slug, l) + '</nav></header>', 1)
             if '/assets/i18n.js' not in s:  # версия в ссылке: ?v=2
-                s = s.replace('<script src="/assets/hit.js"', '<script src="/assets/i18n.js?v=4"></script>\n<script src="/assets/hit.js"', 1)
+                s = s.replace('<script src="/assets/hit.js"', '<script src="/assets/i18n.js?v=5"></script>\n<script src="/assets/hit.js"', 1)
             open(p, 'w', encoding='utf-8').write(s)
         done.append(slug)
     return done
