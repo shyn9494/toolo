@@ -193,6 +193,128 @@
     b.querySelectorAll('[data-doc]').forEach(x => (x.onclick = () => open(x.dataset.doc)));
   };
 
+  /* ---------- общие: праздники РК, рабочие дни ---------- */
+  const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const KURB = { 2025: '2025-06-06', 2026: '2026-05-27', 2027: '2027-05-16', 2028: '2028-05-05' };
+  const FIX = ['01-01', '01-02', '!01-07', '03-08', '03-21', '03-22', '03-23', '05-01', '05-07', '05-09', '07-06', '10-25', '12-16'];
+  const HC = {};
+  const hol = y => {
+    if (HC[y]) return HC[y];
+    const s = new Set(), fx = FIX.concat(y <= 2025 ? ['08-30'] : y >= 2027 ? ['03-15'] : []);
+    fx.forEach(m => s.add(`${y}-${m.replace('!', '')}`));
+    if (KURB[y]) s.add(KURB[y]);
+    const off = d => d.getDay() % 6 === 0 || s.has(ymd(d));
+    fx.forEach(m => { if (m[0] === '!') return; const d = new Date(y, +m.slice(0, 2) - 1, +m.slice(3)); if (d.getDay() % 6) return; const x = new Date(d); while (off(x)) x.setDate(x.getDate() + 1); s.add(ymd(x)); });
+    return (HC[y] = s);
+  };
+  const isWork = d => d.getDay() % 6 !== 0 && !hol(d.getFullYear()).has(ymd(d));
+  const IDX = { 2026: { mrp: 4325, mzp: 85000, soc: 4325, opvr: 0.035 }, 2027: { mrp: 4693, mzp: 110000, soc: 4325, opvr: 0.045 } };
+  const YDEF = Date.now() >= Date.parse('2027-01-01T00:00:00+05:00') ? '2027' : '2026';
+  const ySel = lab => `<div><label class="tm-f">${lab}</label><select data-y><option value="2027"${YDEF === '2027' ? ' selected' : ''}>2027</option><option value="2026"${YDEF === '2026' ? ' selected' : ''}>2026</option></select></div>`;
+  const tbl = rows => `<table class="tm-tbl">${rows.map(([a, b, s]) => `<tr><td>${s ? '<b>' + a + '</b>' : a}</td><td class="r">${s ? '<b>' + b + '</b>' : b}</td></tr>`).join('')}</table>`;
+  const tg = x => n0(Math.round(x)) + ' ₸';
+
+  /* ---------- ЕНТ ---------- */
+  TOOL.ent = pane => {
+    const S = pick({
+      ru: { t: 'Калькулятор баллов ЕНТ', l: 'Введите баллы по каждому предмету — посчитаем сумму из 140 и проверим пороги для поступления.', h: 'История Казахстана', m: 'Математическая грамотность', r: 'Грамотность чтения', p1: 'Профильный предмет 1', p2: 'Профильный предмет 2', of: 'из', tot: 'Итого', fail: 'Не набран минимум по предмету «{s}»: нужно не меньше {n}. С таким результатом участвовать в конкурсе нельзя.', th: 'Пороговые баллы', ok: 'проходит', no: 'не хватает {n}', g: ['Вузы (кроме национальных)', 'Национальные вузы', 'Здравоохранение', 'Педагогические науки', 'Право', 'Сельское хозяйство и ветеринария'], nb: 'Пороги 2026 года по приказу Миннауки. Проходной балл на грант по конкретной специальности обычно выше порога: смотрите итоги конкурса прошлых лет.' },
+      kk: { t: 'ҰБТ балдарының калькуляторы', l: 'Әр пән бойынша балды енгізіңіз — 140-тан жалпы соманы есептеп, түсуге арналған шектерді тексереміз.', h: 'Қазақстан тарихы', m: 'Математикалық сауаттылық', r: 'Оқу сауаттылығы', p1: '1-бейіндік пән', p2: '2-бейіндік пән', of: '/', tot: 'Барлығы', fail: '«{s}» пәні бойынша ең төменгі балл жиналмады: кемінде {n} керек. Мұндай нәтижемен конкурсқа қатысуға болмайды.', th: 'Шекті балдар', ok: 'өтеді', no: '{n} жетпейді', g: ['ЖОО (ұлттықтан басқа)', 'Ұлттық ЖОО', 'Денсаулық сақтау', 'Педагогикалық ғылымдар', 'Құқық', 'Ауыл шаруашылығы және ветеринария'], nb: 'Ғылым министрлігінің бұйрығы бойынша 2026 жылғы шектер. Нақты мамандық бойынша грантқа өту балы әдетте шектен жоғары: өткен жылдардағы конкурс қорытындысын қараңыз.' },
+      en: { t: 'UNT (ENT) score calculator', l: 'Enter the score for each subject: we add up the total out of 140 and check the admission thresholds.', h: 'History of Kazakhstan', m: 'Mathematical literacy', r: 'Reading literacy', p1: 'Profile subject 1', p2: 'Profile subject 2', of: 'of', tot: 'Total', fail: 'The minimum for “{s}” is not met: you need at least {n}. With this result you cannot take part in the competition.', th: 'Threshold scores', ok: 'passes', no: '{n} short', g: ['Universities (except national)', 'National universities', 'Healthcare', 'Education (teaching)', 'Law', 'Agriculture and veterinary'], nb: '2026 thresholds set by the Ministry of Science. The grant score for a specific programme is usually higher than the threshold: check past competition results.' }
+    });
+    const SUB = [['h', 20, 5], ['m', 10, 3], ['r', 10, 3], ['p1', 50, 5], ['p2', 50, 5]];
+    const TH = [50, 65, 70, 75, 75, 50];
+    const b = box(pane, S.t, S.l, `<div class="tm-row" style="flex-wrap:wrap">${SUB.map(([k, mx]) => `<div style="min-width:140px"><label class="tm-f">${S[k]} (${S.of} ${mx})</label><input data-s="${k}" type="number" min="0" max="${mx}" inputmode="numeric" value="${Math.round(mx * 0.6)}"></div>`).join('')}</div><div data-o></div>`);
+    const run = () => {
+      let tot = 0, bad = null;
+      SUB.forEach(([k, mx, mn]) => { const el = g(b, `[data-s="${k}"]`); let v = Math.round(val(el)); if (!(v >= 0)) v = 0; if (v > mx) { v = mx; el.value = mx; } tot += v; if (!bad && v < mn) bad = [S[k], mn]; });
+      const rows = S.g.map((t, i) => `<tr><td>${t}</td><td class="r">${TH[i]}</td><td class="r">${!bad && tot >= TH[i] ? `<b style="color:var(--ok,#15803d)">✓ ${S.ok}</b>` : `<span style="color:var(--bad,#b91c1c)">${bad ? '—' : S.no.replace('{n}', TH[i] - tot)}</span>`}</td></tr>`).join('');
+      g(b, '[data-o]').innerHTML = `<div class="tm-msg ${bad ? 'bad' : 'ok'}" style="font-size:18px">${S.tot}: <b>${tot}</b> / 140</div>${bad ? `<div class="tm-msg bad">${S.fail.replace('{s}', bad[0]).replace('{n}', bad[1])}</div>` : ''}<h4 style="margin:14px 0 6px">${S.th}</h4><table class="tm-tbl">${rows}</table><p class="tm-lead">${S.nb}</p>`;
+    };
+    b.querySelectorAll('[data-s]').forEach(x => (x.oninput = run));
+    run();
+  };
+
+  /* ---------- Налог ИП на упрощёнке (910) ---------- */
+  TOOL.ip910 = pane => {
+    const S = pick({
+      ru: { t: 'Налог ИП на упрощёнке (форма 910)', l: 'Налог за полугодие и обязательные платежи ИП за себя по новому Налоговому кодексу.', y: 'Год', inc: 'Доход за полугодие, ₸', rate: 'Ставка налога', base: 'Базовая 4%', loc: 'по решению маслихата', dec: 'Доход для соцплатежей за себя в месяц, ₸', tax: 'Налог за полугодие (ИПН)', soc: 'Платежи за себя в месяц', opv: 'ОПВ 10%', opvr: 'ОПВР', so: 'СО 5%', vos: 'ВОСМС 5% от 1,4 МЗП', soc6: 'Платежи за себя за 6 месяцев', all: 'Всего за полугодие', lim: 'Годовой предел дохода для режима — 600 000 МРП = {s}.', over: 'Доход за полугодие уже больше половины годового предела: проверьте, не превысите ли вы предел за год.', min: 'Доход для соцплатежей не может быть меньше 1 МЗП ({s}) — посчитали от минимума.', nb: 'Налог платится раз в полугодие, декларация 910.00 — до 15 августа и 15 февраля. Соцплатежи за себя — ежемесячно до 25-го числа. Ставку в вашем регионе уточните в акимате.' },
+      kk: { t: 'Оңайлатылған режимдегі ЖК салығы (910 нысан)', l: 'Жаңа Салық кодексі бойынша жарты жылдық салық және ЖК-ның өзі үшін міндетті төлемдері.', y: 'Жыл', inc: 'Жарты жылдағы табыс, ₸', rate: 'Салық мөлшерлемесі', base: 'Базалық 4%', loc: 'мәслихат шешімімен', dec: 'Өзі үшін әлеуметтік төлемдерге арналған айлық табыс, ₸', tax: 'Жарты жылдық салық (ЖТС)', soc: 'Өзі үшін айлық төлемдер', opv: 'МЗЖ 10%', opvr: 'ЖМЗЖ', so: 'ӘА 5%', vos: 'МӘМСҚ жарнасы, 1,4 ЕТЖ-дан 5%', soc6: '6 айдағы өзі үшін төлемдер', all: 'Жарты жылда барлығы', lim: 'Режим үшін жылдық табыс шегі — 600 000 АЕК = {s}.', over: 'Жарты жылдық табыс жылдық шектің жартысынан асты: жыл бойы шектен асып кетпейтініңізді тексеріңіз.', min: 'Әлеуметтік төлемдерге арналған табыс 1 ЕТЖ-дан ({s}) кем болмайды — ең төменгі мөлшерден есептедік.', nb: 'Салық жарты жылда бір рет төленеді, 910.00 декларациясы — 15 тамыз және 15 ақпанға дейін. Өзі үшін әлеуметтік төлемдер — ай сайын 25-не дейін. Өңіріңіздегі мөлшерлемені әкімдіктен нақтылаңыз.' },
+      en: { t: 'Sole trader tax on the simplified regime (form 910)', l: 'The half-year tax and a sole trader’s mandatory payments for themselves under the new Tax Code.', y: 'Year', inc: 'Income for the half-year, ₸', rate: 'Tax rate', base: 'Basic 4%', loc: 'set by the local council', dec: 'Monthly income declared for own social payments, ₸', tax: 'Half-year tax (IIT)', soc: 'Own payments per month', opv: 'OPV 10%', opvr: 'OPVR', so: 'Social contributions 5%', vos: 'VOSMS 5% of 1.4 minimum wages', soc6: 'Own payments for 6 months', all: 'Total for the half-year', lim: 'The annual income limit for the regime is 600,000 MCI = {s}.', over: 'Half-year income is already above half of the annual limit: check that you will not exceed it for the year.', min: 'Income for social payments cannot be below 1 minimum wage ({s}), so the minimum was used.', nb: 'The tax is paid once per half-year; the 910.00 return is due by 15 August and 15 February. Own social payments are monthly, by the 25th. Check the rate for your region with the local akimat.' }
+    });
+    const b = box(pane, S.t, S.l, `<div class="tm-row">${ySel(S.y)}<div><label class="tm-f">${S.inc}</label><input data-i inputmode="decimal" value="6000000"></div></div>
+      <div class="tm-row"><div><label class="tm-f">${S.rate}</label><select data-r><option value="4">${S.base}</option>${[2, 3, 5, 6].map(r => `<option value="${r}">${r}% — ${S.loc}</option>`).join('')}</select></div><div><label class="tm-f">${S.dec}</label><input data-d inputmode="decimal" placeholder="1 МЗП"></div></div><div data-o></div><p class="tm-lead">${S.nb}</p>`);
+    const run = () => {
+      const P = IDX[g(b, '[data-y]').value], inc = Math.max(0, val(g(b, '[data-i]')) || 0), r = +g(b, '[data-r]').value / 100;
+      let dec = val(g(b, '[data-d]')), note = '';
+      if (!(dec >= P.mzp)) { if (dec > 0) note = `<div class="tm-msg warn">${S.min.replace('{s}', tg(P.mzp))}</div>`; dec = P.mzp; }
+      dec = Math.min(dec, 50 * P.mzp);
+      const tax = inc * r, opv = dec * 0.10, opvr = dec * P.opvr, so = Math.min(dec, 7 * P.mzp) * 0.05, vos = 1.4 * P.mzp * 0.05, soc = opv + opvr + so + vos;
+      const lim = 600000 * P.mrp;
+      g(b, '[data-o]').innerHTML = note + tbl([[S.tax + ` ${n0(r * 100)}%`, tg(tax), 1]]) + `<h4 style="margin:12px 0 6px">${S.soc}</h4>` + tbl([[S.opv, tg(opv)], [`${S.opvr} ${n0(P.opvr * 100, 1)}%`, tg(opvr)], [S.so, tg(so)], [S.vos, tg(vos)], [S.soc, tg(soc), 1]]) + tbl([[S.soc6, tg(soc * 6)], [S.all, tg(tax + soc * 6), 1]]) + `<p class="tm-lead">${S.lim.replace('{s}', tg(lim))}</p>` + (inc > lim / 2 ? `<div class="tm-msg warn">${S.over}</div>` : '');
+    };
+    b.querySelectorAll('input,select').forEach(x => (x.oninput = x.onchange = run));
+    run();
+  };
+
+  /* ---------- Отпускные и больничный ---------- */
+  TOOL.otpusk = pane => {
+    const S = pick({
+      ru: { t: 'Калькулятор отпускных и больничного', l: 'По правилам Трудового кодекса РК: средний дневной заработок за 12 месяцев, оплачиваются рабочие дни. Праздники учитываются.', k: 'Что считаем', ov: 'Отпускные', sk: 'Больничный', sal: 'Зарплата за 12 месяцев до начала, ₸', salh: 'Сумма всех начислений: оклад, премии, надбавки', wd: 'Отработано рабочих дней за эти 12 месяцев', wdh: 'Посчитали по календарю для пятидневки — исправьте, если были больничные или отпуск', st: 'Дата начала', dd: 'Календарных дней', avg: 'Средний дневной заработок', wv: 'Рабочих дней в периоде', gross: 'Начислено', net: 'Примерно на руки', netn: '«На руки» — без учёта базового вычета 30 МРП: обычно он уже применён к зарплате за месяц.', cap: 'Работодатель платит больничный не больше 25 МРП в месяц ({s}). Срезано в месяцах: {m}.', nb: 'Отпуск — 24 календарных дня и больше. Выходные и праздники внутри отпуска не оплачиваются, но и не входят в рабочие дни.', bad: 'Введите зарплату и число дней больше нуля.' },
+      kk: { t: 'Демалыс ақысы мен еңбекке жарамсыздық төлемінің калькуляторы', l: 'ҚР Еңбек кодексінің ережелері бойынша: 12 айдағы орташа күндік табыс, жұмыс күндері төленеді. Мерекелер ескеріледі.', k: 'Не есептейміз', ov: 'Демалыс ақысы', sk: 'Еңбекке жарамсыздық', sal: 'Басталғанға дейінгі 12 айдағы жалақы, ₸', salh: 'Барлық есептеулердің сомасы: айлықақы, сыйлықақы, үстемеақы', wd: 'Осы 12 айда жұмыс істелген күндер', wdh: 'Бес күндік апта үшін күнтізбе бойынша есептедік — ауырған немесе демалыс күндері болса, түзетіңіз', st: 'Басталу күні', dd: 'Күнтізбелік күндер', avg: 'Орташа күндік табыс', wv: 'Кезеңдегі жұмыс күндері', gross: 'Есептелді', net: 'Қолға шамамен', netn: '«Қолға» — 30 АЕК базалық шегерімсіз: ол әдетте айлық жалақыға қолданылған.', cap: 'Жұмыс беруші еңбекке жарамсыздық төлемін айына 25 АЕК-тен ({s}) аспайтындай төлейді. Шектелген айлар: {m}.', nb: 'Демалыс — 24 күнтізбелік күн және одан көп. Демалыс ішіндегі демалыс және мереке күндері төленбейді.', bad: 'Нөлден үлкен жалақы мен күн санын енгізіңіз.' },
+      en: { t: 'Vacation pay and sick pay calculator', l: 'Under the Kazakhstan Labour Code: average daily earnings over 12 months, working days are paid. Public holidays are taken into account.', k: 'Calculate', ov: 'Vacation pay', sk: 'Sick pay', sal: 'Earnings for the 12 months before the start, ₸', salh: 'All accruals: salary, bonuses, allowances', wd: 'Working days worked in those 12 months', wdh: 'Counted from the calendar for a five-day week — correct it if there was sick leave or vacation', st: 'Start date', dd: 'Calendar days', avg: 'Average daily earnings', wv: 'Working days in the period', gross: 'Accrued', net: 'Approximate take-home', netn: 'Take-home is shown without the 30 MCI basic deduction: it is usually already applied to the monthly salary.', cap: 'The employer pays sick leave up to 25 MCI per month ({s}). Capped in months: {m}.', nb: 'Annual leave is 24 calendar days or more. Weekends and holidays inside the leave are not paid and are not working days.', bad: 'Enter earnings and a number of days above zero.' }
+    });
+    const today = new Date(Date.now() + 5 * 3600e3).toISOString().slice(0, 10);
+    const b = box(pane, S.t, S.l, `<div class="tm-row"><div><label class="tm-f">${S.k}</label><select data-k><option value="v">${S.ov}</option><option value="s">${S.sk}</option></select></div><div><label class="tm-f">${S.st}</label><input type="date" data-st value="${today}"></div><div><label class="tm-f">${S.dd}</label><input data-dd type="number" inputmode="numeric" value="24"></div></div>
+      <div class="tm-row"><div><label class="tm-f">${S.sal}</label><input data-sal inputmode="decimal" value="3600000"><p class="tm-lead" style="margin:4px 0 0;font-size:12px">${S.salh}</p></div><div><label class="tm-f">${S.wd}</label><input data-wd type="number" inputmode="numeric"><p class="tm-lead" style="margin:4px 0 0;font-size:12px">${S.wdh}</p></div></div><div data-o></div><p class="tm-lead">${S.nb}</p>`);
+    let auto = true;
+    const autoWd = () => { const st = new Date(g(b, '[data-st]').value + 'T00:00:00'); if (isNaN(st)) return; const a = new Date(st); a.setFullYear(a.getFullYear() - 1); let n = 0; for (const d = new Date(a); d < st; d.setDate(d.getDate() + 1)) if (isWork(d)) n++; g(b, '[data-wd]').value = n; };
+    const run = () => {
+      if (auto) autoWd();
+      const o = g(b, '[data-o]'), sal = val(g(b, '[data-sal]')), wd = val(g(b, '[data-wd]')), dd = Math.round(val(g(b, '[data-dd]'))), st = new Date(g(b, '[data-st]').value + 'T00:00:00');
+      if (!(sal > 0 && wd > 0 && dd > 0) || isNaN(st)) { T.msg(o, S.bad, 'bad'); return; }
+      const avg = sal / wd, months = {};
+      let w = 0;
+      for (let i = 0; i < dd; i++) { const d = new Date(st); d.setDate(d.getDate() + i); if (isWork(d)) { w++; const k = ymd(d).slice(0, 7); months[k] = (months[k] || 0) + 1; } }
+      let gross = avg * w, capNote = '';
+      if (g(b, '[data-k]').value === 's') {
+        let sum = 0; const cut = [];
+        Object.entries(months).forEach(([k, n]) => { const P = IDX[k.slice(0, 4)] || IDX[2027], cap = 25 * P.mrp, v = avg * n; if (v > cap) cut.push(k); sum += Math.min(v, cap); });
+        gross = sum;
+        const P = IDX[ymd(st).slice(0, 4)] || IDX[2027];
+        capNote = `<p class="tm-lead">${S.cap.replace('{s}', tg(25 * P.mrp)).replace('{m}', cut.length ? cut.join(', ') : '—')}</p>`;
+      }
+      const opv = gross * 0.1, vos = gross * 0.02, ipn = (gross - opv - vos) * 0.1;
+      o.innerHTML = tbl([[S.avg, n0(avg, 2) + ' ₸'], [S.wv, String(w)], [S.gross, tg(gross), 1], [S.net, tg(gross - opv - vos - ipn)]]) + `<p class="tm-lead">${S.netn}</p>` + capNote;
+    };
+    g(b, '[data-wd]').oninput = () => { auto = false; run(); };
+    g(b, '[data-k]').onchange = () => { const s = g(b, '[data-k]').value === 's'; g(b, '[data-dd]').value = s ? 10 : 24; run(); };
+    ['[data-st]', '[data-dd]', '[data-sal]'].forEach(s => (g(b, s).oninput = () => { if (s === '[data-st]') auto = true; run(); }));
+    run();
+  };
+
+  /* ---------- Декретные ---------- */
+  TOOL.dekret = pane => {
+    const S = pick({
+      ru: { t: 'Калькулятор декретных', l: 'Выплаты из ГФСС по беременности и родам и по уходу за ребёнком до 1,5 лет, а также пособие при рождении. Считается от дохода, с которого платились социальные отчисления.', y: 'Год выплаты', inc12: 'Средний доход в месяц за последние 12 месяцев, ₸', inc24: 'Средний доход в месяц за последние 24 месяца, ₸', type: 'Роды', n: 'Обычные — 126 дней', c: 'Осложнённые или двойня — 140 дней', ch: 'Какой по счёту ребёнок', br: 'По беременности и родам (единоразово)', care: 'По уходу до 1,5 лет (в месяц)', care18: 'Всего за 18 месяцев', birth: 'Пособие при рождении (единоразово)', opv: 'за вычетом ОПВ 10%', cap: 'Доход для расчёта ограничен 7 МЗП: {s} в месяц.', minc: 'Выплата по уходу не может быть меньше пособия для неработающих: {s}.', nb: 'Расчёт ориентировочный. Точную сумму назначит ГФСС по данным о ваших социальных отчислениях. Пособия из бюджета считаются по отдельному расчётному показателю 4 325 ₸.' },
+      kk: { t: 'Декрет төлемдерінің калькуляторы', l: 'МӘСҚ-тан жүктілік пен босануға және бала 1,5 жасқа толғанға дейін күтімге арналған төлемдер, сондай-ақ туу бойынша жәрдемақы. Әлеуметтік аударымдар төленген табыстан есептеледі.', y: 'Төлем жылы', inc12: 'Соңғы 12 айдағы орташа айлық табыс, ₸', inc24: 'Соңғы 24 айдағы орташа айлық табыс, ₸', type: 'Босану', n: 'Қалыпты — 126 күн', c: 'Асқынған немесе егіз — 140 күн', ch: 'Нешінші бала', br: 'Жүктілік пен босану бойынша (бір рет)', care: '1,5 жасқа дейін күтім бойынша (айына)', care18: '18 айда барлығы', birth: 'Туу бойынша жәрдемақы (бір рет)', opv: 'МЗЖ 10% шегерілгеннен кейін', cap: 'Есепке алынатын табыс 7 ЕТЖ-мен шектеледі: айына {s}.', minc: 'Күтім бойынша төлем жұмыс істемейтіндерге арналған жәрдемақыдан кем болмайды: {s}.', nb: 'Есеп шамамен алынған. Нақты соманы МӘСҚ әлеуметтік аударымдарыңыз туралы деректер бойынша тағайындайды. Бюджеттен төленетін жәрдемақылар 4 325 ₸ жеке есептік көрсеткішпен есептеледі.' },
+      en: { t: 'Maternity pay calculator', l: 'Payments from the State Social Insurance Fund for pregnancy and childbirth and for childcare up to 1.5 years, plus the birth allowance. Based on income on which social contributions were paid.', y: 'Year of payment', inc12: 'Average monthly income over the last 12 months, ₸', inc24: 'Average monthly income over the last 24 months, ₸', type: 'Childbirth', n: 'Normal — 126 days', c: 'Complicated or twins — 140 days', ch: 'Which child', br: 'Pregnancy and childbirth (one-off)', care: 'Childcare up to 1.5 years (monthly)', care18: 'Total over 18 months', birth: 'Birth allowance (one-off)', opv: 'after 10% OPV', cap: 'Income for the calculation is capped at 7 minimum wages: {s} a month.', minc: 'The childcare payment cannot be below the allowance for non-working parents: {s}.', nb: 'The result is approximate. The State Social Insurance Fund sets the exact amount from your social contribution records. Budget allowances use the separate calculation index of 4,325 ₸.' }
+    });
+    const b = box(pane, S.t, S.l, `<div class="tm-row">${ySel(S.y)}<div><label class="tm-f">${S.type}</label><select data-t><option value="126">${S.n}</option><option value="140">${S.c}</option></select></div><div><label class="tm-f">${S.ch}</label><select data-c><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4+</option></select></div></div>
+      <div class="tm-row"><div><label class="tm-f">${S.inc12}</label><input data-a inputmode="decimal" value="350000"></div><div><label class="tm-f">${S.inc24}</label><input data-b inputmode="decimal" value="330000"></div></div><div data-o></div><p class="tm-lead">${S.nb}</p>`);
+    const run = () => {
+      const P = IDX[g(b, '[data-y]').value], cap = 7 * P.mzp, days = +g(b, '[data-t]').value, ch = +g(b, '[data-c]').value;
+      const a = Math.min(Math.max(0, val(g(b, '[data-a]')) || 0), cap), bb = Math.min(Math.max(0, val(g(b, '[data-b]')) || 0), cap);
+      const br = a * days / 30 * 0.9;
+      const minCare = [5.76, 6.81, 7.85, 8.9][ch - 1] * P.soc;
+      let care = bb * 0.4 * 0.9, low = false;
+      if (care < minCare) { care = minCare; low = true; }
+      const birth = (ch >= 4 ? 63 : 38) * P.soc;
+      g(b, '[data-o]').innerHTML = tbl([[`${S.br} <span style="color:var(--muted);font-size:12px">${S.opv}</span>`, tg(br), 1], [`${S.care} <span style="color:var(--muted);font-size:12px">${S.opv}</span>`, tg(care), 1], [S.care18, tg(care * 18)], [S.birth, tg(birth)]]) + `<p class="tm-lead">${S.cap.replace('{s}', tg(cap))}${low ? ' ' + S.minc.replace('{s}', tg(minCare)) : ''}</p>`;
+    };
+    b.querySelectorAll('input,select').forEach(x => (x.oninput = x.onchange = run));
+    run();
+  };
+
   T.kz = function (c, sub, opts = {}) {
     T.css('/assets/mod/mod.css');
     c.innerHTML = '';
