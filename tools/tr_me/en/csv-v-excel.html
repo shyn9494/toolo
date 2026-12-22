@@ -1,0 +1,36 @@
+CSV to Excel online — fix the encoding and delimiter | toolo
+Open a CSV without garbled letters: choose UTF-8 or Windows-1251 and the delimiter, then save to Excel. Or turn an Excel sheet into a CSV for 1C and banks.
+=====
+  <nav class="crumb"><a href="/">Home</a> / <a href="/#docs">Documents</a> / CSV to Excel and back</nav>
+  <h1>CSV to Excel and back</h1>
+  <p class="lead">A CSV from a bank, a marketplace or 1C opened with strange symbols or everything in one column? Fixed in a second.</p>
+  <!--TOOL-->
+  <article class="art">
+  <div class="art-meta"><span><b>toolo editorial team</b></span><span>Updated 22 December 2026</span><span>3 min read</span></div>
+  <nav class="toc" aria-label="Contents"><b>Contents</b><ol><li><a href="#s1">Why a CSV opens wrongly</a></li><li><a href="#s2">How to convert CSV to Excel</a></li><li><a href="#s3">How to save Excel as CSV</a></li><li><a href="#faq">FAQ</a></li></ol></nav>
+<h2 id="s1">Why a CSV opens wrongly</h2>
+<ul>
+<li><b>Strange symbols instead of letters</b> — the file is in Windows-1251 and the program reads it as UTF-8, or the other way round.</li>
+<li><b>Everything in one column</b> — the file uses commas, while Excel expects semicolons.</li>
+<li><b>Leading zeros in IINs and accounts are gone</b> — Excel treated them as numbers.</li>
+</ul>
+<h2 id="s2">How to convert CSV to Excel</h2>
+<ol>
+<li>Drop the file. We detect the encoding and delimiter ourselves — check the preview.</li>
+<li>If the text is still unreadable, choose the encoding by hand.</li>
+<li>Press “Save as Excel”. All values are kept as text, so the zeros in IINs and account numbers stay.</li>
+</ol>
+<h2 id="s3">How to save Excel as CSV</h2>
+<p>Upload an .xlsx, choose the sheet, the delimiter and the output encoding. “UTF-8 with BOM” suits opening in Excel; Windows-1251 suits older programs and some banks.</p>
+  <p class="src">Sources: the Office Open XML (ISO/IEC 29500) and CSV (RFC 4180) formats; processing is done in the browser. This is reference material and does not replace professional advice.</p>
+  </article>
+  <h2 id="faq">FAQ</h2>
+  <div class="faq">
+    <details><summary>How do I open a CSV with garbled letters?</summary><p>Upload the file and choose Windows-1251 or UTF-8 — the preview shows normal text.</p></details>
+    <details><summary>How do I save Excel as a semicolon CSV?</summary><p>Upload the .xlsx, choose the “;” delimiter and press “Save as CSV”.</p></details>
+    <details><summary>Will the leading zeros in IINs be lost?</summary><p>No, values are carried over as text.</p></details>
+    <details><summary>Are my files uploaded to a server?</summary><p>No. The file is processed in your browser and is not sent anywhere. Only the code of the Excel-reading library is loaded from the internet.</p></details>
+  </div>
+  <div class="related"><b>Other toolo tools:</b><br>
+    <a href="/obedinit-excel">Merge Excel files</a><a href="/sverka-excel">Compare two Excel tables</a><a href="/excel-v-pdf">Excel to PDF</a><a href="/#docs">The whole “Documents” section</a><a href="/instrumenty"><b>All tools →</b></a></div>
+  <footer>© 2026 toolo. All rights reserved. · <a href="/o-proekte">About</a> · <a href="/politika-konfidencialnosti">Privacy policy</a> · <a href="/usloviya-ispolzovaniya">Terms of use</a></footer>

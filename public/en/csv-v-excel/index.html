@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSV to Excel online — fix the encoding and delimiter | toolo</title>
+<meta name="description" content="Open a CSV without garbled letters: choose UTF-8 or Windows-1251 and the delimiter, then save to Excel. Or turn an Excel sheet into a CSV for 1C and banks.">
+<link rel="alternate" hreflang="ru" href="https://toolo-kz.pages.dev/csv-v-excel/">
+<link rel="alternate" hreflang="kk" href="https://toolo-kz.pages.dev/kk/csv-v-excel/">
+<link rel="alternate" hreflang="en" href="https://toolo-kz.pages.dev/en/csv-v-excel/">
+<link rel="alternate" hreflang="x-default" href="https://toolo-kz.pages.dev/csv-v-excel/">
+<link rel="canonical" href="https://toolo-kz.pages.dev/en/csv-v-excel/">
+<meta property="og:type" content="article"><meta property="og:site_name" content="toolo"><meta property="og:locale" content="en_US">
+<meta property="og:title" content="CSV to Excel online — fix the encoding and delimiter | toolo"><meta property="og:description" content="Open a CSV without garbled letters: choose UTF-8 or Windows-1251 and the delimiter, then save to Excel. Or turn an Excel sheet into a CSV for 1C and banks."><meta property="og:url" content="https://toolo-kz.pages.dev/en/csv-v-excel/"><meta property="og:image" content="https://toolo-kz.pages.dev/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/seo.css">
+<link rel="stylesheet" href="/assets/mod/mod.css?v=12">
+<link rel="stylesheet" href="/assets/theme.css?v=4">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "toolo", "item": "https://toolo-kz.pages.dev/"}, {"@type": "ListItem", "position": 2, "name": "Документы", "item": "https://toolo-kz.pages.dev/#docs"}, {"@type": "ListItem", "position": 3, "name": "CSV to Excel and back", "item": "https://toolo-kz.pages.dev/csv-v-excel/"}]}, {"@type": "WebApplication", "name": "CSV to Excel and back", "url": "https://toolo-kz.pages.dev/csv-v-excel/", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web", "inLanguage": "en", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KZT"}}, {"@type": "Article", "headline": "CSV to Excel online — fix the encoding and delimiter | toolo", "description": "Open a CSV without garbled letters: choose UTF-8 or Windows-1251 and the delimiter, then save to Excel. Or turn an Excel sheet into a CSV for 1C and banks.", "datePublished": "2026-12-22", "dateModified": "2026-12-22", "inLanguage": "en", "author": {"@type": "Organization", "name": "toolo editorial team", "url": "https://toolo-kz.pages.dev/o-proekte"}, "publisher": {"@type": "Organization", "name": "toolo", "url": "https://toolo-kz.pages.dev/"}, "mainEntityOfPage": "https://toolo-kz.pages.dev/csv-v-excel/", "image": "https://toolo-kz.pages.dev/assets/og.png"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I open a CSV with garbled letters?", "acceptedAnswer": {"@type": "Answer", "text": "Upload the file and choose Windows-1251 or UTF-8 — the preview shows normal text."}}, {"@type": "Question", "name": "How do I save Excel as a semicolon CSV?", "acceptedAnswer": {"@type": "Answer", "text": "Upload the .xlsx, choose the “;” delimiter and press “Save as CSV”."}}, {"@type": "Question", "name": "Will the leading zeros in IINs be lost?", "acceptedAnswer": {"@type": "Answer", "text": "No, values are carried over as text."}}, {"@type": "Question", "name": "Are my files uploaded to a server?", "acceptedAnswer": {"@type": "Answer", "text": "No. The file is processed in your browser and is not sent anywhere. Only the code of the Excel-reading library is loaded from the internet."}}]}]}
+</script>
+<script src="/assets/i18n.js?v=4"></script>
+<script src="/assets/hit.js" defer></script>
+</head>
+<body>
+<header class="top"><a href="/en/">toolo<small>Kazakhstan work portal</small></a>
+  <nav class="tn"><a href="/en/">Home</a><a href="/en/instrumenty">All tools</a><span class="lng"><a href="/csv-v-excel/" hreflang="ru" lang="ru">RU</a><a href="/kk/csv-v-excel/" hreflang="kk" lang="kk">ҚАЗ</a><a href="/en/csv-v-excel/" hreflang="en" lang="en" class="on" aria-current="true">EN</a></span></nav></header>
+<div class="wrap">
+  <nav class="crumb"><a href="/en/">Home</a> / <a href="/en/#docs">Documents</a> / CSV to Excel and back</nav>
+  <h1>CSV to Excel and back</h1>
+  <p class="lead">A CSV from a bank, a marketplace or 1C opened with strange symbols or everything in one column? Fixed in a second.</p>
+  <div class="tool" id="app"><div class="tm-msg"><span class="tm-spin"></span> Загрузка…</div></div>
+  <article class="art">
+  <div class="art-meta"><span><b>toolo editorial team</b></span><span>Updated 22 December 2026</span><span>3 min read</span></div>
+  <nav class="toc" aria-label="Contents"><b>Contents</b><ol><li><a href="#s1">Why a CSV opens wrongly</a></li><li><a href="#s2">How to convert CSV to Excel</a></li><li><a href="#s3">How to save Excel as CSV</a></li><li><a href="#faq">FAQ</a></li></ol></nav>
+<h2 id="s1">Why a CSV opens wrongly</h2>
+<ul>
+<li><b>Strange symbols instead of letters</b> — the file is in Windows-1251 and the program reads it as UTF-8, or the other way round.</li>
+<li><b>Everything in one column</b> — the file uses commas, while Excel expects semicolons.</li>
+<li><b>Leading zeros in IINs and accounts are gone</b> — Excel treated them as numbers.</li>
+</ul>
+<h2 id="s2">How to convert CSV to Excel</h2>
+<ol>
+<li>Drop the file. We detect the encoding and delimiter ourselves — check the preview.</li>
+<li>If the text is still unreadable, choose the encoding by hand.</li>
+<li>Press “Save as Excel”. All values are kept as text, so the zeros in IINs and account numbers stay.</li>
+</ol>
+<h2 id="s3">How to save Excel as CSV</h2>
+<p>Upload an .xlsx, choose the sheet, the delimiter and the output encoding. “UTF-8 with BOM” suits opening in Excel; Windows-1251 suits older programs and some banks.</p>
+  <p class="src">Sources: the Office Open XML (ISO/IEC 29500) and CSV (RFC 4180) formats; processing is done in the browser. This is reference material and does not replace professional advice.</p>
+  </article>
+  <h2 id="faq">FAQ</h2>
+  <div class="faq">
+    <details><summary>How do I open a CSV with garbled letters?</summary><p>Upload the file and choose Windows-1251 or UTF-8 — the preview shows normal text.</p></details>
+    <details><summary>How do I save Excel as a semicolon CSV?</summary><p>Upload the .xlsx, choose the “;” delimiter and press “Save as CSV”.</p></details>
+    <details><summary>Will the leading zeros in IINs be lost?</summary><p>No, values are carried over as text.</p></details>
+    <details><summary>Are my files uploaded to a server?</summary><p>No. The file is processed in your browser and is not sent anywhere. Only the code of the Excel-reading library is loaded from the internet.</p></details>
+  </div>
+  <div class="related"><b>Other toolo tools:</b><br>
+    <a href="/en/obedinit-excel">Merge Excel files</a><a href="/en/sverka-excel">Compare two Excel tables</a><a href="/en/excel-v-pdf">Excel to PDF</a><a href="/en/#docs">The whole “Documents” section</a><a href="/en/instrumenty"><b>All tools →</b></a></div>
+  <footer>© 2026 toolo. All rights reserved. · <a href="/en/o-proekte">About</a> · <a href="/en/politika-konfidencialnosti">Privacy policy</a> · <a href="/en/usloviya-ispolzovaniya">Terms of use</a></footer>
+</div>
+<script src="/assets/mod/core.js?v=12"></script>
+<script src="/assets/mod/office.js?v=1"></script>
+<script>TM.office(document.getElementById('app'), null, {"bare": true, "only": "csv", "noHash": true});</script>
+</body>
+</html>

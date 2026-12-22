@@ -1,0 +1,37 @@
+Compare two Excel tables online — match by key | toolo
+Compare two Excel tables by document number, BIN or IIN: what is only in one of them and where amounts differ. A VLOOKUP replacement for accountants, no formulas.
+=====
+  <nav class="crumb"><a href="/">Home</a> / <a href="/#docs">Documents</a> / Compare two Excel tables</nav>
+  <h1>Compare two Excel tables</h1>
+  <p class="lead">Bank statement against your books, a payment register against 1C — find the differences in a minute without VLOOKUP.</p>
+  <!--TOOL-->
+  <article class="art">
+  <div class="art-meta"><span><b>toolo editorial team</b></span><span>Updated 22 December 2026</span><span>3 min read</span></div>
+  <nav class="toc" aria-label="Contents"><b>Contents</b><ol><li><a href="#s1">How to compare two tables</a></li><li><a href="#s2">How amounts are counted</a></li><li><a href="#s3">Tips</a></li><li><a href="#faq">FAQ</a></li></ol></nav>
+<h2 id="s1">How to compare two tables</h2>
+<ol>
+<li>Upload the first and the second table — Excel or CSV.</li>
+<li>In each, choose the sheet, the key column (payment or contract number, BIN, IIN) and the amount column.</li>
+<li>Press “Compare”. You get three lists: rows only in table 1, rows only in table 2 and rows with different amounts.</li>
+<li>Download the result — an Excel workbook with a separate sheet for each list.</li>
+</ol>
+<h2 id="s2">How amounts are counted</h2>
+<p>If a key appears several times, its amounts are added up. This is handy for matching, say, several partial payments on one invoice against one line in your books. A difference of up to 0.005 counts as a match.</p>
+<h2 id="s3">Tips</h2>
+<ul>
+<li>Turn on “Ignore case, spaces and leading zeros” so that “00123” and “123 ” match.</li>
+<li>If the key column has extra characters (№, spaces), clean them first or choose another key.</li>
+<li>Remove <a href="/udalit-dubli-excel">duplicates</a> first if they should not be added up.</li>
+</ul>
+  <p class="src">Sources: the Office Open XML (ISO/IEC 29500) and CSV (RFC 4180) formats; processing is done in the browser. This is reference material and does not replace professional advice.</p>
+  </article>
+  <h2 id="faq">FAQ</h2>
+  <div class="faq">
+    <details><summary>How do I compare two Excel tables without VLOOKUP?</summary><p>Upload both tables, choose the key and amount columns and press “Compare”.</p></details>
+    <details><summary>Can I compare a bank CSV statement?</summary><p>Yes, CSV and Excel files can be compared with each other.</p></details>
+    <details><summary>What if a number appears twice?</summary><p>Amounts with the same key are added up, and the result shows how many repeats there were.</p></details>
+    <details><summary>Are my files uploaded to a server?</summary><p>No. The file is processed in your browser and is not sent anywhere. Only the code of the Excel-reading library is loaded from the internet.</p></details>
+  </div>
+  <div class="related"><b>Other toolo tools:</b><br>
+    <a href="/udalit-dubli-excel">Remove duplicates in Excel</a><a href="/obedinit-excel">Merge Excel files</a><a href="/pdf-v-excel">PDF to Excel</a><a href="/#docs">The whole “Documents” section</a><a href="/instrumenty"><b>All tools →</b></a></div>
+  <footer>© 2026 toolo. All rights reserved. · <a href="/o-proekte">About</a> · <a href="/politika-konfidencialnosti">Privacy policy</a> · <a href="/usloviya-ispolzovaniya">Terms of use</a></footer>
