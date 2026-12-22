@@ -1,0 +1,124 @@
+IIN and BIN check online — check digit validation (Kazakhstan) | toolo
+Validate an IIN or BIN online by its check digit (Kazakhstan algorithm). Enter 12 digits to see whether the number is correct, with the IIN structure decoded. Free.
+=====
+  <nav class="crumb"><a href="/">Home</a> / Checks / IIN and BIN check</nav>
+  <h1>IIN and BIN check online</h1>
+  <p class="lead">Enter 12 digits and we will validate the number by its check digit (Kazakhstan algorithm). The data stays in your browser.</p>
+
+  <!--TOOL-->
+
+  <article class="art">
+  <div class="art-meta"><span><b>toolo editorial team</b></span><span>Updated 16 December 2026</span><span>7 min read</span></div>
+  <nav class="toc" aria-label="Contents"><b>Contents</b><ol><li><a href="#s1">What the tool does</a></li><li><a href="#s2">IIN structure</a></li><li><a href="#s3">BIN structure</a></li><li><a href="#s4">How the check digit is calculated</a></li><li><a href="#s5">What else the tool checks and what it does not know</a></li><li><a href="#s6">Where IIN and BIN are needed</a></li><li><a href="#s7">Common mistakes</a></li><li><a href="#s8">How to find or recover your IIN and check a company</a></li><li><a href="#faq">FAQ</a></li></ol></nav>
+
+<h2 id="s1">What the tool does</h2>
+<p>The check shows whether a 12-digit IIN or BIN is correctly formed. The number is validated by its check digit — the 12th digit, which is calculated from the first eleven. Everything is computed right in your browser: the number is not sent anywhere or stored.</p>
+<ol>
+<li>Enter 12 digits in the field — the check starts automatically after the last digit.</li>
+<li>If the 5th digit is 4, 5 or 6, the number is recognised as a BIN, and the service shows the type: resident legal entity, non-resident or joint sole proprietorship (IP(S)).</li>
+<li>Otherwise the number is treated as an IIN: the service shows the date of birth and sex encoded in it (by the 7th digit from 1 to 6).</li>
+<li>If the check digit does not match or the date in the IIN is impossible, you will see a warning.</li>
+</ol>
+<div class="warn">The check confirms only that the number is well formed, not that it exists or belongs to a particular person or company. Look up company information with the <a href="/proverka-kompanii-po-bin">company check by BIN</a>.</div>
+
+<h2 id="s2">IIN structure</h2>
+<p>The IIN is an individual’s individual identification number. It is assigned to citizens of Kazakhstan and to foreigners and stateless persons who receive documents or do business in the country. The number never changes: a change of surname, a move or a new ID card does not affect it. Newborns get an IIN when their birth is registered, and it appears on the birth certificate straight away.</p>
+<p>This single number replaced the former RNN and SIK, so today a person is identified by IIN everywhere: at the tax office, the bank, the clinic, the pension fund and on government portals. Hence the importance of writing it correctly: one wrong digit in a payroll sheet and an employee’s pension contributions go to the wrong place or come back.</p>
+<table>
+<tr><th>Digits</th><th>Meaning</th></tr>
+<tr><td>1–2</td><td>Last two digits of the year of birth</td></tr>
+<tr><td>3–4</td><td>Month of birth</td></tr>
+<tr><td>5–6</td><td>Day of birth</td></tr>
+<tr><td>7</td><td>Century of birth and sex</td></tr>
+<tr><td>8–11</td><td>Registration sequence number</td></tr>
+<tr><td>12</td><td>Check digit</td></tr>
+</table>
+<p>The seventh digit is decoded as follows:</p>
+<table>
+<tr><th>Digit</th><th>Century</th><th>Sex</th></tr>
+<tr><td>1 / 2</td><td>19th (1800s)</td><td>male / female</td></tr>
+<tr><td>3 / 4</td><td>20th (1900s)</td><td>male / female</td></tr>
+<tr><td>5 / 6</td><td>21st (2000s)</td><td>male / female</td></tr>
+</table>
+<p>An odd digit means male, an even one female. This is how the tool determines sex and century. For example, a person born in 2005 will have 5 or 6 as the seventh digit and 05 as the first two. The digits 1 and 2 are practically never seen today: they are reserved for people born in the 19th century.</p>
+
+<h2 id="s3">BIN structure</h2>
+<p>The BIN is the business identification number. It is given to legal entities, their branches and representative offices, and to joint sole proprietorships — IP(S). An ordinary sole proprietor (IP) works under their IIN.</p>
+<table>
+<tr><th>Digits</th><th>Meaning</th></tr>
+<tr><td>1–2</td><td>Year of registration</td></tr>
+<tr><td>3–4</td><td>Month of registration</td></tr>
+<tr><td>5</td><td>Type: 4 — resident legal entity, 5 — non-resident, 6 — IP(S)</td></tr>
+<tr><td>6</td><td>Unit: 0 — head organisation, 1 — branch, 2 — representative office</td></tr>
+<tr><td>7–11</td><td>Sequence number</td></tr>
+<tr><td>12</td><td>Check digit</td></tr>
+</table>
+
+<h2 id="s4">How the check digit is calculated</h2>
+<p>The algorithm is the same for IIN and BIN:</p>
+<ol>
+<li>Each of the first 11 digits is multiplied by its weight: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11.</li>
+<li>The products are added up, the sum is divided by 11 and the remainder is taken.</li>
+<li>If the remainder is from 0 to 9, that is the check digit.</li>
+<li>If the remainder is 10, the calculation is repeated with the weights 3, 4, 5, 6, 7, 8, 9, 10, 11, 1, 2.</li>
+<li>If the second remainder is also 10, such a number is not used.</li>
+</ol>
+<div class="ex"><b class="t">Example: a fictitious IIN 850305300004</b> First 11 digits: 8 5 0 3 0 5 3 0 0 0 0. Products with weights 1–11: 8 + 10 + 0 + 12 + 0 + 30 + 21 + 0 + 0 + 0 + 0 = 81. Remainder of 81 divided by 11: 81 − 77 = 4. The check digit 4 matches the last digit of the number. Decoding: 05.03.1985, seventh digit 3 — male, 20th century.</div>
+<div class="ex"><b class="t">Example: the second set of weights, fictitious IIN 850305300502</b> First 11 digits: 8 5 0 3 0 5 3 0 0 5 0. With weights 1–11 the sum is 131, remainder 131 − 121 = 10 — a second pass is needed. With weights 3, 4, 5, 6, 7, 8, 9, 10, 11, 1, 2: 24 + 20 + 0 + 18 + 0 + 40 + 27 + 0 + 0 + 5 + 0 = 134, remainder 134 − 132 = 2. The check digit is 2.</div>
+<div class="ex"><b class="t">Example: a fictitious BIN 240340000009</b> First 11 digits: 2 4 0 3 4 0 0 0 0 0 0. Sum with weights 1–11: 2 + 8 + 0 + 12 + 20 = 42, remainder 42 − 33 = 9. The check digit is 9. Decoding: registered in March 2024, fifth digit 4 — resident legal entity, sixth 0 — head organisation.</div>
+<p>The algorithm catches most typos: if you get one digit wrong or swap two neighbouring digits, the sum changes and the check digit does not match.</p>
+
+<h2 id="s5">What else the tool checks and what it does not know</h2>
+<p>Besides the check digit, the service looks at the date in the IIN: the month must be from 01 to 12 and the day from 01 to 31. For a BIN the month of registration is checked. A number with month 13 or day 00 is flagged as wrong even if the check digit happens to match. Subtler cases, such as 30 February, are not caught — such a number will look valid by the algorithm, although it could not have been issued.</p>
+<p>What the check does not do:</p>
+<ul>
+<li>it does not query databases and does not know whether the number has actually been issued;</li>
+<li>it does not show the full name, address or other personal data — these are protected by the personal data law;</li>
+<li>it does not determine whether a company is active: the register of legal entities is for that.</li>
+</ul>
+<p>So a valid result means “the number is written without a typo”, not “the person or company exists”. For an accountant this is enough to keep a payment from being returned because of an error in the details, but not enough to vet a counterparty.</p>
+<div class="ex"><b class="t">Example: a typo in a payroll sheet</b> In a payroll sheet the IIN of employee Yerlan Serikovich Akhmetov is written as 850305300040 instead of the fictitious 850305300004 — the last two digits are swapped. The weighted sum for the first 11 digits 85030530004 is 81 + 4 × 11 = 125, remainder 125 − 121 = 4, while the last digit of the number is 0. The tool immediately shows “check digit does not match”, and the error is fixed before the payment is sent. But if the number had errors in two places at once, the check digit might match by chance, so numbers should still be checked against the ID card.</div>
+
+<h2 id="s6">Where IIN and BIN are needed</h2>
+<ul>
+<li><b>Payment orders and invoices</b> — the IIN or BIN of the payee and payer. An error in the number is a common reason for a payment being returned. You can find payment purpose codes in the <a href="/spravochnik-knp-kbk">KNP and KBK reference</a>.</li>
+<li><b>Payroll and reporting</b> — each employee’s IIN for deductions and contributions; the <a href="/kalkulyator-zarplaty">salary calculator</a> works out the net pay.</li>
+<li><b>Contracts and powers of attorney</b> — the parties’ details.</li>
+<li><b>Public services</b> — logging in to eGov, ordering certificates, booking a doctor.</li>
+<li><b>Banks and telecom</b> — opening an account, getting a SIM card, phone verification: everywhere the number is checked against a database, and a typo leads to refusal.</li>
+<li><b>E-invoices</b> — the BIN or IIN of the buyer and supplier. An error in the number makes the document unusable for VAT offset, and it has to be revoked and reissued.</li>
+</ul>
+
+<h2 id="s7">Common mistakes</h2>
+<ul>
+<li><b>Confusing the director’s IIN with the company’s BIN.</b> If an organisation’s details contain a number whose 7th digit is 3 or 4 and whose first digits look like a date of birth, it is most likely a person’s IIN.</li>
+<li><b>Entering the number with spaces or letters.</b> The field takes exactly 12 characters, so a space “eats” the last digit, and in payment systems an extra character may cause a refusal. Copy the number from a document rather than typing it from memory.</li>
+<li><b>Using an IIN instead of a BIN for an IP(S) or vice versa.</b> An ordinary sole proprietor uses an IIN, a joint proprietorship a BIN.</li>
+<li><b>Treating a valid number as genuine.</b> Fraudsters can pick a number with a correct check digit. Ownership is verified only in official databases.</li>
+<li><b>Checking only the length.</b> 12 digits are no guarantee: without calculating the check digit a typo goes unnoticed, so run numbers through the check before mass payments.</li>
+<li><b>Publishing your IIN.</b> It encodes your date of birth and is used to log in to public services and verify identity. Do not post it publicly.</li>
+</ul>
+
+<h2 id="s8">How to find or recover your IIN and check a company</h2>
+<p>If you do not have a document at hand, your IIN is shown in your eGov Mobile profile and in your bank’s mobile app. An employer may ask for an employee’s IIN for the employment contract and reporting, and a bank for opening an account; share it with other people and organisations only when necessary. The IIN is shown on the ID card and passport of a Kazakhstan citizen. Foreigners get an IIN at a Public Service Centre (TsON) or via eGov. A certificate with your IIN can be ordered via <a href="/spravki-egov">eGov certificates</a>. Company details by BIN are in the <a href="/proverka-kompanii-po-bin">company check</a>, and sole proprietor registration by IIN is in the SRC taxpayer register. Debts and bankruptcy by number are checked on the <a href="/proverka-dolgov">debt check</a> page.</p>
+
+  <p class="src">Sources: Law of the Republic of Kazakhstan “On National Registers of Identification Numbers”; Rules for forming individual and business identification numbers (Government resolution); e-government portal egov.kz. This material is for reference and does not replace advice from an accountant or lawyer.</p>
+  </article>
+
+  <h2 id="faq">FAQ</h2>
+  <div class="faq">
+    <details><summary>How do I check whether an IIN is correct?</summary><p>Enter the 12 digits in the field above — the service recalculates the check digit using the Kazakhstan algorithm and shows the date of birth and sex. The number is not sent anywhere.</p></details>
+    <details><summary>What does the 7th digit of an IIN mean?</summary><p>Century of birth and sex: 1 and 2 — 19th century, 3 and 4 — 20th century, 5 and 6 — 21st century. An odd digit means male, an even one female.</p></details>
+    <details><summary>How can I find out who owns an IIN?</summary><p>This tool does not show the owner — only whether the number is valid. Information about individuals is closed, while company details can be found by BIN in the company check.</p></details>
+    <details><summary>What is the difference between an IIN and a BIN?</summary><p>An IIN is assigned to individuals, including ordinary sole proprietors. A BIN is assigned to legal entities, branches, representative offices and joint sole proprietorships.</p></details>
+    <details><summary>What do the first digits of a BIN mean?</summary><p>The first two are the year of registration, the third and fourth the month, the fifth the type of entity, the sixth whether it is a head organisation, branch or representative office.</p></details>
+    <details><summary>Why is the number invalid although I entered it correctly?</summary><p>Most likely there is a typo somewhere or digits are swapped: check the number against the document. If the number definitely comes from an ID card or certificate, check it in the SRC taxpayer register.</p></details>
+    <details><summary>Can I publish my IIN?</summary><p>Better not: it encodes your date of birth, and the number itself is used for identification at banks and public services.</p></details>
+  </div>
+
+  <div class="related"><b>Other toolo tools:</b><br>
+    <a href="/kalkulyator-zarplaty">Salary calculator</a>
+    <a href="/kalkulyator-nds">VAT calculator</a>
+    <a href="/#checks">IMEI/email/phone check</a>
+    <a href="/">All tools →</a><a href="/instrumenty"><b>All tools →</b></a></div>
+  <footer>© 2026 toolo. All rights reserved. · <a href="/o-proekte">About</a> · <a href="/politika-konfidencialnosti">Privacy policy</a> · <a href="/usloviya-ispolzovaniya">Terms of use</a></footer>

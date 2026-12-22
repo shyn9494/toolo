@@ -1,0 +1,125 @@
+Company check by BIN online — Kazakhstan 2026 | toolo
+Check a company by BIN in Kazakhstan: name, address, activity code (OKED), registration and status of a legal entity from the official data.egov.kz register. Free.
+=====
+  <nav class="crumb"><a href="/">Home</a> / <a href="/#gov">Government registries</a> / Company check by BIN</nav>
+  <span class="badge">Official egov register</span>
+  <h1>Company check by BIN (Kazakhstan)</h1>
+  <p class="lead">Find a legal entity’s name, address, activity (OKED) and status by BIN from Kazakhstan’s state register.</p>
+
+  <!--TOOL-->
+
+  <article class="art">
+  <div class="art-meta"><span><b>toolo editorial team</b></span><span>Updated 16 December 2026</span><span>7 min read</span></div>
+  <nav class="toc" aria-label="Contents"><b>Contents</b><ol><li><a href="#s1">What the check does and how to use it</a></li><li><a href="#s2">What the register shows and how to read it</a></li><li><a href="#s3">What is encoded in a BIN</a></li><li><a href="#s4">Counterparty checklist before a deal</a></li><li><a href="#s5">Red flags in the SRC lists</a></li><li><a href="#s6">Debts, court cases and a travel ban on the director</a></li><li><a href="#s7">Example: checking a supplier before an advance</a></li><li><a href="#s8">How to set up checks in your company</a></li><li><a href="#s9">Common mistakes when checking</a></li><li><a href="#s10">What to request from a counterparty and where to go</a></li><li><a href="#faq">FAQ</a></li></ol></nav>
+
+<h2 id="s1">What the check does and how to use it</h2>
+<p>The tool on this page searches for an organisation in the state database of legal entities, which the Ministry of Justice publishes as open data on the data.egov.kz portal. The result shows the BIN, the name in Russian and Kazakh, the head, status, registration date, main activity by OKED (the national classifier of economic activities) and legal address.</p>
+<ol>
+<li>Enter the 12 digits of the BIN (spaces are fine, the service removes them) or part of the name, for example “Agro” or “Stroy”.</li>
+<li>Press “Check company” or Enter. If you enter only digits but not 12 of them, the service points out the error immediately.</li>
+<li>A BIN search looks for an exact match, a name search is full-text. The first 10 records found are shown; if there are more matches, refine your query.</li>
+<li>Below the result are the dataset name, its version and update date. Pay attention to them: the register on the portal is updated by uploads, not in real time.</li>
+</ol>
+<p>A link of the form <code>/proverka-kompanii-po-bin?q=BIN</code> can be sent to a colleague — the check starts by itself. The data comes straight from the state register: toolo adds nothing and does not give the company a “rating”, but shows the fields as published by the dataset owner. The conclusions are yours, and below we explain what to look at first.</p>
+<div class="warn">The open register reflects the state on the upload date. If a company has just been registered, changed its director or started liquidation, this may appear in the dataset with a delay. For a large deal, order a fresh certificate of a registered legal entity on eGov.</div>
+
+<h2 id="s2">What the register shows and how to read it</h2>
+<table>
+<tr><th>Field</th><th>What to look for</th></tr>
+<tr><td>Name</td><td>Compare it with the contract, invoice and seal. A difference of even one letter or legal form (LLP instead of JSC) is a reason to stop.</td></tr>
+<tr><td>Head</td><td>Is this the person signing the contract? If someone else signs, a power of attorney is needed.</td></tr>
+<tr><td>Status</td><td>Active, in liquidation, liquidated. Signing a long-term contract with a company in liquidation is risky.</td></tr>
+<tr><td>Registration date</td><td>A brand-new company asking for a large advance is an extra reason to check.</td></tr>
+<tr><td>OKED</td><td>The activity should resemble the subject of the deal. Not a strict requirement, but a mismatch should be explained.</td></tr>
+<tr><td>Legal address</td><td>A mass address where dozens of firms are registered is a common sign of a “paper” company.</td></tr>
+</table>
+<p>This dataset contains only legal entities, their branches and representative offices. Sole proprietors work under their IIN and are not in the legal entities database: they are checked in the SRC taxpayer register.</p>
+
+<h2 id="s3">What is encoded in a BIN</h2>
+<p>A BIN has 12 digits. The first four show the year and month of registration, the fifth the type of entity (4 — resident legal entity, 5 — non-resident, 6 — joint sole proprietorship), the sixth the type of unit (0 — head organisation, 1 — branch, 2 — representative office), the 7th to 11th a sequence number, and the 12th a check digit. If you were sent details with a branch BIN but the contract is with the head company, clarify who the party to the deal is: a branch is not a separate legal entity. You can validate the number by its check digit with the <a href="/proverka-iin-bin">IIN and BIN check</a>.</p>
+
+<h2 id="s4">Counterparty checklist before a deal</h2>
+<p>A single register extract guarantees nothing. A reliable check uses several independent sources, each covering its own risk.</p>
+<table>
+<tr><th>What to check</th><th>Where</th></tr>
+<tr><td>Registration, director, address, status</td><td>This tool; legal entity certificate on eGov</td></tr>
+<tr><td>Tax registration, VAT payer or not</td><td>Taxpayer search on the SRC website</td></tr>
+<tr><td>SRC lists: inactive, sham companies, absent from their address, registration declared invalid</td><td>“Taxpayer lists” section on the SRC website</td></tr>
+<tr><td>Tax debt, customs debts</td><td><a href="/proverka-dolgov">Debt check</a>, list of customs debtors</td></tr>
+<tr><td>Bankruptcy and rehabilitation</td><td><a href="/bankroty">Bankruptcy register</a></td></tr>
+<tr><td>Enforcement proceedings, travel ban on the director</td><td>Ministry of Justice Unified Register of Debtors (AIS OIP), eGov service</td></tr>
+<tr><td>Court disputes</td><td>Court decision search in the “Judicial Cabinet”</td></tr>
+<tr><td>Licences and permits</td><td>State database “E-licensing”</td></tr>
+<tr><td>Unreliable suppliers</td><td>Register on the public procurement portal</td></tr>
+</table>
+
+<h2 id="s5">Red flags in the SRC lists</h2>
+<p>The State Revenue Committee publishes several separate lists. Being on any of them is a serious warning sign:</p>
+<ul>
+<li><b>Inactive taxpayers</b> — have not filed returns for a long time. An invoice from such a company may not give the right to offset VAT.</li>
+<li><b>Sham companies</b> — firms with a court verdict in force establishing fictitious activity.</li>
+<li><b>Absent from the legal address</b> — the tax office did not find the company at its place of registration.</li>
+<li><b>Registration declared invalid</b> — for example, the company was registered to a nominee.</li>
+<li><b>Transactions without actual performance</b> — a court found that supplies or services existed only on paper.</li>
+</ul>
+<p>For a buyer that pays VAT this is direct money: if the supplier turns out to be a sham company, the tax office will exclude its invoices from the offset and assess the tax and penalties. The <a href="/kalkulyator-nds">VAT calculator</a> will help you see how much VAT “hangs” on a deal — in 2026 the standard rate is 16%.</p>
+
+<h2 id="s6">Debts, court cases and a travel ban on the director</h2>
+<p>A company can be “clean” in the legal entities register and still have dozens of enforcement proceedings. They are handled by private and state bailiffs, and debtor information is collected in the Ministry of Justice Unified Register of Debtors. If a court-sanctioned decision has been issued on a legal entity’s debt of 40 MCI or more (173,000 ₸ in 2026), its head may be temporarily banned from leaving the country. The new Tax Code also allows the tax authorities, through a court, to restrict travel for the head in the case of a large tax debt unpaid for more than three months.</p>
+<p>For a buyer this is a practical sign: if a supplier’s director cannot travel abroad because of the company’s debts, expecting timely delivery of imported goods from it is naive.</p>
+
+<h2 id="s7">Example: checking a supplier before an advance</h2>
+<div class="ex"><b class="t">Example: a 5,000,000 ₸ advance to a new supplier</b> LLP “Fictitious Supply” offers building materials with 100% prepayment. The accountant enters the BIN from the invoice. The register shows: registration date — two months ago, OKED — “Restaurant activities”, address — a business centre where a name search shows 40 other firms registered. The company is not on the list of VAT payers, yet the invoice says “including 16% VAT”. Result: the advance is not paid, and payment on delivery is offered instead. Had the supplier turned out to be a sham company, the buyer would have lost both the 5 million ₸ and the right to offset VAT — about 690,000 ₸ (5,000,000 × 16 / 116).</div>
+<div class="ex"><b class="t">Example: a long-standing partner</b> A company has worked with a supplier for five years. A routine quarterly check shows the status “in liquidation”. This is a reason to reconcile accounts, obtain reconciliation statements and not transfer new advances until it is clear who the successor is.</div>
+
+<h2 id="s8">How to set up checks in your company</h2>
+<p>In a small firm the check is usually done by the accountant, in a large one by a lawyer or the security team. In any case it helps to agree on a simple procedure:</p>
+<ul>
+<li><b>New counterparty</b> — a full check against the checklist before signing, with a printout or dated screenshot of the results filed with the contract. If the tax office later asks about “due diligence”, this is your evidence.</li>
+<li><b>Regular partner</b> — a repeat check every quarter and before each large advance.</li>
+<li><b>Thresholds</b> — for small one-off purchases the legal entities register and SRC lists are enough; for advances and deferred payments on large sums — the whole checklist plus documents from the partner.</li>
+<li><b>Responsible person</b> — one person who decides “we work with them, we work on delivery only, or we decline”.</li>
+</ul>
+<p>Check sole proprietors separately. They are not in the legal entities database: a sole proprietor is found by IIN in the SRC taxpayer register, which shows whether they are registered and whether they are VAT-registered. Debts and bankruptcy of a sole proprietor are checked by the same IIN.</p>
+<div class="ex"><b class="t">Example: a sole proprietor contractor</b> Sole proprietor Yerlan Serikovich Akhmetov offers to renovate an office for 1,200,000 ₸. A name search in the legal entities database finds nothing — normal for a sole proprietor. In the SRC taxpayer register the entrepreneur is found by IIN and listed as active. He is not on the inactive lists and has no enforcement proceedings. The contract is signed with staged payment: a 30% advance, the rest against acts of completed work.</div>
+
+<h2 id="s9">Common mistakes when checking</h2>
+<ul>
+<li><b>Checking only the name.</b> Similar names are common. Search by BIN — it is unique.</li>
+<li><b>Not checking the director.</b> A contract signed by someone other than the head in the register and without a power of attorney is easy to challenge.</li>
+<li><b>Treating the register as instant.</b> Consider the upload date; changes from the last few weeks may be missing.</li>
+<li><b>Confusing a branch with the head company.</b> Look at the sixth digit of the BIN and the entity’s status.</li>
+<li><b>Checking once.</b> Status changes: in long-term cooperation, repeat the check before each large payment.</li>
+<li><b>Not saving the results.</b> A screenshot with the check date is simple proof that you exercised due diligence in choosing a partner.</li>
+</ul>
+
+<h2 id="s10">What to request from a counterparty and where to go</h2>
+<p>Besides checking the open registers, ask the partner for:</p>
+<ul>
+<li>a certificate of state registration of the legal entity (generated on eGov in minutes);</li>
+<li>a statement of no tax debt;</li>
+<li>a copy of the licence, if the activity is licensed;</li>
+<li>a document showing the signatory’s authority: an appointment order or a power of attorney.</li>
+</ul>
+<p>A head gets certificates for their own company through <a href="/spravki-egov">eGov certificates</a>. If doubts remain, a large deal is worth showing to a lawyer: you can find an advocate who is a member of a bar association in the <a href="/spisok-advokatov">list of advocates</a>. If you suspect fraud, contact the police; fictitious firms can be reported to the state revenue department where the company is registered.</p>
+
+  <p class="src">Sources: Ministry of Justice of the Republic of Kazakhstan — state database “Legal entities” (open data data.egov.kz); State Revenue Committee of the Ministry of Finance — kgd.gov.kz; Law of the Republic of Kazakhstan “On Enforcement Proceedings and the Status of Bailiffs”, Art. 33; Tax Code of the Republic of Kazakhstan (in force from 1 January 2026). This material is for reference and does not replace advice from an accountant or lawyer.</p>
+  </article>
+
+  <h2 id="faq">FAQ</h2>
+  <div class="faq">
+    <details><summary>How can I check a company by BIN for free?</summary><p>Enter the 12 digits of the BIN in the field above — the service finds the record in the state legal entities database on data.egov.kz and shows the name, head, address, OKED and status. No sign-up or payment is needed.</p></details>
+    <details><summary>Can I find a company by name?</summary><p>Yes, enter part of the name. The first 10 matches are shown, so for an exact result it is better to search by BIN.</p></details>
+    <details><summary>Why can’t a sole proprietor be found by number?</summary><p>Sole proprietors work under their IIN and are not in the legal entities database. You can check a sole proprietor in the taxpayer search on the SRC website.</p></details>
+    <details><summary>How fresh is the data in the register?</summary><p>The data.egov.kz portal updates the dataset by uploads, so recent changes may appear with a delay. The version and update date are shown below the result; for a deal, get a fresh certificate on eGov.</p></details>
+    <details><summary>How can I tell that a company is a sham?</summary><p>The SRC publishes lists of sham companies, inactive taxpayers and taxpayers absent from their legal address. Check the BIN in the “Taxpayer lists” section on the SRC website.</p></details>
+    <details><summary>How do I check whether a company has debts?</summary><p>Check tax and customs debts and bankruptcy on the “Debt check” page. Enforcement proceedings — in the Ministry of Justice Unified Register of Debtors.</p></details>
+    <details><summary>What does the fifth digit of a BIN mean?</summary><p>The type of entity: 4 — resident legal entity, 5 — non-resident, 6 — joint sole proprietorship. The sixth digit shows whether it is a head organisation, branch or representative office.</p></details>
+  </div>
+
+  <div class="related"><b>Other toolo tools:</b><br>
+    <a href="/proverka-dolgov">Debt check by IIN/BIN</a>
+    <a href="/proverka-iin-bin">IIN/BIN check</a>
+    <a href="/kalkulyator-nds">VAT calculator</a>
+    <a href="/#gov">All government registries →</a><a href="/instrumenty"><b>All tools →</b></a></div>
+  <footer>© 2026 toolo. All rights reserved. · <a href="/o-proekte">About</a> · <a href="/politika-konfidencialnosti">Privacy policy</a> · <a href="/usloviya-ispolzovaniya">Terms of use</a></footer>
