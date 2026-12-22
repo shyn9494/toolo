@@ -159,14 +159,15 @@
     const page = (title, body) => `<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>${E(title)}</title><style>
       @page{size:A4;margin:14mm}body{font:12px/1.4 Arial,sans-serif;color:#000;margin:0}h1{font-size:16px;margin:14px 0 10px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:4px 6px;vertical-align:top}th{background:#f2f2f2}.n{text-align:right;white-space:nowrap}.no td{border:0;padding:2px 0}.warn{border:1px solid #000;padding:6px;font-size:11px;margin-bottom:10px}.sig{margin-top:28px;display:flex;gap:40px}.sig div{flex:1}.line{border-bottom:1px solid #000;height:22px;margin:4px 0}.small{font-size:10px;color:#333}@media print{.bar{display:none}}.bar{padding:10px;background:#eef;margin-bottom:10px;font-family:sans-serif}
       </style></head><body><div class="bar">Нажмите Ctrl+P (или «Поделиться → Печать» на телефоне) и выберите «Сохранить как PDF».</div>${body}<script>setTimeout(function(){print()},400)<\/script></body></html>`;
+    const nr = (v, d = 0) => Number(v).toLocaleString('ru-RU', { minimumFractionDigits: d, maximumFractionDigits: d });
     const itemsTable = (o, act) => {
       const t = o.items.reduce((a, x) => a + x.q * x.p, 0);
       const vat = o.vat === '16' ? t * 16 / 116 : 0;
       const head = act ? '<tr><th>№</th><th>Наименование работ (услуг)</th><th>Дата выполнения</th><th>Ед. изм.</th><th>Кол-во</th><th>Цена за ед., ₸</th><th>Стоимость, ₸</th></tr>' : '<tr><th>№</th><th>Наименование</th><th>Кол-во</th><th>Ед.</th><th>Цена, ₸</th><th>Сумма, ₸</th></tr>';
-      const rows = o.items.map((x, i) => act ? `<tr><td>${i + 1}</td><td>${E(x.n)}</td><td>${dru(o.dt)}</td><td>${E(x.u)}</td><td class="n">${n0(x.q, x.q % 1 ? 2 : 0)}</td><td class="n">${n0(x.p, 2)}</td><td class="n">${n0(x.q * x.p, 2)}</td></tr>` : `<tr><td>${i + 1}</td><td>${E(x.n)}</td><td class="n">${n0(x.q, x.q % 1 ? 2 : 0)}</td><td>${E(x.u)}</td><td class="n">${n0(x.p, 2)}</td><td class="n">${n0(x.q * x.p, 2)}</td></tr>`).join('');
+      const rows = o.items.map((x, i) => act ? `<tr><td>${i + 1}</td><td>${E(x.n)}</td><td>${dru(o.dt)}</td><td>${E(x.u)}</td><td class="n">${nr(x.q, x.q % 1 ? 2 : 0)}</td><td class="n">${nr(x.p, 2)}</td><td class="n">${nr(x.q * x.p, 2)}</td></tr>` : `<tr><td>${i + 1}</td><td>${E(x.n)}</td><td class="n">${nr(x.q, x.q % 1 ? 2 : 0)}</td><td>${E(x.u)}</td><td class="n">${nr(x.p, 2)}</td><td class="n">${nr(x.q * x.p, 2)}</td></tr>`).join('');
       const span = act ? 6 : 5;
-      return { t, html: `<table>${head}${rows}<tr><td colspan="${span}" class="n"><b>Итого:</b></td><td class="n"><b>${n0(t, 2)}</b></td></tr><tr><td colspan="${span}" class="n">${vat ? 'В том числе НДС 16%:' : 'Без НДС'}</td><td class="n">${vat ? n0(vat, 2) : '—'}</td></tr></table>
-        <p>Всего наименований ${o.items.length}, на сумму ${n0(t, 2)} ₸.<br><b>${act ? 'Сумма прописью' : 'Всего к оплате'}: ${words(t)}</b></p>` };
+      return { t, html: `<table>${head}${rows}<tr><td colspan="${span}" class="n"><b>Итого:</b></td><td class="n"><b>${nr(t, 2)}</b></td></tr><tr><td colspan="${span}" class="n">${vat ? 'В том числе НДС 16%:' : 'Без НДС'}</td><td class="n">${vat ? nr(vat, 2) : '—'}</td></tr></table>
+        <p>Всего наименований ${o.items.length}, на сумму ${nr(t, 2)} ₸.<br><b>${act ? 'Сумма прописью' : 'Всего к оплате'}: ${words(t)}</b></p>` };
     };
     const open = kind => {
       const o = data(), out = g(b, '[data-o]');
@@ -698,7 +699,7 @@
         <tr>${cell('ИИН/БИН', E(o.sb))}${cell('Банк-отправитель', E(o.sbank))}${cell('БИК', E(o.sbik))}</tr>
         <tr>${cell('Бенефициар', E(o.bn))}${cell('ИИК', E(o.bi))}${cell('Кбе', E(o.bk))}</tr>
         <tr>${cell('ИИН/БИН', E(o.bb))}${cell('Банк бенефициара', E(o.bbank))}${cell('БИК', E(o.bbik))}</tr></table>
-        <table><tr>${cell('Сумма', n0(sum, 2) + ' ₸', ' style="width:50%"')}${cell('Дата валютирования', dru(o.vd))}${cell('КНП', E(o.knp), ' style="width:60px"')}</tr>
+        <table><tr>${cell('Сумма', sum.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₸', ' style="width:50%"')}${cell('Дата валютирования', dru(o.vd))}${cell('КНП', E(o.knp), ' style="width:60px"')}</tr>
         <tr>${cell('Сумма прописью', words(sum), ' colspan="2"')}${cell('КБК', E(o.kbk))}</tr>
         <tr>${cell('Назначение платежа', E(o.pur).replace(/\n/g, '<br>'), ' colspan="3"')}</tr></table>
         <table class="sig"><tr><td style="width:50%">Руководитель<div class="line"></div><span class="l">${E(o.boss)} · подпись</span></td><td>Главный бухгалтер<div class="line"></div><span class="l">${E(o.acc)} · подпись</span></td></tr>
