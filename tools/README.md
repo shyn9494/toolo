@@ -18,7 +18,7 @@ python3 sitemap.py                # пересобрать public/sitemap.xml
 
 Формат `tr_me/<lang>/<slug>.html`: строка 1 — title, строка 2 — description, строка 3 — `=====`, дальше тело страницы с `<!--TOOL-->` на месте инструмента. Теги и ссылки должны совпадать с RU-версией один в один — `tr_me.py` это проверяет.
 
-Состояние на 20.12.2026: RU — все страницы; KK — все 86; EN — все 86 страниц (исходники переводов — tools/tr_me/en/).
+Состояние на 20.12.2026: RU — все страницы; KK — все 91; EN — все 91 страница (исходники переводов — tools/tr_me/en/).
 
 ## IndexNow (Bing, Яндекс и др.)
 Ключ — `public/<ключ>.txt`. После каждого коммита в `public/` GitHub Action `.github/workflows/indexnow.yml` ждёт 3 минуты выкладку и отправляет изменённые страницы (`python3 tools/indexnow.py diff`). Все адреса разом: Actions → IndexNow → Run workflow (mode `all`).

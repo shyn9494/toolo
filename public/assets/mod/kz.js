@@ -7,7 +7,13 @@
   const pick = o => o[LG()] || o.ru;
   const box = (pane, title, lead, inner) => { const b = document.createElement('div'); b.className = 'tm-box'; b.innerHTML = `<h3>${title}</h3>${lead ? `<p class="tm-lead">${lead}</p>` : ''}${inner || ''}`; pane.appendChild(b); return b; };
   const g = (b, s) => b.querySelector(s);
-  const n0 = (v, d = 0) => Number(v).toLocaleString(LOC(), { minimumFractionDigits: d, maximumFractionDigits: d });
+  const n0 = (v, d = 0) => Number(v).toLocaleString(LG() === 'en' ? 'en-GB' : 'ru-RU', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const KKM = ['қаңтар', 'ақпан', 'наурыз', 'сәуір', 'мамыр', 'маусым', 'шілде', 'тамыз', 'қыркүйек', 'қазан', 'қараша', 'желтоқсан'], KKD = ['жс', 'дс', 'сс', 'ср', 'бс', 'жм', 'сб'];
+  const fdate = (d, o) => {
+    if (LG() !== 'kk') return d.toLocaleDateString(LOC(), o);
+    if (o.year && !o.day) return `${d.getFullYear()} ж. ${KKM[d.getMonth()]}`;
+    return `${o.weekday ? KKD[d.getDay()] + ', ' : ''}${d.getDate()} ${o.month === 'short' ? KKM[d.getMonth()].slice(0, 3) : KKM[d.getMonth()]}${o.year ? ' ' + d.getFullYear() : ''}`;
+  };
   const val = el => parseFloat(String(el.value).replace(/\s/g, '').replace(',', '.'));
   const TOOL = {};
 
@@ -312,6 +318,222 @@
       g(b, '[data-o]').innerHTML = tbl([[`${S.br} <span style="color:var(--muted);font-size:12px">${S.opv}</span>`, tg(br), 1], [`${S.care} <span style="color:var(--muted);font-size:12px">${S.opv}</span>`, tg(care), 1], [S.care18, tg(care * 18)], [S.birth, tg(birth)]]) + `<p class="tm-lead">${S.cap.replace('{s}', tg(cap))}${low ? ' ' + S.minc.replace('{s}', tg(minCare)) : ''}</p>`;
     };
     b.querySelectorAll('input,select').forEach(x => (x.oninput = x.onchange = run));
+    run();
+  };
+
+  /* ---------- QR-код: свой кодировщик (байтовый режим, уровень коррекции M, версии 1–15) ---------- */
+  const QRV = [null,
+    [10, 1, 16, 0, 0], [16, 1, 28, 0, 0], [26, 1, 44, 0, 0], [18, 2, 32, 0, 0], [24, 2, 43, 0, 0],
+    [16, 4, 27, 0, 0], [18, 4, 31, 0, 0], [22, 2, 38, 2, 39], [22, 3, 36, 2, 37], [26, 4, 43, 1, 44],
+    [30, 1, 50, 4, 51], [22, 6, 36, 2, 37], [22, 8, 37, 1, 38], [24, 4, 40, 5, 41], [24, 5, 41, 5, 42]];
+  const QRA = [null, [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34], [6, 22, 38], [6, 24, 42], [6, 26, 46], [6, 28, 50], [6, 30, 54], [6, 32, 58], [6, 34, 62], [6, 26, 46, 66], [6, 26, 48, 70]];
+  const GX = new Array(512), GL = new Array(256);
+  (() => { let x = 1; for (let i = 0; i < 255; i++) { GX[i] = x; GL[x] = i; x <<= 1; if (x & 256) x ^= 0x11d; } for (let i = 255; i < 512; i++) GX[i] = GX[i - 255]; })();
+  const gmul = (a, b) => (a && b ? GX[GL[a] + GL[b]] : 0);
+  const rsGen = n => { let p = [1]; for (let i = 0; i < n; i++) { const q = new Array(p.length + 1).fill(0); p.forEach((c, j) => { q[j] ^= c; q[j + 1] ^= gmul(c, GX[i]); }); p = q; } return p; };
+  const rsEnc = (data, n) => { const g = rsGen(n), r = data.concat(new Array(n).fill(0)); for (let i = 0; i < data.length; i++) { const c = r[i]; if (c) for (let j = 0; j < g.length; j++) r[i + j] ^= gmul(g[j], c); } return r.slice(data.length); };
+  const bch = (v, poly, bits) => { let r = v << bits; const top = 31 - Math.clz32(poly); while (31 - Math.clz32(r) >= top && r) r ^= poly << (31 - Math.clz32(r) - top); return (v << bits) | r; };
+  T.qrMatrix = text => {
+    const bytes = [...new TextEncoder().encode(text)];
+    let ver = 1;
+    for (; ver <= 15; ver++) { const [, b1, d1, b2, d2] = QRV[ver]; if (4 + (ver < 10 ? 8 : 16) + bytes.length * 8 <= (b1 * d1 + b2 * d2) * 8) break; }
+    if (ver > 15) return null;
+    const [ec, b1, d1, b2, d2] = QRV[ver], cap = b1 * d1 + b2 * d2;
+    const bits = []; const put = (v, n) => { for (let i = n - 1; i >= 0; i--) bits.push((v >> i) & 1); };
+    put(4, 4); put(bytes.length, ver < 10 ? 8 : 16); bytes.forEach(b => put(b, 8));
+    put(0, Math.min(4, cap * 8 - bits.length)); while (bits.length % 8) bits.push(0);
+    const dat = []; for (let i = 0; i < bits.length; i += 8) dat.push(parseInt(bits.slice(i, i + 8).join(''), 2));
+    for (let p = 0; dat.length < cap; p++) dat.push(p % 2 ? 0x11 : 0xec);
+    const blocks = []; let k = 0;
+    for (let i = 0; i < b1 + b2; i++) { const n = i < b1 ? d1 : d2; const d = dat.slice(k, k + n); k += n; blocks.push([d, rsEnc(d, ec)]); }
+    const seq = []; const mx = Math.max(d1, d2);
+    for (let i = 0; i < mx; i++) blocks.forEach(([d]) => i < d.length && seq.push(d[i]));
+    for (let i = 0; i < ec; i++) blocks.forEach(([, e]) => seq.push(e[i]));
+    const N = ver * 4 + 17, M = [...Array(N)].map(() => new Array(N).fill(null));
+    const fn = (r, c, v) => { if (r >= 0 && c >= 0 && r < N && c < N) M[r][c] = v ? 3 : 2; };
+    const finder = (r, c) => { for (let i = -1; i <= 7; i++) for (let j = -1; j <= 7; j++) fn(r + i, c + j, i >= 0 && i <= 6 && j >= 0 && j <= 6 && (i === 0 || i === 6 || j === 0 || j === 6 || (i >= 2 && i <= 4 && j >= 2 && j <= 4))); };
+    finder(0, 0); finder(0, N - 7); finder(N - 7, 0);
+    for (let i = 8; i < N - 8; i++) { fn(6, i, i % 2 === 0); fn(i, 6, i % 2 === 0); }
+    const A = QRA[ver];
+    const L = A.length - 1;
+    A.forEach((r, ri) => A.forEach((c, ci) => { if ((ri === 0 && ci === 0) || (ri === 0 && ci === L) || (ri === L && ci === 0)) return; for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) fn(r + i, c + j, Math.max(Math.abs(i), Math.abs(j)) !== 1); }));
+    for (let i = 0; i < 9; i++) { if (M[8][i] === null) M[8][i] = 2; if (M[i][8] === null) M[i][8] = 2; }
+    for (let i = 0; i < 8; i++) { M[8][N - 1 - i] = 2; M[N - 1 - i][8] = 2; }
+    fn(N - 8, 8, 1);
+    if (ver >= 7) { const v = bch(ver, 0x1f25, 12); for (let i = 0; i < 18; i++) { const bit = (v >> i) & 1, a = Math.floor(i / 3), b = N - 11 + (i % 3); fn(a, b, bit); fn(b, a, bit); } }
+    const dbits = []; seq.forEach(b => { for (let i = 7; i >= 0; i--) dbits.push((b >> i) & 1); });
+    let bi = 0;
+    for (let c = N - 1; c > 0; c -= 2) { if (c === 6) c--; for (let t = 0; t < N; t++) { const up = ((N - 1 - c) >> 1) % 2 === 0, r = up ? N - 1 - t : t; for (let d = 0; d < 2; d++) { const cc = c - d; if (M[r][cc] === null) M[r][cc] = bi < dbits.length ? dbits[bi++] : 0; } } }
+    const MASKS = [(r, c) => (r + c) % 2 === 0, (r) => r % 2 === 0, (r, c) => c % 3 === 0, (r, c) => (r + c) % 3 === 0, (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0, (r, c) => ((r * c) % 2) + ((r * c) % 3) === 0, (r, c) => (((r * c) % 2) + ((r * c) % 3)) % 2 === 0, (r, c) => (((r + c) % 2) + ((r * c) % 3)) % 2 === 0];
+    const build = m => {
+      const R = M.map((row, r) => row.map((v, c) => (v === 2 || v === 3 ? v - 2 : v ^ (MASKS[m](r, c) ? 1 : 0))));
+      const f = bch((0 << 3) | m, 0x537, 10) ^ 0x5412;
+      const fb = i => (f >> i) & 1;
+      for (let i = 0; i < 6; i++) R[i][8] = fb(i);
+      R[7][8] = fb(6); R[8][8] = fb(7); R[8][7] = fb(8);
+      for (let i = 9; i < 15; i++) R[8][14 - i] = fb(i);
+      for (let i = 0; i < 8; i++) R[8][N - 1 - i] = fb(i);
+      for (let i = 8; i < 15; i++) R[N - 15 + i][8] = fb(i);
+      R[N - 8][8] = 1;
+      return R;
+    };
+    const penalty = R => {
+      let p = 0;
+      for (let pass = 0; pass < 2; pass++) for (let i = 0; i < N; i++) { let run = 1; for (let j = 1; j < N; j++) { const a = pass ? R[j][i] : R[i][j], b = pass ? R[j - 1][i] : R[i][j - 1]; if (a === b) { run++; if (run === 5) p += 3; else if (run > 5) p++; } else run = 1; } }
+      for (let i = 0; i < N - 1; i++) for (let j = 0; j < N - 1; j++) { const v = R[i][j]; if (v === R[i + 1][j] && v === R[i][j + 1] && v === R[i + 1][j + 1]) p += 3; }
+      const pat = [1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0], pat2 = pat.slice().reverse();
+      for (let i = 0; i < N; i++) for (let j = 0; j <= N - 11; j++) for (const P of [pat, pat2]) { let h = true, v = true; for (let k = 0; k < 11; k++) { if (R[i][j + k] !== P[k]) h = false; if (R[j + k][i] !== P[k]) v = false; } if (h) p += 40; if (v) p += 40; }
+      let dark = 0; R.forEach(row => row.forEach(v => (dark += v)));
+      p += Math.floor(Math.abs(dark * 20 - N * N * 10) / (N * N)) * 10;
+      return p;
+    };
+    let best = null, bp = Infinity;
+    for (let m = 0; m < 8; m++) { const R = build(m), p = penalty(R); if (p < bp) { bp = p; best = R; } }
+    return best;
+  };
+  const qrSvg = (R, px = 8, fg = '#000', bg = '#fff') => { const N = R.length, q = 4, S = (N + q * 2); let d = ''; R.forEach((row, r) => row.forEach((v, c) => { if (v) d += `M${c + q} ${r + q}h1v1h-1z`; })); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${S} ${S}" width="${S * px}" height="${S * px}" shape-rendering="crispEdges"><rect width="${S}" height="${S}" fill="${bg}"/><path d="${d}" fill="${fg}"/></svg>`; };
+  T.qrSvg = qrSvg;
+
+  /* ---------- Генератор QR-кода ---------- */
+  TOOL.qr = pane => {
+    const S = pick({
+      ru: { t: 'Генератор QR-кода', l: 'Ссылка, текст, Wi-Fi, телефон, WhatsApp или визитка — QR-код создаётся прямо в браузере, без отправки данных.', k: 'Что закодировать', u: 'Ссылка', tx: 'Текст', wf: 'Wi-Fi', ph: 'Телефон', wa: 'WhatsApp', vc: 'Визитка', url: 'Адрес сайта', txt: 'Текст', ssid: 'Имя сети (SSID)', pw: 'Пароль', enc: 'Защита', open: 'Без пароля', tel: 'Номер телефона', msg: 'Сообщение (необязательно)', nm: 'Имя и фамилия', org: 'Компания', mail: 'E-mail', col: 'Цвет', png: 'Скачать PNG', svg: 'Скачать SVG', long: 'Слишком много текста для одного QR-кода — сократите.', empty: 'Заполните поле, чтобы получить QR-код.' },
+      kk: { t: 'QR-код генераторы', l: 'Сілтеме, мәтін, Wi-Fi, телефон, WhatsApp немесе визитка — QR-код деректерді жібермей, тікелей браузерде жасалады.', k: 'Не кодтау керек', u: 'Сілтеме', tx: 'Мәтін', wf: 'Wi-Fi', ph: 'Телефон', wa: 'WhatsApp', vc: 'Визитка', url: 'Сайт мекенжайы', txt: 'Мәтін', ssid: 'Желі атауы (SSID)', pw: 'Құпиясөз', enc: 'Қорғау', open: 'Құпиясөзсіз', tel: 'Телефон нөмірі', msg: 'Хабарлама (міндетті емес)', nm: 'Аты-жөні', org: 'Компания', mail: 'E-mail', col: 'Түсі', png: 'PNG жүктеу', svg: 'SVG жүктеу', long: 'Бір QR-код үшін мәтін тым көп — қысқартыңыз.', empty: 'QR-код алу үшін жолды толтырыңыз.' },
+      en: { t: 'QR code generator', l: 'A link, text, Wi-Fi, phone, WhatsApp or business card — the QR code is made right in the browser, no data is sent.', k: 'What to encode', u: 'Link', tx: 'Text', wf: 'Wi-Fi', ph: 'Phone', wa: 'WhatsApp', vc: 'Business card', url: 'Website address', txt: 'Text', ssid: 'Network name (SSID)', pw: 'Password', enc: 'Security', open: 'No password', tel: 'Phone number', msg: 'Message (optional)', nm: 'Full name', org: 'Company', mail: 'E-mail', col: 'Colour', png: 'Download PNG', svg: 'Download SVG', long: 'Too much text for one QR code — shorten it.', empty: 'Fill in the field to get a QR code.' }
+    });
+    const F = { u: [['a', S.url, 'https://']], tx: [['a', S.txt, '']], wf: [['a', S.ssid, ''], ['b', S.pw, '']], ph: [['a', S.tel, '+7 7']], wa: [['a', S.tel, '+7 7'], ['b', S.msg, '']], vc: [['a', S.nm, ''], ['b', S.tel, '+7 7'], ['c', S.mail, ''], ['d', S.org, '']] };
+    const b = box(pane, S.t, S.l, `<div class="tm-row"><div><label class="tm-f">${S.k}</label><select data-k>${Object.keys(F).map(k => `<option value="${k}">${S[k]}</option>`).join('')}</select></div><div><label class="tm-f">${S.col}</label><input type="color" data-col value="#0b1220" style="height:44px;padding:4px"></div></div><div data-f></div><div data-o style="text-align:center;margin-top:12px"></div>`);
+    const esc2 = s => s.replace(/([\\;,:"])/g, '\\$1');
+    const fields = () => { const k = g(b, '[data-k]').value; g(b, '[data-f]').innerHTML = F[k].map(([n, lab, ph]) => `<label class="tm-f">${lab}</label>${k === 'tx' ? `<textarea data-v="${n}" rows="3"></textarea>` : `<input data-v="${n}" placeholder="${ph}">`}`).join('') + (k === 'wf' ? `<label class="tm-f">${S.enc}</label><select data-v="e"><option value="WPA">WPA/WPA2</option><option value="WEP">WEP</option><option value="nopass">${S.open}</option></select>` : ''); g(b, '[data-f]').querySelectorAll('[data-v]').forEach(x => (x.oninput = x.onchange = run)); run(); };
+    const v = n => { const el = g(b, `[data-v="${n}"]`); return el ? el.value.trim() : ''; };
+    const text = () => {
+      const k = g(b, '[data-k]').value, dig = s => s.replace(/[^\d+]/g, '');
+      if (k === 'u') return v('a') && v('a') !== 'https://' ? (/^[a-z]+:/i.test(v('a')) ? v('a') : 'https://' + v('a')) : '';
+      if (k === 'tx') return v('a');
+      if (k === 'wf') return v('a') ? `WIFI:T:${v('e')};S:${esc2(v('a'))};${v('e') === 'nopass' ? '' : 'P:' + esc2(v('b')) + ';'};` : '';
+      if (k === 'ph') return dig(v('a')).length > 4 ? 'tel:' + dig(v('a')) : '';
+      if (k === 'wa') return dig(v('a')).length > 4 ? 'https://wa.me/' + dig(v('a')).replace('+', '') + (v('b') ? '?text=' + encodeURIComponent(v('b')) : '') : '';
+      if (k === 'vc') return v('a') ? `BEGIN:VCARD\nVERSION:3.0\nFN:${v('a')}\n${v('b') ? 'TEL:' + dig(v('b')) + '\n' : ''}${v('c') ? 'EMAIL:' + v('c') + '\n' : ''}${v('d') ? 'ORG:' + v('d') + '\n' : ''}END:VCARD` : '';
+      return '';
+    };
+    let svg = '';
+    const run = () => {
+      const o = g(b, '[data-o]'), t = text();
+      if (!t) { o.innerHTML = `<p class="tm-lead">${S.empty}</p>`; return; }
+      const R = T.qrMatrix(t);
+      if (!R) { T.msg(o, S.long, 'bad'); return; }
+      svg = qrSvg(R, 8, g(b, '[data-col]').value);
+      o.innerHTML = `<div style="display:inline-block;max-width:280px;width:100%">${svg.replace(/width="\d+" height="\d+"/, 'width="100%" height="auto"')}</div><div class="tm-btns" style="justify-content:center"><button type="button" class="tm-btn" data-png>${S.png}</button><button type="button" class="tm-btn alt" data-svg>${S.svg}</button></div>`;
+      g(o, '[data-svg]').onclick = () => dl(new Blob([svg], { type: 'image/svg+xml' }), 'qr-toolo.svg');
+      g(o, '[data-png]').onclick = () => { const img = new Image(); img.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 1024; c.getContext('2d').drawImage(img, 0, 0, 1024, 1024); c.toBlob(bl => dl(bl, 'qr-toolo.png')); }; img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); };
+    };
+    const dl = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); };
+    g(b, '[data-k]').onchange = fields; g(b, '[data-col]').oninput = run;
+    fields();
+  };
+
+  /* ---------- Проверка VIN ---------- */
+  const WMI = { JT: 'Toyota', JTH: 'Lexus', JTJ: 'Lexus', JN: 'Nissan', JHM: 'Honda', JMB: 'Mitsubishi', JF: 'Subaru', JM: 'Mazda', KMH: 'Hyundai', KNA: 'Kia', KNE: 'Kia', KND: 'Kia', KL: 'Chevrolet / Daewoo', LS5: 'Changan', LGW: 'Haval / Great Wall', LVV: 'Chery', L6T: 'Geely', LB3: 'Geely', LJ1: 'JAC', LRW: 'Tesla (Китай)', LSV: 'Volkswagen (Китай)', LFV: 'FAW-Volkswagen', LVS: 'Ford (Китай)', XTA: 'Lada', XW8: 'Volkswagen (Россия)', Z94: 'Hyundai / Kia (Россия)', X4X: 'BMW (Россия)', XUU: 'Chevrolet (Россия)', Y6D: 'ЗАЗ', WVW: 'Volkswagen', WV1: 'Volkswagen', WV2: 'Volkswagen', WBA: 'BMW', WBS: 'BMW M', WDB: 'Mercedes-Benz', WDD: 'Mercedes-Benz', W1K: 'Mercedes-Benz', W1N: 'Mercedes-Benz', WAU: 'Audi', WP0: 'Porsche', WF0: 'Ford (Германия)', W0L: 'Opel', TMB: 'Škoda', VF1: 'Renault', VF3: 'Peugeot', VF7: 'Citroën', VSS: 'SEAT', ZFA: 'Fiat', SAL: 'Land Rover', SAJ: 'Jaguar', YV1: 'Volvo', '1FA': 'Ford', '1HG': 'Honda (США)', '19X': 'Honda (США)', '2HG': 'Honda (Канада)', '3VW': 'Volkswagen (Мексика)', 'MR0': 'Toyota (Таиланд)', 'MAL': 'Hyundai (Индия)', 'NMT': 'Toyota (Турция)', 'XWE': 'Kia (Россия)', 'X7L': 'Renault (Россия)', 'Y4F': 'Ford (Беларусь)', 'VR3': 'Peugeot', '1FM': 'Ford', '1G1': 'Chevrolet', '1GN': 'Chevrolet', '2T1': 'Toyota (Канада)', '4T1': 'Toyota (США)', '5YJ': 'Tesla', '5XY': 'Kia (США)', '5NP': 'Hyundai (США)', '7SA': 'Tesla' };
+  const REG = c => /[A-H]/.test(c) ? 'Африка' : /[J-R]/.test(c) ? 'Азия' : /[S-Z]/.test(c) ? 'Европа' : /[1-5]/.test(c) ? 'Северная Америка' : /[67]/.test(c) ? 'Океания' : /[89]/.test(c) ? 'Южная Америка' : '—';
+  const CTRY = { J: 'Япония', K: 'Южная Корея', L: 'Китай', M: 'Индия / Таиланд', S: 'Великобритания', T: 'Чехия / Швейцария', V: 'Франция / Испания', W: 'Германия', X: 'Россия / СНГ', Y: 'Швеция / Финляндия', Z: 'Италия', 1: 'США', 4: 'США', 5: 'США', 2: 'Канада', 3: 'Мексика' };
+  const GEO = {
+    en: { 'Африка': 'Africa', 'Азия': 'Asia', 'Европа': 'Europe', 'Северная Америка': 'North America', 'Океания': 'Oceania', 'Южная Америка': 'South America', 'Япония': 'Japan', 'Южная Корея': 'South Korea', 'Китай': 'China', 'Индия / Таиланд': 'India / Thailand', 'Великобритания': 'United Kingdom', 'Чехия / Швейцария': 'Czechia / Switzerland', 'Франция / Испания': 'France / Spain', 'Германия': 'Germany', 'Россия / СНГ': 'Russia / CIS', 'Швеция / Финляндия': 'Sweden / Finland', 'Италия': 'Italy', 'США': 'USA', 'Канада': 'Canada', 'Мексика': 'Mexico', 'Россия': 'Russia', 'ЗАЗ': 'ZAZ', 'Таиланд': 'Thailand', 'Индия': 'India', 'Турция': 'Turkey', 'Беларусь': 'Belarus' },
+    kk: { 'Африка': 'Африка', 'Азия': 'Азия', 'Европа': 'Еуропа', 'Северная Америка': 'Солтүстік Америка', 'Океания': 'Мұхиттық аймақ', 'Южная Америка': 'Оңтүстік Америка', 'Япония': 'Жапония', 'Южная Корея': 'Оңтүстік Корея', 'Китай': 'Қытай', 'Индия / Таиланд': 'Үндістан / Таиланд', 'Великобритания': 'Ұлыбритания', 'Чехия / Швейцария': 'Чехия / Швейцария', 'Франция / Испания': 'Франция / Испания', 'Германия': 'Германия', 'Россия / СНГ': 'Ресей / ТМД', 'Швеция / Финляндия': 'Швеция / Финляндия', 'Италия': 'Италия', 'США': 'АҚШ', 'Канада': 'Канада', 'Мексика': 'Мексика', 'Россия': 'Ресей', 'ЗАЗ': 'ЗАЗ', 'Таиланд': 'Таиланд', 'Индия': 'Үндістан', 'Турция': 'Түркия', 'Беларусь': 'Беларусь' }
+  };
+  const geo = s => { const m = GEO[LG()]; return m ? s.replace(/[А-ЯЁа-яё][А-ЯЁа-яё /]*[А-ЯЁа-яё]|ЗАЗ/g, w => m[w] || w) : s; };
+  TOOL.vin = pane => {
+    const S = pick({
+      ru: { t: 'Проверка и расшифровка VIN', l: 'Введите 17 символов VIN — проверим формат и контрольную цифру и расшифруем страну, марку и год выпуска.', ph: 'Например: JTDBR32E720123456', bad: 'VIN — ровно 17 символов: латинские буквы и цифры, без I, O и Q.', ok: 'Формат VIN правильный.', ck: 'Контрольная цифра (9-й символ)', ckok: 'совпадает', ckno: 'не совпадает: должна быть {c}. Для машин из Северной Америки это признак ошибки или подделки; у европейских и азиатских машин контрольная цифра часто не используется.', reg: 'Регион', ctry: 'Страна', mk: 'Производитель', yr: 'Модельный год', unk: 'нет в нашем списке', plant: 'Завод (11-й символ)', ser: 'Серийный номер', off: 'Официальные проверки', fines: 'Штрафы и сведения о машине — на egov.kz по госномеру или ИИН', pledge: 'Залог — реестр залогов движимого имущества', nb: 'Расшифровка по открытому стандарту ISO 3779. Историю ДТП и пробега по VIN бесплатно и официально в Казахстане не узнать — проверяйте машину на СТО.' },
+      kk: { t: 'VIN тексеру және таратып оқу', l: '17 таңбалы VIN енгізіңіз — пішімі мен бақылау цифрын тексеріп, елін, маркасын және шығарылған жылын анықтаймыз.', ph: 'Мысалы: JTDBR32E720123456', bad: 'VIN — дәл 17 таңба: латын әріптері мен цифрлар, I, O және Q жоқ.', ok: 'VIN пішімі дұрыс.', ck: 'Бақылау цифры (9-таңба)', ckok: 'сәйкес келеді', ckno: 'сәйкес келмейді: {c} болуы керек. Солтүстік Америкадан келген көліктер үшін бұл қате немесе жалғандық белгісі; еуропалық және азиялық көліктерде бақылау цифры жиі қолданылмайды.', reg: 'Өңір', ctry: 'Ел', mk: 'Өндіруші', yr: 'Модель жылы', unk: 'біздің тізімде жоқ', plant: 'Зауыт (11-таңба)', ser: 'Сериялық нөмір', off: 'Ресми тексерулер', fines: 'Айыппұлдар мен көлік туралы мәліметтер — egov.kz-те мемлекеттік нөмір немесе ЖСН бойынша', pledge: 'Кепіл — жылжымалы мүлік кепілінің тізілімі', nb: 'ISO 3779 ашық стандарты бойынша таратып оқу. Қазақстанда VIN бойынша жол-көлік оқиғалары мен жүріс тарихын тегін әрі ресми білу мүмкін емес — көлікті СТО-да тексеріңіз.' },
+      en: { t: 'VIN check and decoder', l: 'Enter the 17-character VIN: we check the format and the check digit and decode the country, make and model year.', ph: 'For example: JTDBR32E720123456', bad: 'A VIN is exactly 17 characters: Latin letters and digits, without I, O and Q.', ok: 'The VIN format is correct.', ck: 'Check digit (9th character)', ckok: 'matches', ckno: 'does not match: it should be {c}. For North American cars this signals an error or a forgery; European and Asian cars often do not use the check digit.', reg: 'Region', ctry: 'Country', mk: 'Manufacturer', yr: 'Model year', unk: 'not in our list', plant: 'Plant (11th character)', ser: 'Serial number', off: 'Official checks', fines: 'Fines and vehicle data — on egov.kz by plate number or IIN', pledge: 'Pledges — the movable property pledge register', nb: 'Decoded under the open ISO 3779 standard. In Kazakhstan there is no free official way to get accident and mileage history by VIN — have the car checked at a service station.' }
+    });
+    const b = box(pane, S.t, S.l, `<input data-v placeholder="${S.ph}" maxlength="20" style="text-transform:uppercase;letter-spacing:1px"><div data-o></div>`);
+    const TV = { A: 1, B: 2, C: 3, D: 4, E: 5, F: 6, G: 7, H: 8, J: 1, K: 2, L: 3, M: 4, N: 5, P: 7, R: 9, S: 2, T: 3, U: 4, V: 5, W: 6, X: 7, Y: 8, Z: 9 }, WT = [8, 7, 6, 5, 4, 3, 2, 10, 0, 9, 8, 7, 6, 5, 4, 3, 2];
+    const YC = 'ABCDEFGHJKLMNPRSTVWXY123456789';
+    const run = () => {
+      const o = g(b, '[data-o]'), s = g(b, '[data-v]').value.toUpperCase().replace(/[\s-]/g, '');
+      if (!s) { o.innerHTML = ''; return; }
+      if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(s)) { T.msg(o, S.bad, 'bad'); return; }
+      const sum = [...s].reduce((a, c, i) => a + (/\d/.test(c) ? +c : TV[c]) * WT[i], 0), cd = sum % 11 === 10 ? 'X' : String(sum % 11);
+      const mk = WMI[s.slice(0, 3)] || WMI[s.slice(0, 2)] || S.unk;
+      const yi = YC.indexOf(s[9]);
+      const yrs = yi < 0 ? '—' : [1980 + yi, 2010 + yi].filter(y => y <= new Date().getFullYear() + 1).join(' / ');
+      o.innerHTML = `<div class="tm-msg ok">${S.ok}</div>` + tbl([[S.reg, geo(REG(s[0]))], [S.ctry, geo(CTRY[s[0]] || '—')], [S.mk, esc(geo(mk))], [S.yr, yrs], [S.plant, s[10]], [S.ser, s.slice(11)], [S.ck, s[8] === cd ? '✓ ' + S.ckok : '⚠️ ' + S.ckno.replace('{c}', cd)]]) +
+        `<h4 style="margin:12px 0 6px">${S.off}</h4><div class="tm-btns"><a class="tm-btn alt sm" href="https://egov.kz/cms/ru" target="_blank" rel="noopener">${S.fines} ↗</a><a class="tm-btn alt sm" href="https://www.gov.kz/" target="_blank" rel="noopener">${S.pledge} ↗</a></div><p class="tm-lead">${S.nb}</p>`;
+    };
+    g(b, '[data-v]').oninput = run;
+  };
+
+  /* ---------- Налог на транспорт, утильсбор и регистрация ---------- */
+  TOOL.auto = pane => {
+    const S = pick({
+      ru: { mrpL: 'МРП', t: 'Налог на транспорт и платежи за авто', l: 'Налог на легковой автомобиль за год, утильсбор и сбор за первичную регистрацию. По МРП выбранного года.', y: 'Год', vol: 'Объём двигателя, см³', el: 'Электромобиль', age: 'Возраст машины, лет', tax: 'Налог на транспорт за год', coef: 'с учётом возраста × {k}', util: 'Утилизационный сбор (если машину ввозят впервые)', reg: 'Сбор за первичную регистрацию в РК (ввезённая машина)', cust: 'Сбор за таможенное оформление (при ввозе из-за ЕАЭС)', when: 'Налог за год платится до 1 апреля следующего года.', nb: 'Ставки — по Налоговому кодексу и правилам утилизационного платежа; таможенную пошлину при ввозе из-за ЕАЭС калькулятор не считает. Льготы (инвалидность, многодетность и др.) уменьшают налог — уточните на egov.kz.' },
+      kk: { mrpL: 'АЕК', t: 'Көлік салығы және авто төлемдері', l: 'Жеңіл автокөлікке жылдық салық, кәдеге жарату алымы және алғашқы тіркеу алымы. Таңдалған жылдың АЕК-і бойынша.', y: 'Жыл', vol: 'Қозғалтқыш көлемі, см³', el: 'Электромобиль', age: 'Көліктің жасы, жыл', tax: 'Жылдық көлік салығы', coef: 'жасын ескере отырып × {k}', util: 'Кәдеге жарату алымы (көлік алғаш әкелінсе)', reg: 'ҚР-да алғашқы тіркеу алымы (әкелінген көлік)', cust: 'Кедендік ресімдеу алымы (ЕАЭО-дан тыс әкелгенде)', when: 'Жылдық салық келесі жылдың 1 сәуіріне дейін төленеді.', nb: 'Мөлшерлемелер Салық кодексі мен кәдеге жарату төлемі ережелері бойынша; ЕАЭО-дан тыс әкелу кезіндегі кедендік бажды калькулятор есептемейді. Жеңілдіктер салықты азайтады — egov.kz-тен нақтылаңыз.' },
+      en: { mrpL: 'MCI', t: 'Vehicle tax and car fees', l: 'Annual tax on a passenger car, the recycling fee and the first registration fee, at the MCI of the selected year.', y: 'Year', vol: 'Engine size, cm³', el: 'Electric car', age: 'Car age, years', tax: 'Vehicle tax for the year', coef: 'age-adjusted × {k}', util: 'Recycling fee (if the car is imported for the first time)', reg: 'First registration fee in Kazakhstan (imported car)', cust: 'Customs clearance fee (import from outside the EAEU)', when: 'The annual tax is paid by 1 April of the following year.', nb: 'Rates follow the Tax Code and the recycling fee rules; customs duty on imports from outside the EAEU is not calculated. Benefits (disability, large families, etc.) reduce the tax — check on egov.kz.' }
+    });
+    const b = box(pane, S.t, S.l, `<div class="tm-row">${ySel(S.y)}<div><label class="tm-f">${S.vol}</label><input data-v type="number" inputmode="numeric" value="1600"></div><div><label class="tm-f">${S.age}</label><input data-a type="number" inputmode="numeric" value="5"></div></div><label class="tm-chk"><input type="checkbox" data-e> ${S.el}</label><div data-o></div><p class="tm-lead">${S.nb}</p>`);
+    const run = () => {
+      const P = IDX[g(b, '[data-y]').value], v = Math.max(0, val(g(b, '[data-v]')) || 0), age = Math.max(0, val(g(b, '[data-a]')) || 0), el = g(b, '[data-e]').checked;
+      const m = el ? 0 : v <= 1100 ? 1 : v <= 1500 ? 2 : v <= 2000 ? 3 : v <= 2500 ? 6 : v <= 3000 ? 9 : v <= 4000 ? 15 : 117;
+      const k = age > 20 ? 0.5 : age >= 10 ? 0.7 : 1;
+      const tax = m * P.mrp * k;
+      const uc = el ? 0 : v <= 1000 ? 1.5 : v <= 2000 ? 3.5 : v <= 3000 ? 5 : 11.5;
+      const reg = (age < 2 ? 0.25 : age < 3 ? 50 : 500) * P.mrp;
+      g(b, '[data-o]').innerHTML = tbl([[`${S.tax} — ${m} ${S.mrpL}${k < 1 ? ' ' + S.coef.replace('{k}', k) : ''}`, tg(tax), 1], [`${S.util} — 50 ${S.mrpL} × ${n0(uc, 1)}`, tg(50 * P.mrp * uc)], [S.reg, tg(reg)], [S.cust + ' — 6 ' + S.mrpL, tg(6 * P.mrp)]]) + `<p class="tm-lead">${S.when}</p>`;
+    };
+    b.querySelectorAll('input,select').forEach(x => (x.oninput = x.onchange = run));
+    run();
+  };
+
+  /* ---------- Алименты ---------- */
+  TOOL.alim = pane => {
+    const S = pick({
+      ru: { t: 'Калькулятор алиментов', l: 'По Кодексу РК о браке и семье: доля от дохода или твёрдая сумма в МРП.', inc: 'Доход плательщика в месяц после налогов, ₸', ch: 'Детей', mode: 'Как назначены', share: 'Доля от дохода', fix: 'Твёрдая сумма', mrp: 'Сумма в МРП в месяц', y: 'Год', res: 'Алименты в месяц', per: 'на одного ребёнка', yr: 'за год', left: 'Остаётся плательщику', nb: 'Суд может уменьшить или увеличить долю с учётом положения сторон. Алименты удерживаются из дохода после ИПН и ОПВ. Долг по алиментам взыскивают судебные исполнители.' },
+      kk: { t: 'Алимент калькуляторы', l: 'ҚР Неке және отбасы туралы кодексі бойынша: табыстан үлес немесе АЕК-пен тұрақты сома.', inc: 'Төлеушінің салықтан кейінгі айлық табысы, ₸', ch: 'Балалар', mode: 'Қалай тағайындалған', share: 'Табыстан үлес', fix: 'Тұрақты сома', mrp: 'Айына АЕК-пен сома', y: 'Жыл', res: 'Айына алимент', per: 'бір балаға', yr: 'жылына', left: 'Төлеушіде қалады', nb: 'Сот тараптардың жағдайын ескеріп, үлесті азайтуы немесе көбейтуі мүмкін. Алимент ЖТС пен МЗЖ-дан кейінгі табыстан ұсталады. Алимент бойынша берешекті сот орындаушылары өндіреді.' },
+      en: { t: 'Child support (alimony) calculator', l: 'Under the Kazakhstan Marriage and Family Code: a share of income or a fixed amount in MCI.', inc: 'Payer’s monthly income after tax, ₸', ch: 'Children', mode: 'How it is set', share: 'Share of income', fix: 'Fixed amount', mrp: 'Amount in MCI per month', y: 'Year', res: 'Child support per month', per: 'per child', yr: 'per year', left: 'Left to the payer', nb: 'A court may reduce or increase the share depending on the parties’ circumstances. Support is deducted from income after income tax and OPV. Arrears are collected by bailiffs.' }
+    });
+    const b = box(pane, S.t, S.l, `<div class="tm-row"><div><label class="tm-f">${S.mode}</label><select data-m><option value="s">${S.share}</option><option value="f">${S.fix}</option></select></div><div><label class="tm-f">${S.ch}</label><select data-c><option>1</option><option>2</option><option value="3">3+</option></select></div></div>
+      <div class="tm-row" data-ps><div><label class="tm-f">${S.inc}</label><input data-i inputmode="decimal" value="300000"></div></div><div class="tm-row" data-pf style="display:none">${ySel(S.y)}<div><label class="tm-f">${S.mrp}</label><input data-k inputmode="decimal" value="10"></div></div><div data-o></div><p class="tm-lead">${S.nb}</p>`);
+    const run = () => {
+      const fix = g(b, '[data-m]').value === 'f', c = +g(b, '[data-c]').value;
+      g(b, '[data-ps]').style.display = fix ? 'none' : ''; g(b, '[data-pf]').style.display = fix ? '' : 'none';
+      let a, rows;
+      if (fix) { a = (val(g(b, '[data-k]')) || 0) * IDX[g(b, '[data-y]').value].mrp; rows = [[S.res, tg(a), 1], [S.yr, tg(a * 12)]]; }
+      else { const inc = Math.max(0, val(g(b, '[data-i]')) || 0), f = c === 1 ? 1 / 4 : c === 2 ? 1 / 3 : 1 / 2; a = inc * f; rows = [[`${S.res} (${c === 1 ? '1/4' : c === 2 ? '1/3' : '1/2'})`, tg(a), 1], [S.per, tg(a / c)], [S.yr, tg(a * 12)], [S.left, tg(inc - a)]]; }
+      g(b, '[data-o]').innerHTML = tbl(rows);
+    };
+    b.querySelectorAll('input,select').forEach(x => (x.oninput = x.onchange = run));
+    run();
+  };
+
+  /* ---------- Календарь бухгалтера ---------- */
+  TOOL.buhcal = pane => {
+    const S = pick({
+      ru: { t: 'Календарь бухгалтера', l: 'Ближайшие сроки сдачи отчётов и уплаты налогов. Если срок выпадает на выходной или праздник, он переносится на следующий рабочий день.', who: 'Кто вы', all: 'Все', ip910: 'ИП на упрощёнке (910)', our: 'ИП и ТОО на общем режиме', emp: 'Работодатель', fiz: 'Физлицо', n: 'Сколько показать', soon: 'через {d} дн.', today: 'сегодня', moved: 'перенесено с {d}', nb: 'Основные сроки по Налоговому кодексу РК. Специальные формы (акцизы, недропользование и др.) не включены — сверяйтесь с календарём Минфина.',
+        E: { sal: 'Уплата ИПН, СН, ОПВ, ОПВР, СО, ВОСМС и ООСМС за {m}', q200: 'Форма 200.00 (ИПН и СН) за {q} квартал', q300: 'Форма 300.00 (НДС) за {q} квартал', p300: 'Уплата НДС за {q} квартал', s910: 'Форма 910.00 за {h} полугодие', p910: 'Уплата налога по 910.00 за {h} полугодие', own: 'Платежи ИП за себя (ОПВ, ОПВР, СО, ВОСМС) за {m}', k100: 'Форма 100.00 (КПН) за прошлый год', i220: 'Форма 220.00 (ИПН ИП на общем режиме) за прошлый год', tr: 'Налог на транспорт физлиц за прошлый год', prop: 'Налоги на имущество, землю и транспорт физлиц (по уведомлению)' } },
+      kk: { t: 'Бухгалтер күнтізбесі', l: 'Есеп тапсыру мен салық төлеудің жақын мерзімдері. Мерзім демалыс немесе мереке күніне түссе, келесі жұмыс күніне ауысады.', who: 'Сіз кімсіз', all: 'Барлығы', ip910: 'Оңайлатылған режимдегі ЖК (910)', our: 'Жалпы режимдегі ЖК мен ЖШС', emp: 'Жұмыс беруші', fiz: 'Жеке тұлға', n: 'Қаншасын көрсету', soon: '{d} күннен кейін', today: 'бүгін', moved: '{d} күнінен ауыстырылды', nb: 'ҚР Салық кодексі бойынша негізгі мерзімдер. Арнайы нысандар (акциз, жер қойнауын пайдалану және т.б.) енгізілмеген — Қаржы министрлігінің күнтізбесімен салыстырыңыз.',
+        E: { sal: '{m} үшін ЖТС, ӘС, МЗЖ, ЖМЗЖ, ӘА, МӘМСҚ жарналары мен аударымдарын төлеу', q200: '{q}-тоқсанға 200.00 нысаны (ЖТС және ӘС)', q300: '{q}-тоқсанға 300.00 нысаны (ҚҚС)', p300: '{q}-тоқсанға ҚҚС төлеу', s910: '{h}-жартыжылдыққа 910.00 нысаны', p910: '{h}-жартыжылдыққа 910.00 бойынша салық төлеу', own: '{m} үшін ЖК-ның өзі үшін төлемдері (МЗЖ, ЖМЗЖ, ӘА, МӘМСҚ)', k100: 'Өткен жылға 100.00 нысаны (КТС)', i220: 'Өткен жылға 220.00 нысаны (жалпы режимдегі ЖК-ның ЖТС)', tr: 'Өткен жылға жеке тұлғалардың көлік салығы', prop: 'Жеке тұлғалардың мүлік, жер және көлік салықтары (хабарлама бойынша)' } },
+      en: { t: 'Accountant’s calendar', l: 'Upcoming filing and tax payment deadlines. If a deadline falls on a weekend or public holiday, it moves to the next working day.', who: 'Who you are', all: 'All', ip910: 'Sole trader, simplified regime (910)', our: 'Sole trader or LLP, general regime', emp: 'Employer', fiz: 'Individual', n: 'How many to show', soon: 'in {d} days', today: 'today', moved: 'moved from {d}', nb: 'Main deadlines under the Kazakhstan Tax Code. Special forms (excise, subsoil use, etc.) are not included — check against the Ministry of Finance calendar.',
+        E: { sal: 'Pay IIT, social tax, OPV, OPVR, social contributions, VOSMS and OOSMS for {m}', q200: 'Form 200.00 (IIT and social tax) for Q{q}', q300: 'Form 300.00 (VAT) for Q{q}', p300: 'Pay VAT for Q{q}', s910: 'Form 910.00 for half-year {h}', p910: 'Pay the 910.00 tax for half-year {h}', own: 'Sole trader’s own payments (OPV, OPVR, social contributions, VOSMS) for {m}', k100: 'Form 100.00 (corporate income tax) for last year', i220: 'Form 220.00 (IIT of a sole trader on the general regime) for last year', tr: 'Vehicle tax for individuals for last year', prop: 'Property, land and vehicle taxes for individuals (by notice)' } }
+    });
+    const b = box(pane, S.t, S.l, `<div class="tm-row"><div><label class="tm-f">${S.who}</label><select data-w><option value="all">${S.all}</option><option value="ip910">${S.ip910}</option><option value="our">${S.our}</option><option value="emp">${S.emp}</option><option value="fiz">${S.fiz}</option></select></div><div><label class="tm-f">${S.n}</label><select data-n><option>8</option><option>15</option><option>30</option></select></div></div><div data-o></div><p class="tm-lead">${S.nb}</p>`);
+    const mon = (y, m) => fdate(new Date(y, m, 1), { month: 'long', year: 'numeric' });
+    const events = (y) => {
+      const E = S.E, out = [], add = (m, d, key, who, rep = {}) => { let t = E[key]; Object.entries(rep).forEach(([k, v]) => (t = t.replace('{' + k + '}', v))); out.push({ d: new Date(y, m, d), t, who }); };
+      for (let m = 0; m < 12; m++) { add(m, 25, 'sal', ['emp', 'our'], { m: mon(y, m - 1) }); add(m, 25, 'own', ['ip910', 'our'], { m: mon(y, m - 1) }); }
+      [[1, 4], [4, 1], [7, 2], [10, 3]].forEach(([m, q]) => { add(m, 15, 'q200', ['emp', 'our'], { q }); add(m, 15, 'q300', ['our'], { q }); add(m, 25, 'p300', ['our'], { q }); });
+      add(1, 15, 's910', ['ip910'], { h: 2 }); add(7, 15, 's910', ['ip910'], { h: 1 }); add(1, 25, 'p910', ['ip910'], { h: 2 }); add(7, 25, 'p910', ['ip910'], { h: 1 });
+      add(2, 31, 'k100', ['our']); add(2, 31, 'i220', ['our']); add(3, 1, 'tr', ['fiz']); add(9, 1, 'prop', ['fiz']);
+      return out;
+    };
+    const shift = d => { const x = new Date(d); while (!isWork(x)) x.setDate(x.getDate() + 1); return x; };
+    const run = () => {
+      const w = g(b, '[data-w]').value, n = +g(b, '[data-n]').value, now = new Date(Date.now() + 5 * 3600e3), t0 = new Date(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+      const list = events(t0.getFullYear()).concat(events(t0.getFullYear() + 1)).map(e => ({ ...e, s: shift(e.d) })).filter(e => e.s >= t0 && (w === 'all' || e.who.includes(w))).sort((a, c) => a.s - c.s).slice(0, n);
+      const f = d => fdate(d, { day: 'numeric', month: 'long', weekday: 'short' });
+      g(b, '[data-o]').innerHTML = `<table class="tm-tbl">${list.map(e => { const dd = Math.round((e.s - t0) / 864e5); return `<tr><td style="white-space:nowrap"><b>${f(e.s)}</b><div style="color:var(--muted);font-size:12px">${dd ? S.soon.replace('{d}', dd) : S.today}${+e.s !== +e.d ? ' · ' + S.moved.replace('{d}', fdate(e.d, { day: 'numeric', month: 'short' })) : ''}</div></td><td>${e.t}</td></tr>`; }).join('')}</table>`;
+    };
+    b.querySelectorAll('select').forEach(x => (x.onchange = run));
     run();
   };
 
