@@ -1,0 +1,112 @@
+State register of medicines — Kazakhstan drug check | toolo
+Search Kazakhstan’s state register of medicines: check whether a medicine is registered. Open egov data, free, with a guide to prescriptions and free medicines.
+=====
+  <nav class="crumb"><a href="/">Home</a> / <a href="/#gov">Government registries</a> / Medicines register</nav>
+  <span class="badge">egov register</span>
+  <h1>State register of medicines of Kazakhstan</h1>
+  <p class="lead">Check by name whether a medicine is registered in the state register of medicines of the Republic of Kazakhstan.</p>
+  <!--TOOL-->
+  <article class="art">
+  <div class="art-meta"><span><b>toolo editorial team</b></span><span>Updated 16 December 2026</span><span>7 min read</span></div>
+  <nav class="toc" aria-label="Contents"><b>Contents</b><ol><li><a href="#s1">What the register search does and how to use it</a></li><li><a href="#s2">What the state register of medicines is</a></li><li><a href="#s3">How a medicine gets into the register: assessment and EAEU rules</a></li><li><a href="#s4">How to read a medicine record</a></li><li><a href="#s5">Prescription and over-the-counter medicines</a></li><li><a href="#s6">Free medicines under GOBMP and OSMS</a></li><li><a href="#s7">Check examples</a></li><li><a href="#s8">Common mistakes</a></li><li><a href="#s9">Practical tips</a></li><li><a href="#s10">What to do next</a></li><li><a href="#faq">FAQ</a></li></ol></nav>
+
+  <h2 id="s1">What the register search does and how to use it</h2>
+  <p>The tool on this page searches for a medicine in the state register of medicines of Kazakhstan. The data comes from the open dataset “State register of medicines” on the data.egov.kz open data portal: toolo passes your query to the portal and shows the records unchanged, only converting dates to the familiar DD.MM.YYYY format.</p>
+  <ol>
+    <li>Enter the name of the medicine in the field — the trade name (as on the pack) or part of it, for example “paracetamol” or “nurofen” (the register uses Russian spelling).</li>
+    <li>Press “Find” or the Enter key.</li>
+    <li>Look at the records found. The first 10 matches are shown; if there are more, refine your query — add the strength, dosage form or manufacturer.</li>
+    <li>At the bottom of the result the source is shown: dataset name, owning agency, upload version and update date.</li>
+  </ol>
+  <p>The search runs across all fields of the record, so you can find a medicine not only by name but also by manufacturer or registration number. If nothing is found, the message “No medicine with this name was found” appears.</p>
+  <div class="warn">The open data portal updates this dataset irregularly, and the latest uploads on it were published without records. So toolo shows the last complete version of the dataset — you see its number and date below the result. For a definitive check of recent registrations, suspensions and withdrawals, use the register on the NCELS website (ndda.kz).</div>
+
+  <h2 id="s2">What the state register of medicines is</h2>
+  <p>The state register is the official list of medicines and medical devices that have passed state registration and are permitted for circulation in Kazakhstan: import, sale in pharmacies, use in hospitals. Registration confirms that the medicine has passed an assessment of quality, safety and efficacy.</p>
+  <p>The rules are based on the Code of the Republic of Kazakhstan “On Public Health and the Healthcare System”. Registration is carried out by the authorised healthcare body (the Committee for Medical and Pharmaceutical Control of the Ministry of Health), and the assessment of documents and samples by the National Center for Expertise of Medicines and Medical Devices (NCELS). It is NCELS that maintains the register database, which can be opened on its website.</p>
+  <p>Each registered medicine receives a registration certificate with a number and validity period. Registration may be suspended or withdrawn — for example, if problems with quality or safety are found. So “was once in the register” and “is registered now” are not the same thing.</p>
+  <p>Note that not everything sold in a pharmacy is a medicine. Dietary supplements, therapeutic cosmetics, baby food and many health products are not in the register of medicines: they have a different market access procedure and different documents. If the pack says “dietary supplement” or “not a medicine”, there is no point looking for it in this register — nor in expecting a therapeutic effect from it as from a medicine.</p>
+
+  <h2 id="s3">How a medicine gets into the register: assessment and EAEU rules</h2>
+  <p>The path of a medicine to the pharmacy shelf looks like this:</p>
+  <ol>
+    <li>The manufacturer or its representative submits an application and a registration dossier.</li>
+    <li>NCELS carries out an assessment: it studies the documents, studies, patient leaflet and pack designs and, if necessary, tests samples in the laboratory.</li>
+    <li>Based on the assessment report, the authorised body decides on registration and issues a certificate.</li>
+    <li>After market launch the medicine remains under surveillance: reports of side effects are collected and quality checks are carried out.</li>
+  </ol>
+  <p>Kazakhstan is a member of the Eurasian Economic Union, and since mid-2021 new applications for medicine registration are filed under common EAEU rules. The national procedure remains only for certain cases, such as medicines compounded in a pharmacy. Medicines registered under Union rules are also entered in the common EAEU register.</p>
+
+  <h2 id="s4">How to read a medicine record</h2>
+  <p>In the search results toolo shows fields from the open dataset. We made the field labels clear, and the values are as in the source:</p>
+  <table>
+    <tr><th>Field</th><th>What it means</th></tr>
+    <tr><td>Registration number</td><td>The number of the registration certificate — the main identifier of the record</td></tr>
+    <tr><td>Trade name</td><td>The name under which the medicine is sold (brand)</td></tr>
+    <tr><td>Dosage form</td><td>Tablets, capsules, solution for injection, syrup, etc., often with the strength</td></tr>
+    <tr><td>Manufacturer and country</td><td>Who makes the medicine and where</td></tr>
+    <tr><td>Registration date</td><td>When the certificate was issued</td></tr>
+    <tr><td>Registration valid until</td><td>The date until which the certificate is valid (or a mark that it is unlimited)</td></tr>
+    <tr><td>Type</td><td>The kind of record in the register</td></tr>
+  </table>
+  <p>The same trade name may appear several times: each dosage form, strength or manufacturer can have its own certificate. Check the line that matches your pack.</p>
+
+  <h2 id="s5">Prescription and over-the-counter medicines</h2>
+  <p>At registration, the dispensing condition is set for each medicine: by a doctor’s prescription or without one. This mark is in the patient information leaflet (the section on dispensing conditions) and in the NCELS register. The data.egov.kz open dataset has no such field, so the toolo search does not show it.</p>
+  <p>Dispensing prescription medicines without a prescription is a violation for which pharmacies are fined. The Ministry of Health is especially strict about antibiotics: they are sold only on a doctor’s prescription, including when ordered online. This is linked to growing bacterial resistance to antibiotics — uncontrolled use makes treatment less effective for everyone.</p>
+  <p>Over-the-counter medicines are not harmless either: they have contraindications and interactions with other medicines. Read the leaflet before taking them and, if in doubt, ask a pharmacist or doctor.</p>
+
+  <h2 id="s6">Free medicines under GOBMP and OSMS</h2>
+  <p>Some medicines are provided to patients free of charge — under the guaranteed volume of free medical care (GOBMP) and the compulsory social health insurance system (OSMS). The list of medicines for free outpatient provision was approved by Order of the Minister of Health No. ҚР ДСМ-75 of 5 August 2021: it specifies which medicines are provided for which diseases and to which categories of patients. The list is updated periodically.</p>
+  <p>Important: having a chronic disease does not in itself entitle you to any free medicine. The procedure is as follows:</p>
+  <ol>
+    <li>You are registered with a clinic and under a doctor’s care (how to register — see the article on the <a href="/medorganizacii">medical organisations search</a> page).</li>
+    <li>The doctor confirms the diagnosis and the need for treatment.</li>
+    <li>If the medicine is on the list for your diagnosis, the doctor writes a prescription, and you receive the medicine at a pharmacy that works under the programme.</li>
+  </ol>
+  <p>If the medicine is out of stock, first ask the clinic when a delivery is expected. If the issue is not resolved, contact the territorial department of the Committee for Medical and Pharmaceutical Control or the Social Health Insurance Fund (SHIF).</p>
+
+  <h2 id="s7">Check examples</h2>
+  <div class="ex"><b class="t">Example: checking before buying online.</b> Yerlan Serikovich Akhmetov found imported capsules with bold promises in an online shop. He enters the trade name in the search — no records. He tries part of the name and the manufacturer’s name — still nothing. That is a reason to be wary: the medicine may not be registered in Kazakhstan, which means nobody here has checked its quality. Yerlan checks the status in the NCELS register and, if there is no registration, decides not to buy.</div>
+  <div class="ex"><b class="t">Example: many records for one name.</b> A search for “paracetamol” returns dozens of records: tablets, syrup, suppositories, different manufacturers. To find the right one, it is enough to refine the query — for example, add the dosage form — and compare the manufacturer and registration number with the pack.</div>
+  <div class="ex"><b class="t">Example: registration period.</b> The record shows that the certificate expired several years ago. This does not necessarily mean the medicine is banned — it may have been re-registered while the open dataset lags behind. Check the current status in the NCELS register.</div>
+
+  <h2 id="s8">Common mistakes</h2>
+  <ul>
+    <li><b>Searching by the international name instead of the trade name.</b> Medicines are recorded in the register under trade names. If you cannot find it by active ingredient, enter the name from the pack.</li>
+    <li><b>Typos and transliteration.</b> Foreign brands are recorded in Cyrillic as they were registered. Try part of the word or a different spelling.</li>
+    <li><b>Concluding “not in the register — so it is fake”.</b> Absence from the open dataset may be because the upload is not the latest. Make the final check on the NCELS website.</li>
+    <li><b>Concluding “in the register — so it suits me”.</b> Registration confirms permission for circulation, not that the medicine is indicated for you.</li>
+    <li><b>Buying a prescription medicine “under the counter”.</b> Besides the health risk, you risk getting a fake with no guarantees of storage or origin.</li>
+  </ul>
+
+  <h2 id="s9">Practical tips</h2>
+  <ul>
+    <li>Buy medicines at licensed pharmacies; order online only from licensed pharmacies.</li>
+    <li>Keep the pack and leaflet while you are taking the medicine: they show the batch number, expiry date and storage conditions.</li>
+    <li>If you suspect a fake or have a serious side effect, tell your doctor and NCELS — side-effect reports are accepted through its website.</li>
+    <li>If your doctor has prescribed a medicine under the free provision programme, ask which pharmacy dispenses it and whether an electronic prescription is needed.</li>
+    <li>When travelling abroad with medicines, find out the rules of the destination country in advance — the list of visa-free countries is in the <a href="/bezvizovye-strany">visa-free countries</a> section.</li>
+  </ul>
+
+  <h2 id="s10">What to do next</h2>
+  <p>If the medicine is found and the details match the pack, all is well; for use, follow your doctor’s prescription and the leaflet. If in doubt, check the status in the register on the NCELS website, ask a pharmacist or contact the territorial department of the Committee for Medical and Pharmaceutical Control. The <a href="/medorganizacii">map search of medical organisations</a> will help you find the nearest pharmacy or clinic, and public healthcare services are collected in the <a href="/gosuslugi-egov">eGov public services</a> section.</p>
+  <div class="warn">This page is for reference only and is not medical advice. Do not start, change or stop treatment without a doctor.</div>
+
+  <p class="src">Sources: Code of the Republic of Kazakhstan “On Public Health and the Healthcare System” of 7 July 2020 No. 360-VI; NCELS — ndda.kz; Order of the Minister of Health of the Republic of Kazakhstan No. ҚР ДСМ-75 of 5 August 2021; open data portal data.egov.kz. This material is for reference and does not replace professional advice.</p>
+  </article>
+
+  <h2 id="faq">FAQ</h2>
+  <div class="faq">
+    <details><summary>How do I check whether a medicine is registered in Kazakhstan?</summary><p>Enter the trade name in the search on this page — it shows records from the state register on data.egov.kz. Check the final status, including suspensions, in the register on the NCELS website.</p></details>
+    <details><summary>Who keeps the state register of medicines of Kazakhstan?</summary><p>Registration is carried out by the Ministry of Health’s Committee for Medical and Pharmaceutical Control, and the assessment and register database are maintained by NCELS (National Center for Expertise of Medicines and Medical Devices).</p></details>
+    <details><summary>Why can’t the medicine be found?</summary><p>Check the spelling and search by the trade name from the pack. If there is no record, the medicine may not be registered or may have been registered recently — check against the NCELS register.</p></details>
+    <details><summary>Can the register tell me whether a prescription is needed?</summary><p>The open dataset has no such field. The dispensing conditions are stated in the patient leaflet and in the NCELS register.</p></details>
+    <details><summary>Can antibiotics be bought without a prescription?</summary><p>No, antibiotics are dispensed only on a doctor’s prescription, and pharmacies are fined for selling them without one.</p></details>
+    <details><summary>Which medicines are provided free of charge?</summary><p>Those on the list for free outpatient provision for your diagnosis (Ministry of Health Order No. ҚР ДСМ-75). The prescription is written by a doctor at the clinic you are registered with.</p></details>
+    <details><summary>How fresh is the data in the search?</summary><p>toolo shows the last complete upload of the dataset on data.egov.kz; its version and date are shown below the result.</p></details>
+  </div>
+  <div class="related"><b>Other toolo tools:</b><br>
+    <a href="/medorganizacii">Medical organisations nearby</a>
+    <a href="/#gov">All government registries →</a><a href="/instrumenty"><b>All tools →</b></a></div>
+  <footer>© 2026 toolo. All rights reserved. · <a href="/o-proekte">About</a> · <a href="/politika-konfidencialnosti">Privacy policy</a> · <a href="/usloviya-ispolzovaniya">Terms of use</a></footer>

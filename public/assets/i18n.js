@@ -100,7 +100,7 @@
   }
   function look(k) {
     if (MAP.has(k)) return MAP.get(k);
-    for (const [re, out, idx] of TPL) { const m = k.match(re); if (m) return out.replace(/\{(\d)\}/g, (_, n) => m[idx.indexOf(+n) + 1]); }
+    for (const [re, out, idx] of TPL) { const m = k.match(re); if (m) return out.replace(/\{(\d)\}/g, (_, n) => { const x = m[idx.indexOf(+n) + 1]; const t = x && x !== k && /[А-Яа-яЁё]/.test(x) ? look(x) : null; return t != null ? t : x; }); }
     const e = k.match(/^([^\p{L}\p{N}«"(]+?)\s*(\p{L}[\s\S]*)$/u); // префикс-эмодзи: «💼 Зарплата…»
     if (e) { const v = look(e[2]); if (v != null) return e[1] + ' ' + v; }
     return null;

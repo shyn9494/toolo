@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clinics and hospitals near me — map search, Kazakhstan | toolo</title>
+<meta name="description" content="Find the nearest clinics, hospitals, pharmacies and trauma centres in any city in Kazakhstan on a map by your location. Plus how to register with a clinic via eGov.">
+<meta name="claude:search" content="SEO-страница поиска медицинских организаций рядом с пользователем в Казахстане: кнопки поиска поликлиник, больниц, аптек и травмпунктов на картах по геолокации, с пояснениями и FAQ. Лендинг портала toolo.">
+<link rel="alternate" hreflang="ru" href="https://toolo-kz.pages.dev/medorganizacii/">
+<link rel="alternate" hreflang="kk" href="https://toolo-kz.pages.dev/kk/medorganizacii/">
+<link rel="alternate" hreflang="en" href="https://toolo-kz.pages.dev/en/medorganizacii/">
+<link rel="alternate" hreflang="x-default" href="https://toolo-kz.pages.dev/medorganizacii/">
+<link rel="canonical" href="https://toolo-kz.pages.dev/en/medorganizacii/">
+<meta property="og:title" content="Clinics and hospitals near me — map search, Kazakhstan | toolo">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://toolo-kz.pages.dev/en/medorganizacii/">
+<meta property="og:site_name" content="toolo">
+<meta property="og:locale" content="en_US">
+<meta property="og:description" content="Find the nearest clinics, hospitals, pharmacies and trauma centres in any city in Kazakhstan on a map by your location. Plus how to register with a clinic via eGov.">
+<meta property="og:image" content="https://toolo-kz.pages.dev/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/seo.css">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "toolo", "item": "https://toolo-kz.pages.dev/"}, {"@type": "ListItem", "position": 2, "name": "State registers", "item": "https://toolo-kz.pages.dev/#gov"}, {"@type": "ListItem", "position": 3, "name": "Clinics and hospitals near you", "item": "https://toolo-kz.pages.dev/medorganizacii/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I register with a clinic via eGov?", "acceptedAnswer": {"@type": "Answer", "text": "Log in to egov.kz or eGov Mobile, choose the service for registering with a PHC organisation, select a clinic at your actual place of residence and sign the application."}}, {"@type": "Question", "name": "How often can I change clinics?", "acceptedAnswer": {"@type": "Answer", "text": "At any time, but no more than once a year; after a move you can register at your new place of residence."}}, {"@type": "Question", "name": "Can I register with a private clinic for free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, if it has a contract with the Social Health Insurance Fund and serves your area."}}, {"@type": "Question", "name": "How do I check my OSMS status?", "acceptedAnswer": {"@type": "Answer", "text": "By IIN on the SHIF website (fms.kz), through public services or by calling the SHIF contact centre on 1406."}}, {"@type": "Question", "name": "What number do I call for an ambulance?", "acceptedAnswer": {"@type": "Answer", "text": "103, and from a mobile you can also call 112 — the unified emergency service."}}, {"@type": "Question", "name": "Does toolo store my location?", "acceptedAnswer": {"@type": "Answer", "text": "No. The coordinates are only inserted into the map link and are not sent anywhere."}}, {"@type": "Question", "name": "Why does the search open in 2GIS rather than on toolo?", "acceptedAnswer": {"@type": "Answer", "text": "There is no single up-to-date government dataset of medical organisations in open access, while maps have addresses, phone numbers and opening hours."}}]}, {"@type": "Article", "headline": "Clinics and hospitals near me — map search, Kazakhstan | toolo", "datePublished": "2026-12-16", "dateModified": "2026-12-16", "inLanguage": "en", "author": {"@type": "Organization", "name": "toolo editorial team", "url": "https://toolo-kz.pages.dev/"}, "publisher": {"@type": "Organization", "name": "toolo", "url": "https://toolo-kz.pages.dev/"}, "mainEntityOfPage": "https://toolo-kz.pages.dev/medorganizacii/"}]}
+</script>
+<link rel="stylesheet" href="/assets/theme.css?v=4">
+<script src="/assets/i18n.js?v=3"></script>
+<script src="/assets/hit.js" defer></script>
+</head>
+<body>
+<header class="top"><a href="/en/">toolo<small>Kazakhstan work portal</small></a>
+  <nav class="tn"><a href="/en/">Home</a><a href="/en/instrumenty">All tools</a><span class="lng"><a href="/medorganizacii/" hreflang="ru" lang="ru">RU</a><a href="/kk/medorganizacii/" hreflang="kk" lang="kk">ҚАЗ</a><a href="/en/medorganizacii/" hreflang="en" lang="en" class="on" aria-current="true">EN</a></span></nav></header>
+<div class="wrap">
+  <nav class="crumb"><a href="/en/">Home</a> / <a href="/en/#gov">Government registries</a> / Medical organisations nearby</nav>
+  <span class="badge">Map search</span>
+  <h1>Clinics and hospitals near you</h1>
+  <p class="lead">Detect your location and open the nearest clinics, hospitals, pharmacies or trauma centres on a map — in any city in Kazakhstan.</p>
+
+  <div class="tool">
+    <button onclick="locate()">📍 Определить местоположение</button>
+    <div id="where" class="note" style="margin-top:10px">Без геолокации поиск будет по городу, который выберет карта.</div>
+    <div class="links" id="links" style="margin-top:6px"></div>
+  </div>
+
+  <article class="art">
+  <div class="art-meta"><span><b>toolo editorial team</b></span><span>Updated 16 December 2026</span><span>7 min read</span></div>
+  <nav class="toc" aria-label="Contents"><b>Contents</b><ol><li><a href="#s1">How the medical organisations search works</a></li><li><a href="#s2">Who to call in an emergency</a></li><li><a href="#s3">How healthcare works: GOBMP and OSMS</a></li><li><a href="#s4">Registering with a clinic via eGov — step by step</a></li><li><a href="#s5">Rules for changing clinics</a></li><li><a href="#s6">How to choose a clinic</a></li><li><a href="#s7">Examples</a></li><li><a href="#s8">Common mistakes</a></li><li><a href="#s9">Practical tips</a></li><li><a href="#s10">What to do if problems arise</a></li><li><a href="#faq">FAQ</a></li></ol></nav>
+
+  <h2 id="s1">How the medical organisations search works</h2>
+  <p>The tool helps you quickly find the nearest clinics, hospitals, pharmacies and trauma centres in any city in Kazakhstan. It keeps no database of its own: a click opens a search for the chosen type of facility in 2GIS or Google Maps around your location — with addresses, phone numbers, opening hours and directions.</p>
+  <ol>
+    <li>Press “Detect location” and allow the browser to access your geolocation.</li>
+    <li>When the message says your location has been detected, choose what to search for: clinics, hospitals, pharmacies or trauma centres.</li>
+    <li>The main link opens 2GIS, the additional one opens Google Maps.</li>
+    <li>If you do not allow geolocation, the links still work, but the map will search in the city it detects itself.</li>
+  </ol>
+  <p>The coordinates are rounded and inserted only into the map link — toolo does not store them. We chose maps because there is currently no single up-to-date national government dataset of medical organisations on the open data portal: there are only old regional lists.</p>
+  <div class="warn">If someone feels unwell right now, do not search for a hospital on the map — call 103 (ambulance) or 112 (unified emergency service).</div>
+
+  <h2 id="s2">Who to call in an emergency</h2>
+  <table>
+    <tr><th>Number</th><th>Service</th><th>When to call</th></tr>
+    <tr><td>103</td><td>Ambulance</td><td>Threat to life, loss of consciousness, severe chest pain, signs of a stroke, serious injury</td></tr>
+    <tr><td>112</td><td>Unified emergency service</td><td>Any emergency; the number works from a mobile phone</td></tr>
+    <tr><td>101</td><td>Fire service</td><td>Fire, smoke</td></tr>
+    <tr><td>102</td><td>Police</td><td>Incidents, threats to safety</td></tr>
+    <tr><td>1406</td><td>Social Health Insurance Fund contact centre</td><td>Questions about OSMS, insurance status, clinic registration</td></tr>
+  </table>
+  <p>When calling, give the address, what happened, and the age and condition of the person. Do not hang up first — the dispatcher may give instructions before the crew arrives.</p>
+  <p>Emergency ambulance care is free for everyone, regardless of clinic registration and insurance status. If the condition is not life-threatening — a temperature without severe symptoms, a flare-up of a chronic illness, a certificate or prescription needed — go to your clinic: during the day to your local doctor, in the evening and at weekends to the duty service, or call a doctor to your home through the registry desk. This keeps ambulance crews free for those who need help immediately.</p>
+
+  <h2 id="s3">How healthcare works: GOBMP and OSMS</h2>
+  <p>Free medical care in Kazakhstan is provided in two packages:</p>
+  <ul>
+    <li><b>GOBMP</b> — the guaranteed volume of free medical care. It is funded from the budget and available to citizens regardless of insurance: ambulance and emergency care, part of outpatient care, treatment of socially significant diseases.</li>
+    <li><b>OSMS</b> — compulsory social health insurance. It is available to the insured: employers pay for employees, entrepreneurs and the self-employed pay for themselves, and the state pays contributions for certain categories (children, pensioners, students, people with disabilities and others). The OSMS package includes many specialist consultations, diagnostics and planned hospitalisation.</li>
+  </ul>
+  <p>The exact content of the packages is set by the Ministry of Health and changes from time to time, so if you are refused a service because you are not insured, check this with the clinic or the Social Health Insurance Fund (SHIF). You can check your insurance status by IIN on the SHIF website (fms.kz), through public services or by calling 1406.</p>
+
+  <h2 id="s4">Registering with a clinic via eGov — step by step</h2>
+  <p>To receive planned care, you need to be registered with a primary health care (PHC) organisation — a public or private clinic that has a contract with SHIF. You can register online or in person.</p>
+  <ol>
+    <li>Open the egov.kz portal or the eGov Mobile app and log in (with an EDS or another available method).</li>
+    <li>Find the service “Registration with a medical organisation providing primary health care”.</li>
+    <li>Choose a clinic that serves the area where you actually live and enter your address.</li>
+    <li>Sign the application and wait for the result — the notification will arrive in your personal account.</li>
+  </ol>
+  <p>Applications are usually processed within a few working days. Once approved, the new clinic appears in your eGov record, and the old registration ends automatically. You can check which clinic you are currently registered with in the same personal account — useful after a move or if you have not seen a doctor for a long time and do not remember where you are registered. If registration went through but the registry desk “cannot see” you, ask them to check the information system and, if necessary, call 1406.</p>
+  <p>You can register in person at the registry desk of the chosen clinic with your ID card. A child is registered by a legal representative. See what other services are available online in the selection of <a href="/en/gosuslugi-egov">eGov public services</a>, and the certificates you need on the <a href="/en/spravki-egov">eGov certificates</a> page.</p>
+
+  <h2 id="s5">Rules for changing clinics</h2>
+  <p>Since 1 September 2026 the annual autumn registration campaign is no longer held. The main rules, according to the Ministry of Health:</p>
+  <ul>
+    <li>You can change clinics at any time, but no more than once a year. After a move you can register at your new place of residence regardless of this limit.</li>
+    <li>You can choose a public or private clinic — as long as it has a contract with SHIF.</li>
+    <li>The clinic must serve the area where you actually live: a resident of Akmola region cannot register with a clinic in Astana.</li>
+    <li>A person cannot be deregistered without their own application.</li>
+    <li>A refusal to register must be reasoned. Grounds include incorrect information in the application, the clinic serving a different area, or an exceeded workload in the catchment area.</li>
+  </ul>
+
+  <h2 id="s6">How to choose a clinic</h2>
+  <p>A free change is available once a year, so it is worth choosing carefully. Before applying, consider a few things:</p>
+  <ul>
+    <li><b>Distance and transport.</b> A clinic near home is more convenient for home visits and for trips with children and elderly relatives. Check the route in 2GIS with the “Clinics nearby” button.</li>
+    <li><b>Opening hours.</b> Is the clinic open in the evenings and on Saturdays, is there a duty service, how are home visits organised?</li>
+    <li><b>Booking and contact.</b> Can you book a doctor online, through an app or a call centre, and is the registry desk easy to reach by phone?</li>
+    <li><b>Specialists and diagnostics.</b> Which specialists see patients on site, is there an in-house laboratory, ultrasound and X-ray, or will you have to travel elsewhere with a referral?</li>
+    <li><b>Workload.</b> In new residential areas catchment areas are sometimes overloaded. If a clinic refuses because of workload, the refusal must be reasoned, and you will be offered another organisation.</li>
+  </ul>
+  <p>Public and private clinics with a SHIF contract provide free care in the same GOBMP and OSMS volume. A private clinic may offer paid services beyond this volume, but cannot impose them instead of the free care you are entitled to.</p>
+
+  <h2 id="s7">Examples</h2>
+  <div class="ex"><b class="t">Example: moving to another district.</b> Yerlan Serikovich Akhmetov moved from one district of Astana to another. At his new place he presses “Detect location”, opens clinics nearby in 2GIS, chooses the nearest one with convenient hours and applies on eGov. There is no need to cancel the old registration separately — it is replaced by the new one.</div>
+  <div class="ex"><b class="t">Example: an injury in the evening.</b> A teenager twisted an ankle at training; the bone seems intact, but the foot is swollen. The parents choose “Trauma centres nearby”, check the opening hours and get directions. If there were an open wound, heavy bleeding or loss of consciousness, they would call 103.</div>
+  <div class="ex"><b class="t">Example: a night pharmacy.</b> You need to buy a medicine at 23:00. In 2GIS, via the “Pharmacies nearby” button, turn on the “Open now” filter and choose a 24-hour one. You can check whether the medicine is registered in the <a href="/en/reestr-lekarstv">medicines register</a>.</div>
+
+  <h2 id="s8">Common mistakes</h2>
+  <ul>
+    <li><b>Searching for a hospital instead of calling an ambulance.</b> In life-threatening situations time matters more — call 103.</li>
+    <li><b>Registering “by official address” rather than actual address.</b> It is more convenient and correct to register where you really live.</li>
+    <li><b>Changing clinics several times a year.</b> A free change is once a year, so choose carefully: hours, reviews of doctors, distance.</li>
+    <li><b>Not knowing your OSMS status.</b> Check it in advance, not on the day of your specialist appointment.</li>
+    <li><b>Expecting the map to know everything.</b> Opening hours on maps are filled in by the organisations themselves or by users. Call before you go.</li>
+  </ul>
+
+  <h2 id="s9">Practical tips</h2>
+  <ul>
+    <li>Save the phone number of your clinic’s registry desk and call centre in your phone.</li>
+    <li>Keep your ID card or the digital document in eGov Mobile at hand at home: the ambulance and the admissions department ask for your IIN first.</li>
+    <li>If you take medicines regularly, write their names and doses in your phone notes — this helps the ambulance doctor or the duty doctor at another hospital.</li>
+    <li>Help elderly relatives register in advance with the nearest clinic and show them how to call a doctor to the home.</li>
+    <li>Write down the numbers 103, 112 and 1406 where children and elderly relatives will see them.</li>
+    <li>If geolocation is inaccurate (common on computers), turn on Wi-Fi or open the page on your phone.</li>
+    <li>Before a trip to another city, look up the nearest hospitals and pharmacies to where you will stay — the forecast for the trip is on the <a href="/en/pogoda-kazahstan">weather</a> page.</li>
+  </ul>
+
+  <h2 id="s10">What to do if problems arise</h2>
+  <p>If you are refused registration or care, ask for a reasoned written answer. First contact the clinic’s management or patient support service. If the issue is not resolved, call SHIF on 1406 or write to the territorial department of the Committee for Medical and Pharmaceutical Control. A complaint to a government body can also be filed online via eGov.</p>
+  <div class="warn">This page is for reference only and is not medical advice. For health questions, see a doctor.</div>
+
+  <p class="src">Sources: Code of the Republic of Kazakhstan “On Public Health and the Healthcare System”; Ministry of Health of the Republic of Kazakhstan; Social Health Insurance Fund — fms.kz; e-government portal egov.kz. This material is for reference and does not replace professional advice.</p>
+  </article>
+
+  <h2 id="faq">FAQ</h2>
+  <div class="faq">
+    <details><summary>How do I register with a clinic via eGov?</summary><p>Log in to egov.kz or eGov Mobile, choose the service for registering with a PHC organisation, select a clinic at your actual place of residence and sign the application.</p></details>
+    <details><summary>How often can I change clinics?</summary><p>At any time, but no more than once a year; after a move you can register at your new place of residence.</p></details>
+    <details><summary>Can I register with a private clinic for free?</summary><p>Yes, if it has a contract with the Social Health Insurance Fund and serves your area.</p></details>
+    <details><summary>How do I check my OSMS status?</summary><p>By IIN on the SHIF website (fms.kz), through public services or by calling the SHIF contact centre on 1406.</p></details>
+    <details><summary>What number do I call for an ambulance?</summary><p>103, and from a mobile you can also call 112 — the unified emergency service.</p></details>
+    <details><summary>Does toolo store my location?</summary><p>No. The coordinates are only inserted into the map link and are not sent anywhere.</p></details>
+    <details><summary>Why does the search open in 2GIS rather than on toolo?</summary><p>There is no single up-to-date government dataset of medical organisations in open access, while maps have addresses, phone numbers and opening hours.</p></details>
+  </div>
+  <div class="related"><b>Other toolo tools:</b><br>
+    <a href="/en/reestr-lekarstv">Medicines register</a>
+    <a href="/en/kalkulyator-imt">BMI calculator</a>
+    <a href="/en/#gov">All government registries →</a><a href="/en/instrumenty"><b>All tools →</b></a></div>
+  <footer>© 2026 toolo. All rights reserved. · <a href="/en/o-proekte">About</a> · <a href="/en/politika-konfidencialnosti">Privacy policy</a> · <a href="/en/usloviya-ispolzovaniya">Terms of use</a></footer>
+</div>
+<script>
+const KINDS=[['🏥','Поликлиники рядом','поликлиника'],['🚑','Больницы рядом','больница'],['💊','Аптеки рядом','аптека'],['🩹','Травмпункты рядом','травмпункт']];
+let POS=null;
+function render(){
+  const at=POS?`/@${POS.lat},${POS.lon},15z`:'';
+  document.getElementById('links').innerHTML=KINDS.map(k=>{
+    const g='https://www.google.com/maps/search/'+encodeURIComponent(k[2])+at;
+    const t='https://2gis.kz/search/'+encodeURIComponent(k[2])+(POS?`?m=${POS.lon}%2C${POS.lat}%2F15`:'');
+    return `<a class="btnlink" href="${t}" target="_blank" rel="noopener"><b>${k[0]} ${k[1]} — 2ГИС →</b><br><span class="note">или <span style="text-decoration:underline" onclick="event.preventDefault();window.open('${g}','_blank','noopener')">открыть в Google Картах</span></span></a>`;
+  }).join('');
+}
+function locate(){
+  const w=document.getElementById('where');
+  if(!navigator.geolocation){w.textContent='Браузер не поддерживает геолокацию — поиск будет по городу на карте.';return;}
+  w.textContent='Определяю…';
+  navigator.geolocation.getCurrentPosition(p=>{POS={lat:p.coords.latitude.toFixed(5),lon:p.coords.longitude.toFixed(5)};w.textContent='✅ Местоположение определено — выберите, что искать.';render();},
+    ()=>{w.textContent='Доступ к геолокации не разрешён — поиск будет по городу на карте.';},{timeout:8000});
+}
+render();
+</script>
+</body>
+</html>
