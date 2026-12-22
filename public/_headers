@@ -9,3 +9,10 @@
 
 /statistika/*
   X-Robots-Tag: noindex
+
+/sw.js
+  Cache-Control: no-cache
+
+/manifest.webmanifest
+  Content-Type: application/manifest+json
+  Cache-Control: public, max-age=86400

@@ -1,6 +1,7 @@
 /* toolo — счётчик посещений: без cookie, отправляет только адрес страницы, источник перехода и ширину экрана. */
 (function () {
   'use strict';
+  if ('serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('/sw.js'); } catch (e) {} }
   if (navigator.webdriver) return;
   var first = true;
   window.tooloHit = function (path) {

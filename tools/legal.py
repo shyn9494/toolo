@@ -5,6 +5,9 @@ HEAD='''<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
 <title>{title}</title>
 <meta name="description" content="{desc}">
 <link rel="canonical" href="https://toolo-kz.pages.dev/{slug}">
