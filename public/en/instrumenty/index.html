@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All toolo tools — Kazakhstan calculators, checks and registries 2026</title>
+<meta name="description" content="Free online tools for Kazakhstan: 2026 salary and VAT calculators, company check by BIN, debtors and bankrupts, medicines register, exchange rates, prayer times.">
+<link rel="alternate" hreflang="ru" href="https://toolo-kz.pages.dev/instrumenty/">
+<link rel="alternate" hreflang="kk" href="https://toolo-kz.pages.dev/kk/instrumenty/">
+<link rel="alternate" hreflang="en" href="https://toolo-kz.pages.dev/en/instrumenty/">
+<link rel="alternate" hreflang="x-default" href="https://toolo-kz.pages.dev/instrumenty/">
+<link rel="canonical" href="https://toolo-kz.pages.dev/en/instrumenty/">
+<meta property="og:title" content="All toolo tools — Kazakhstan calculators, checks and registries 2026">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://toolo-kz.pages.dev/en/instrumenty/">
+<meta property="og:site_name" content="toolo">
+<meta property="og:locale" content="en_US">
+<meta property="og:description" content="Free online tools for Kazakhstan: 2026 salary and VAT calculators, company check by BIN, debtors and bankrupts, medicines register, exchange rates, prayer times.">
+<meta property="og:image" content="https://toolo-kz.pages.dev/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/seo.css">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "toolo", "item": "https://toolo-kz.pages.dev/"}, {"@type": "ListItem", "position": 2, "name": "All tools", "item": "https://toolo-kz.pages.dev/en/instrumenty/"}]}
+</script>
+<link rel="stylesheet" href="/assets/theme.css?v=4">
+<script src="/assets/i18n.js?v=2"></script>
+<script src="/assets/hit.js" defer></script>
+</head>
+<body>
+<header class="top"><a href="/en/">toolo<small>Kazakhstan work portal</small></a>
+  <nav class="tn"><a href="/en/">Home</a><a href="/en/instrumenty" class="on">All tools</a><span class="lng"><a href="/instrumenty/" hreflang="ru" lang="ru">RU</a><a href="/kk/instrumenty/" hreflang="kk" lang="kk">ҚАЗ</a><a href="/en/instrumenty/" hreflang="en" lang="en" class="on" aria-current="true">EN</a></span></nav></header>
+<div class="wrap" style="max-width:1080px">
+  <nav class="crumb"><a href="/en/">Home</a> / All tools</nav>
+
+  <div class="tt-hero">
+    <h1>All tools</h1>
+    <p>Calculators based on the 2026 rules, checks against open government registries and reference guides — free, no sign-up.</p>
+    <input id="q" type="search" placeholder="Search: salary, BIN, VAT, mortgage, prayer…" autocomplete="off" aria-label="Search tools">
+    <div class="tt-stats" id="stats"></div>
+  </div>
+
+  <nav class="tt-jump" id="jump" aria-label="Sections"></nav>
+  <div id="cat"></div>
+  <div class="tt-empty" id="empty">Nothing found. Try another word, for example “debts” or “loan”.</div>
+
+  <h2>Where the data comes from</h2>
+  <p>Tools marked <span class="tt-tag tt-egov" style="margin:0">egov data</span> query the open data portal <a href="https://data.egov.kz" target="_blank" rel="noopener">data.egov.kz</a> at the moment of your request and show the records unchanged, with the dataset version and update date. Calculators marked <span class="tt-tag tt-new" style="margin:0">2026 rules</span> use the rates of the Tax Code and the 2026 Budget Law.</p>
+
+  <footer>© 2026 toolo. All rights reserved. · <a href="/en/o-proekte">About</a> · <a href="/en/politika-konfidencialnosti">Privacy policy</a> · <a href="/en/usloviya-ispolzovaniya">Terms of use</a></footer>
+</div>
+<script src="/assets/catalog.js"></script>
+<script>
+const cat = document.getElementById('cat');
+cat.innerHTML = tooloCatalogHTML();
+document.getElementById('jump').innerHTML = TOOLO_GROUPS.map(g => `<a href="#${g.id}">${g.ico} ${g.t}</a>`).join('');
+const egovN = TOOLO_TOOLS.filter(x => x.tag === 'egov').length;
+document.getElementById('stats').innerHTML =
+  `<span><b>${TOOLO_TOOLS.length}</b>инструментов</span><span><b>${TOOLO_GROUPS.length}</b>разделов</span><span><b>${egovN}</b>с живыми данными egov</span>`;
+const q = document.getElementById('q'), empty = document.getElementById('empty');
+const run = () => { const n = tooloFilter(q.value, cat); empty.style.display = n ? 'none' : 'block'; document.getElementById('jump').style.display = q.value.trim() ? 'none' : ''; };
+q.addEventListener('input', run);
+const pre = new URLSearchParams(location.search).get('q');
+if (pre) { q.value = pre; run(); }
+// ItemList для поисковиков
+const ld = document.createElement('script'); ld.type = 'application/ld+json';
+ld.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'ItemList', name: 'Инструменты toolo',
+  itemListElement: TOOLO_TOOLS.map((x, i) => ({ '@type': 'ListItem', position: i + 1, name: x.t, url: 'https://toolo-kz.pages.dev' + x.url })) });
+document.head.appendChild(ld);
+</script>
+</body>
+</html>
