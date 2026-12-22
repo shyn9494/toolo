@@ -17,16 +17,16 @@ export async function onRequest({ env, request }) {
   for (const [name, url] of [['kolesa', 'https://kolesa.kz/cars/astana/'], ['krisha', 'https://krisha.kz/prodazha/kvartiry/astana/']]) {
     try { const r = await fetch(url, { headers: { ...H, accept: 'text/html' } }); const t = await r.text(); out[name] = { status: r.status, len: t.length, title: (t.match(/<title>([^<]*)/) || [])[1] }; } catch (e) { out[name] = String(e); }
   }
-  const pick = (out.items || []).find(x => x.photo);
+  const want = u.searchParams.get('id'); const pick = (out.items || []).find(x => want ? String(x.id) === want : x.photo) || (want ? { id: want, title: 'by id', photo: u.searchParams.get('ph') } : null);
   if (pick && env.AI && u.searchParams.get('ai')) {
     try {
-      const img = await fetch(pick.photo.replace('{width}', '800').replace('{height}', '800'));
+      const img = await fetch((u.searchParams.get('ph') || pick.photo).replace('{width}', '800').replace('{height}', '800'));
       const buf = new Uint8Array(await img.arrayBuffer());
       const model = u.searchParams.get('m') || '@cf/meta/llama-3.2-11b-vision-instruct';
       if (model.includes('llama-3.2')) { try { await env.AI.run(model, { prompt: 'agree' }); } catch (e) {} }
       const r = await env.AI.run(model, {
         messages: [{ role: 'user', content: [
-          { type: 'text', text: 'Это фото из объявления о продаже ноутбука. Определи бренд, модель, процессор, ОЗУ, накопитель, видимые дефекты. Ответь строго JSON: {"brand":"","model":"","cpu":"","ram_gb":0,"storage":"","defects":[]}. Если не видно — null.' },
+          { type: 'text', text: (u.searchParams.get('q') || '') + 'Это фото из объявления о продаже ноутбука. Определи бренд, модель, процессор, ОЗУ, накопитель, видимые дефекты. Ответь строго JSON: {"brand":"","model":"","cpu":"","ram_gb":0,"storage":"","defects":[]}. Если не видно — null.' },
           { type: 'image_url', image_url: { url: 'data:image/jpeg;base64,' + btoa(String.fromCharCode(...buf.slice(0, 0))) + b64(buf) } }
         ] }], max_tokens: 300 });
       out.ai = { title: pick.title, img_bytes: buf.length, answer: r.response || r };
