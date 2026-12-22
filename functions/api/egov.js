@@ -91,8 +91,17 @@ const LABEL_FIX = {
   advokattar_tizimi14: { 'datavstupleniyavкоllegiyu': 'Дата вступления в коллегию адвокатов' }
 };
 
+// Найденную версию храним в кэше Cloudflare 6 часов, чтобы не опрашивать портал на каждый запрос.
 async function resolveLatest(ds) {
   if (PINNED[ds]) return PINNED[ds];
+  const ck = new Request(`https://toolo-cache.local/egov-version/${encodeURIComponent(ds)}`);
+  try { const hit = await caches.default.match(ck); if (hit) return await hit.text(); } catch (e) {}
+  const v = await findLatest(ds);
+  if (v) { try { await caches.default.put(ck, new Response(v, { headers: { 'Cache-Control': 'max-age=21600' } })); } catch (e) {} }
+  return v;
+}
+
+async function findLatest(ds) {
   let best = KNOWN[ds] || 0;
   // 1) номер версии со страницы набора (".../api/v4/<ds>/v154?apiKey=...")
   try {

@@ -104,6 +104,9 @@ def alternates(slug):
     return r + f'<link rel="alternate" hreflang="x-default" href="{SITE}/{p}">\n'
 
 
+SECMAP = {'kk': {'Документы (PDF)': 'Құжаттар (PDF)', 'Документы': 'Құжаттар', 'Калькуляторы': 'Калькуляторлар', 'Проверки и статусы': 'Тексерулер мен мәртебелер'}, 'en': {'Документы (PDF)': 'Documents (PDF)', 'Документы': 'Documents', 'Калькуляторы': 'Calculators', 'Проверки и статусы': 'Checks and statuses'}}
+
+
 def build(lang, slug):
     src = open(PUB + slug + '/index.html', encoding='utf-8').read()
     t = json.load(open(TR + f'{lang}/{slug}.json', encoding='utf-8'))
@@ -129,6 +132,7 @@ def build(lang, slug):
     if t.get('ld') is not None:
         ld = json.dumps(t['ld'], ensure_ascii=False).replace(f'{SITE}/{slug}"', f'{SITE}/{lang}/{slug}/"')
         ld = re.sub(r'"inLanguage": "ru"', f'"inLanguage": "{lang}"', ld)
+        ld = re.sub(r'("position": 2, "name": ")([^"]*)(")', lambda x: x.group(1) + SECMAP.get(lang, {}).get(x.group(2), x.group(2)) + x.group(3), ld)
         s = re.sub(r'(<script type="application/ld\+json">\s*).*?(\s*</script>)', lambda m: m.group(1) + ld + m.group(2), s, count=1, flags=re.S)
     # шапка: ссылки на версию языка, надписи
     hs, he = s.index('<header'), s.index('</header>')
