@@ -4,15 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="google-site-verification" content="SxmgPelDcva6b6TPa4gIehcylE7FArafEZli_bO57RM" />
-<title>toolo — Kazakhstan calculators, checks and reference tools 2026</title>
-<meta name="description" content="Free salary, VAT and loan calculators, company checks by BIN, exchange rates and PDF tools for Kazakhstan — up to date with 2026 rules, no sign-up.">
+<title>toolo — Kazakhstan calculators, checks and reference tools 2027</title>
+<meta name="description" content="Free salary, VAT and loan calculators, company checks by BIN, exchange rates and PDF tools for Kazakhstan — up to date with 2026 and 2027 rules, no sign-up.">
 <link rel="alternate" hreflang="ru" href="https://toolo-kz.pages.dev/">
 <link rel="alternate" hreflang="kk" href="https://toolo-kz.pages.dev/kk/">
 <link rel="alternate" hreflang="en" href="https://toolo-kz.pages.dev/en/">
 <link rel="alternate" hreflang="x-default" href="https://toolo-kz.pages.dev/">
 <link rel="canonical" href="https://toolo-kz.pages.dev/en/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="toolo"><meta property="og:locale" content="en_US">
-<meta property="og:title" content="toolo — Kazakhstan calculators, checks and reference tools 2026"><meta property="og:description" content="Free salary, VAT and loan calculators, company checks by BIN, exchange rates and PDF tools for Kazakhstan — up to date with 2026 rules, no sign-up.">
+<meta property="og:title" content="toolo — Kazakhstan calculators, checks and reference tools 2027"><meta property="og:description" content="Free salary, VAT and loan calculators, company checks by BIN, exchange rates and PDF tools for Kazakhstan — up to date with 2026 and 2027 rules, no sign-up.">
 <meta property="og:url" content="https://toolo-kz.pages.dev/en/"><meta property="og:image" content="https://toolo-kz.pages.dev/assets/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#e9f7fb">
@@ -149,7 +149,7 @@
   </header>
   <div class="wrap" id="content"><!-- статичная главная для поисковиков: при загрузке скрипт рисует её заново --><section class="h-hero">
      <div class="l">
-       <p class="h-kick">Бесплатно · по правилам 2026 года</p>
+       <p class="h-kick">Бесплатно · по правилам 2026 и 2027 годов</p>
        <h1>Посчитать, проверить, оформить — за минуту</h1>
        <p class="l2">Зарплата и налоги, документы в PDF и Word, проверка компаний по БИН, справочники и курсы — для жителей Казахстана.</p>
        <form class="h-search" onsubmit="event.preventDefault();homeSearch()">
@@ -167,8 +167,8 @@
      </div>
      <div class="h-kpi" aria-live="polite">
        <h2>Показатели на сегодня</h2>
-       <div class="r"><span>МРП 2026</span><b>4&nbsp;325 ₸</b></div>
-       <div class="r"><span>МЗП 2026</span><b>85&nbsp;000 ₸</b></div>
+       <div class="r"><span>МРП 2027</span><b>4&nbsp;693 ₸</b></div>
+       <div class="r"><span>МЗП 2027</span><b>110&nbsp;000 ₸</b></div>
        <div class="r"><span>USD · Нацбанк</span><b id="cUSD">…</b></div>
        <div class="r"><span>EUR · Нацбанк</span><b id="cEUR">…</b></div>
        <div class="r"><span>RUB · 100</span><b id="cRUB">…</b></div>
@@ -397,7 +397,7 @@ function renderHome(c){
   const ic=(bg,stroke,d)=>`<span class="ic" style="background:${bg}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="2" aria-hidden="true">${d}</svg></span>`;
   c.innerHTML=`<section class="h-hero">
      <div class="l">
-       <p class="h-kick">Бесплатно · по правилам 2026 года</p>
+       <p class="h-kick">Бесплатно · по правилам 2026 и 2027 годов</p>
        <h1>Посчитать, проверить, оформить — за минуту</h1>
        <p class="l2">Зарплата и налоги, документы в PDF и Word, проверка компаний по БИН, справочники и курсы — для жителей Казахстана.</p>
        <form class="h-search" onsubmit="event.preventDefault();homeSearch()">
@@ -519,7 +519,7 @@ function calcTab(t){
       <div id="dpRes"></div>
       <div class="note" style="margin-top:12px">📄 <a href="/kalkulyator-vklada" style="color:var(--accent)">Статья: калькулятор вклада →</a></div></div>`;
   }else if(t==='nds'){
-    b.innerHTML=`<div class="box"><h3>НДС (Казахстан 2026)</h3>
+    b.innerHTML=`<div class="box"><h3>НДС (Казахстан 2026–2027)</h3>
       <label class="f">Сумма, ₸</label><input id="ndsS" type="number" value="116000" oninput="calcNDS()">
       <label class="f">Ставка</label><select id="ndsR" onchange="calcNDS()">
         <option value="16">16% — базовая (с 01.01.2026)</option>
@@ -746,7 +746,7 @@ const BANKS=[['HSBKKZKX','Народный банк (Halyk)'],['CASPKZKA','Kaspi
 function renderRef(c,sub){
   c.innerHTML=`<h1 class="ttl">Справочники</h1><p class="sub">КНП, КБК, банки, базовые показатели и шаблоны</p>
   <div class="tabs" id="rTabs">
-    <button class="on" data-t="base">Показатели 2026</button>
+    <button class="on" data-t="base">Показатели 2027</button>
     <button data-t="tax">Налоговые ставки</button>
     <button data-t="hist">История по годам</button>
     <button data-t="knp">КНП</button>
@@ -765,34 +765,34 @@ function refTab(t){
   const b=$('#rBody');
   if(t==='base'){
     b.innerHTML=`<div class="cards">
-      ${card('МРП','4 325 ₸','2026')}
-      ${card('МЗП','85 000 ₸','2026')}
-      ${card('Прожит. минимум','50 851 ₸','2026')}
+      ${card('МРП','4 693 ₸','2027 · было 4 325')}
+      ${card('МЗП','110 000 ₸','2027 · было 85 000')}
+      ${card('Прожит. минимум','55 173 ₸','2027 · было 50 851')}
       ${card('НДС','16%','база · 5/10% льгот.')}
-      ${card('Базовый вычет ИПН','30 МРП','129 750 ₸/мес')}
-      ${card('Порог рег. по НДС','10 000 МРП','43 250 000 ₸')}
-      ${card('Базовая пенсия','35 596 ₸','2026')}
-    </div><div class="note">Данные на 2026 год (Закон РК № 239-VIII о бюджете, новый Налоговый кодекс). Обновляются в константах кода.</div>`;
+      ${card('Базовый вычет ИПН','30 МРП','140 790 ₸/мес в 2027')}
+      ${card('Порог рег. по НДС','10 000 МРП','46 930 000 ₸ в 2027')}
+      ${card('Базовая пенсия','38 622 ₸','2027 · было 35 596')}
+    </div><div class="note">Данные на 2027 год (закон о республиканском бюджете на 2027–2029 годы, Налоговый кодекс). Для отдельных соцпособий в 2027 году — расчётный показатель 4 325 ₸.</div>`;
   }else if(t==='tax'){
     const R=[
-      ['<b>НДС</b> — базовая ставка','16%','было 12%'],['НДС — медицинские товары и услуги (перечень)','5% (2026), 10% (с 2027)',''],['НДС — периодические печатные издания','10%',''],['Порог обязательной регистрации по НДС','10 000 МРП = 43 250 000 ₸','за год'],
-      ['<b>ИПН</b> — доходы физлиц','10%','до 8 500 МРП в год'],['ИПН — доход свыше 8 500 МРП в год (36 762 500 ₸)','15%','с суммы превышения'],['ИПН — дивиденды','5% / 15%','15% с суммы свыше 230 000 МРП'],['Базовый вычет по ИПН','30 МРП = 129 750 ₸','в месяц (было 14 МРП)'],
+      ['<b>НДС</b> — базовая ставка','16%','было 12%'],['НДС — медицинские товары и услуги (перечень)','5% (2026), 10% (с 2027)',''],['НДС — периодические печатные издания','10%',''],['Порог обязательной регистрации по НДС','10 000 МРП = 46 930 000 ₸','за год, 2027'],
+      ['<b>ИПН</b> — доходы физлиц','10%','до 8 500 МРП в год'],['ИПН — доход свыше 8 500 МРП в год (39 890 500 ₸ в 2027)','15%','с суммы превышения'],['ИПН — дивиденды','5% / 15%','15% с суммы свыше 230 000 МРП'],['Базовый вычет по ИПН','30 МРП = 140 790 ₸','в месяц в 2027 (129 750 ₸ в 2026)'],
       ['<b>КПН</b> — базовая ставка','20%',''],['КПН — банки (кроме кредитования бизнеса) и игорный бизнес','25%',''],['КПН — социальная сфера (образование, медицина), кроме НКО','5% (2026), 10% (с 2027)',''],['КПН — сельхозпроизводители','3%',''],
       ['<b>Социальный налог</b>','6%','было 11%; на СО больше не уменьшается'],['СН — сельхозпроизводители','1,8%',''],
-      ['<b>ОПВ</b> (удерживается с работника)','10%','до 50 МЗП'],['<b>ОПВР</b> (работодатель)','3,5%','в 2026 году'],['<b>СО</b> — социальные отчисления','5%','от 1 до 7 МЗП'],['<b>ВОСМС</b> (работник)','2%','до 20 МЗП'],['<b>ООСМС</b> (работодатель)','3%','до 40 МЗП'],
+      ['<b>ОПВ</b> (удерживается с работника)','10%','до 50 МЗП'],['<b>ОПВР</b> (работодатель)','4,5%','с 2027 года (3,5% в 2026)'],['<b>СО</b> — социальные отчисления','5%','от 1 до 7 МЗП'],['<b>ВОСМС</b> (работник)','2%','до 20 МЗП'],['<b>ООСМС</b> (работодатель)','3%','до 40 МЗП'],
       ['СНР для самозанятых','4%','доход до 15 млн ₸ в год'],['Упрощённая декларация (СНР)','4%','ставка может быть изменена маслихатом на ±50%']
     ];
     b.innerHTML=tbl(['Налог / платёж','Ставка','Примечание'],R)+`<div class="note">По новому Налоговому кодексу РК, действующему с 1 января 2026 года. Перед сдачей отчётности сверяйтесь с текстом кодекса на <a href="https://adilet.zan.kz" target="_blank" rel="noopener">adilet.zan.kz</a> и разъяснениями КГД.</div>`;
   }else if(t==='hist'){
-    const H=[['2026','4 325','85 000','16%','50 851'],['2025','3 932','85 000','12%','43 407'],['2024','3 692','85 000','12%','43 407'],['2023','3 450','70 000','12%','40 567'],['2022','3 063','60 000','12%','36 018'],['2021','2 917','42 500','12%','34 302'],['2020','2 651','42 500','12%','32 668']];
+    const H=[['2027','4 693','110 000','16%','55 173'],['2026','4 325','85 000','16%','50 851'],['2025','3 932','85 000','12%','43 407'],['2024','3 692','85 000','12%','43 407'],['2023','3 450','70 000','12%','40 567'],['2022','3 063','60 000','12%','36 018'],['2021','2 917','42 500','12%','34 302'],['2020','2 651','42 500','12%','32 668']];
     b.innerHTML=tbl(['Год','МРП, ₸','МЗП, ₸','НДС','Прож. мин., ₸'],H)+`<div class="note">Динамика ключевых показателей РК. МРП и МЗП устанавливаются ежегодным законом о республиканском бюджете; НДС вырос с 12% до 16% с 2026 года.</div>`;
   }else if(t==='knp') b.innerHTML=tbl(['КНП','Назначение'],KNP);
   else if(t==='kbk') b.innerHTML=tbl(['КБК','Назначение'],KBK);
   else if(t==='banks') b.innerHTML=tbl(['BIC','Банк'],BANKS);
   else if(t==='tpl'){
-    const t1=`Прошу Вас произвести оплату по счёту №___ от __.__.2026 г. на сумму _______ тенге за _______.`;
+    const t1=`Прошу Вас произвести оплату по счёту №___ от __.__.2027 г. на сумму _______ тенге за _______.`;
     b.innerHTML=`<div class="box"><h3>Письмо на оплату <button class="copy" onclick="copyTxt('tpl1')">Копировать</button></h3><textarea id="tpl1">${t1}</textarea></div>
-    <div class="box"><h3>Шапка АВР <button class="copy" onclick="copyTxt('tpl2')">Копировать</button></h3><textarea id="tpl2">АКТ выполненных работ (оказанных услуг) № ___ от __.__.2026 г.\nИсполнитель: ______ (БИН/ИИН ______)\nЗаказчик: ______ (БИН/ИИН ______)</textarea></div>`;
+    <div class="box"><h3>Шапка АВР <button class="copy" onclick="copyTxt('tpl2')">Копировать</button></h3><textarea id="tpl2">АКТ выполненных работ (оказанных услуг) № ___ от __.__.2027 г.\nИсполнитель: ______ (БИН/ИИН ______)\nЗаказчик: ______ (БИН/ИИН ______)</textarea></div>`;
   }
 }
 function copyTxt(id){const t=$('#'+id); t.select(); navigator.clipboard&&navigator.clipboard.writeText(t.value).then(()=>{},()=>{});}
