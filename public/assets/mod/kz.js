@@ -537,6 +537,116 @@
     run();
   };
 
+  const plY = n => LG() === 'ru' ? (n % 10 === 1 && n % 100 !== 11 ? 'год' : [2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100) ? 'года' : 'лет') : LG() === 'en' ? (n === 1 ? 'year' : 'years') : 'жыл';
+  const plM = n => LG() === 'en' ? (n === 1 ? 'month' : 'months') : LG() === 'kk' ? 'ай' : 'мес.';
+  const plD = n => LG() === 'en' ? (n === 1 ? 'day' : 'days') : LG() === 'kk' ? 'күн' : 'дн.';
+  /* ---------- Командировочные и суточные ---------- */
+  TOOL.komand = pane => {
+    const S = pick({
+      ru: { t: 'Калькулятор командировочных и суточных', l: 'Сколько суточных выплатить и какая часть не облагается ИПН и соцплатежами: 6 МРП в день по Казахстану и 8 МРП за рубежом, за первые 40 дней командировки.', from: 'Дата выезда', to: 'Дата возвращения', w: 'Куда', kz: 'По Казахстану', ab: 'За рубеж', rate: 'Суточные в день по приказу, ₸', ex: 'Проезд и проживание по документам, ₸', go: 'Рассчитать', days: 'Дней в командировке', norm: 'Необлагаемая норма в день', tot: 'Суточные всего', free: 'Не облагается', tax: 'Облагается ИПН и соцплатежами', exp: 'Проезд и проживание (не доход работника)', sum: 'Итого к выплате', over: 'Дни сверх 40-го: суточные за них облагаются полностью.', bad: 'Дата возвращения раньше даты выезда.', note: 'Норма считается от МРП на 1 января года выезда. Дни выезда и возвращения входят в командировку. Размер суточных устанавливает работодатель; калькулятор показывает налоговую часть.' },
+      kk: { t: 'Іссапар және тәуліктік ақы калькуляторы', l: 'Қанша тәуліктік ақы төлеу керек және оның қай бөлігіне ЖТС пен әлеуметтік төлемдер салынбайды: іссапардың алғашқы 40 күніне Қазақстан бойынша күніне 6 АЕК, шетелге 8 АЕК.', from: 'Кету күні', to: 'Оралу күні', w: 'Қайда', kz: 'Қазақстан бойынша', ab: 'Шетелге', rate: 'Бұйрық бойынша күнделікті тәуліктік ақы, ₸', ex: 'Құжаттар бойынша жол мен тұру, ₸', go: 'Есептеу', days: 'Іссапар күндері', norm: 'Күнделікті салық салынбайтын норма', tot: 'Тәуліктік ақы барлығы', free: 'Салық салынбайды', tax: 'ЖТС пен әлеуметтік төлемдер салынады', exp: 'Жол мен тұру (қызметкердің табысы емес)', sum: 'Төлеуге барлығы', over: '40-шы күннен кейінгі күндер: олардың тәуліктік ақысына толық салық салынады.', bad: 'Оралу күні кету күнінен ерте.', note: 'Норма кету жылының 1 қаңтарындағы АЕК бойынша есептеледі. Кету және оралу күндері іссапарға кіреді. Тәуліктік ақы мөлшерін жұмыс беруші белгілейді; калькулятор салықтық бөлігін көрсетеді.' },
+      en: { t: 'Business trip and per diem calculator', l: 'How much per diem to pay and which part is free of income tax and social payments: 6 MCI a day within Kazakhstan and 8 MCI abroad, for the first 40 days of a trip.', from: 'Departure date', to: 'Return date', w: 'Destination', kz: 'Within Kazakhstan', ab: 'Abroad', rate: 'Per diem a day under the order, ₸', ex: 'Travel and lodging with receipts, ₸', go: 'Calculate', days: 'Days on the trip', norm: 'Tax-free limit per day', tot: 'Per diem in total', free: 'Tax-free', tax: 'Subject to income tax and social payments', exp: 'Travel and lodging (not employee income)', sum: 'Total to pay', over: 'Days after the 40th: per diem for them is fully taxable.', bad: 'The return date is before the departure date.', note: 'The limit uses the MCI on 1 January of the departure year. The departure and return days count as trip days. The employer sets the per diem amount; the calculator shows the tax part.' }
+    });
+    const t0 = new Date(), iso = d => d.toISOString().slice(0, 10), t1 = new Date(t0); t1.setDate(t1.getDate() + 3);
+    const b = box(pane, S.t, S.l, `<div class="tm-row"><div><label class="tm-f">${S.from}</label><input type="date" data-a value="${iso(t0)}"></div><div><label class="tm-f">${S.to}</label><input type="date" data-b value="${iso(t1)}"></div><div><label class="tm-f">${S.w}</label><select data-w><option value="6">${S.kz}</option><option value="8">${S.ab}</option></select></div></div>
+      <div class="tm-row"><div><label class="tm-f">${S.rate}</label><input data-r inputmode="decimal" value="30 000"></div><div><label class="tm-f">${S.ex}</label><input data-e inputmode="decimal" placeholder="0"></div></div><div data-out></div><div class="tm-note">${S.note}</div>`);
+    const run = () => {
+      const out = g(b, '[data-out]'), a = new Date(g(b, '[data-a]').value + 'T00:00:00'), z = new Date(g(b, '[data-b]').value + 'T00:00:00');
+      if (isNaN(a) || isNaN(z)) { out.innerHTML = ''; return; }
+      if (z < a) { T.msg(out, S.bad, 'bad'); return; }
+      const days = Math.round((z - a) / 864e5) + 1, y = a.getFullYear(), mrp = (IDX[y] || IDX[y > 2027 ? 2027 : 2026]).mrp, norm = +g(b, '[data-w]').value * mrp;
+      const rate = Math.max(0, val(g(b, '[data-r]')) || 0), ex = Math.max(0, val(g(b, '[data-e]')) || 0), tot = rate * days, free = Math.min(rate, norm) * Math.min(days, 40), tax = tot - free;
+      const row = (l, v, bold) => `<tr><td>${l}</td><td class="r">${bold ? '<b>' : ''}${n0(v)} ₸${bold ? '</b>' : ''}</td></tr>`;
+      out.innerHTML = `<table class="tm-tbl" style="margin-top:10px"><tr><td>${S.days}</td><td class="r"><b>${days}</b></td></tr>${row(S.norm + ` (${g(b, '[data-w]').value} × ${n0(mrp)})`, norm)}${row(S.tot, tot)}${row(S.free, free)}${row(S.tax, tax, tax > 0)}${ex ? row(S.exp, ex) : ''}${row(S.sum, tot + ex, true)}</table>${days > 40 ? `<div class="tm-msg warn">${S.over}</div>` : ''}`;
+    };
+    b.addEventListener('input', run); b.addEventListener('change', run); run();
+  };
+
+  /* ---------- Трудовой стаж ---------- */
+  TOOL.stazh = pane => {
+    const S = pick({
+      ru: { t: 'Калькулятор трудового стажа', l: 'Добавьте периоды работы — посчитаем общий стаж в годах, месяцах и днях. Пересекающиеся периоды считаются один раз.', from: 'С', to: 'По', add: '+ Добавить период', now: 'по сегодня', tot: 'Общий стаж', y: 'лет', m: 'мес.', d: 'дн.', days: 'Всего календарных дней', ov: 'Периоды пересекаются — общие дни посчитаны один раз.', note: 'Стаж считается по календарным дням включительно, затем переводится в годы и месяцы. Для пенсии и пособий учитываются периоды, за которые были пенсионные взносы, — проверьте выписку ЕНПФ.' },
+      kk: { t: 'Еңбек өтілі калькуляторы', l: 'Жұмыс кезеңдерін қосыңыз — жалпы өтілді жыл, ай және күнмен есептейміз. Қиылысатын кезеңдер бір рет саналады.', from: 'Бастап', to: 'Дейін', add: '+ Кезең қосу', now: 'бүгінге дейін', tot: 'Жалпы өтіл', y: 'жыл', m: 'ай', d: 'күн', days: 'Барлық күнтізбелік күн', ov: 'Кезеңдер қиылысады — ортақ күндер бір рет саналды.', note: 'Өтіл күнтізбелік күндермен қоса есептеліп, жыл мен айға аударылады. Зейнетақы мен жәрдемақы үшін зейнетақы жарналары төленген кезеңдер ескеріледі — БЖЗҚ үзіндісін тексеріңіз.' },
+      en: { t: 'Length of service calculator', l: 'Add your periods of work — we count the total service in years, months and days. Overlapping periods are counted once.', from: 'From', to: 'To', add: '+ Add a period', now: 'to today', tot: 'Total service', y: 'years', m: 'months', d: 'days', days: 'Calendar days in total', ov: 'The periods overlap — shared days were counted once.', note: 'Service is counted in calendar days inclusive and then converted into years and months. Pensions and benefits use the periods with pension contributions — check your UAPF statement.' }
+    });
+    const b = box(pane, S.t, S.l, `<div data-rows></div><div class="tm-btns"><button type="button" class="tm-btn alt sm" data-add>${S.add}</button></div><div data-out></div><div class="tm-note">${S.note}</div>`);
+    const today = new Date().toISOString().slice(0, 10);
+    const addRow = (a = '', z = '') => { const r = document.createElement('div'); r.className = 'tm-row'; r.innerHTML = `<div><label class="tm-f">${S.from}</label><input type="date" data-a value="${a}"></div><div><label class="tm-f">${S.to}</label><input type="date" data-b value="${z}"></div><div style="display:flex;align-items:end;gap:6px"><button type="button" class="tm-btn alt sm" data-now>${S.now}</button><button type="button" class="tm-btn alt sm" data-x>✕</button></div>`; g(b, '[data-rows]').appendChild(r); };
+    addRow('2015-09-01', '2019-06-30'); addRow('2019-08-01', today);
+    const run = () => {
+      const ps = [...b.querySelectorAll('[data-rows] .tm-row')].map(r => [new Date(g(r, '[data-a]').value + 'T00:00:00'), new Date(g(r, '[data-b]').value + 'T00:00:00')]).filter(([a, z]) => !isNaN(a) && !isNaN(z) && z >= a).sort((p, q) => p[0] - q[0]);
+      const out = g(b, '[data-out]'); if (!ps.length) { out.innerHTML = ''; return; }
+      const m = []; let ov = false;
+      for (const [a, z] of ps) { const l = m[m.length - 1]; if (l && a <= new Date(+l[1] + 864e5)) { if (a <= l[1]) ov = true; if (z > l[1]) l[1] = z; } else m.push([new Date(a), new Date(z)]); }
+      let Y = 0, M = 0, D = 0, days = 0;
+      for (const [a, z] of m) {
+        days += Math.round((z - a) / 864e5) + 1;
+        const e = new Date(z); e.setDate(e.getDate() + 1);
+        let y = e.getFullYear() - a.getFullYear(), mo = e.getMonth() - a.getMonth(), d = e.getDate() - a.getDate();
+        if (d < 0) { mo--; d += new Date(e.getFullYear(), e.getMonth(), 0).getDate(); }
+        if (mo < 0) { y--; mo += 12; }
+        Y += y; M += mo; D += d;
+      }
+      M += Math.floor(D / 30); D %= 30; Y += Math.floor(M / 12); M %= 12;
+      out.innerHTML = `<div class="tm-msg ok" style="margin-top:10px">${S.tot}: <b>${Y} ${plY(Y)} ${M} ${plM(M)} ${D} ${plD(D)}</b><br>${S.days}: ${n0(days)}</div>${ov ? `<div class="tm-note">${S.ov}</div>` : ''}`;
+    };
+    b.addEventListener('click', e => {
+      if (e.target.closest('[data-add]')) { addRow(); run(); }
+      const x = e.target.closest('[data-x]'); if (x) { x.closest('.tm-row').remove(); run(); }
+      const n = e.target.closest('[data-now]'); if (n) { g(n.closest('.tm-row'), '[data-b]').value = today; run(); }
+    });
+    b.addEventListener('input', run); b.addEventListener('change', run); run();
+  };
+
+  /* ---------- Пенсионный возраст ---------- */
+  TOOL.pension = pane => {
+    const S = pick({
+      ru: { t: 'Калькулятор пенсионного возраста', l: 'Когда можно выйти на пенсию по возрасту: мужчины — в 63 года, женщины — в 61 год до 2027 года, затем возраст растёт на полгода в год до 63 лет в 2031 году.', bd: 'Дата рождения', sx: 'Пол', m: 'Мужчина', f: 'Женщина', res: 'Выход на пенсию по возрасту: <b>{d}</b> — в {a}', left: 'Осталось: {y} {mo}', done: 'Пенсионный возраст уже наступил.', y: 'лет', mo: 'мес.', tbl: 'Пенсионный возраст женщин по годам', yr: 'Год', age: 'Возраст', note: 'Расчёт по Социальному кодексу РК. Досрочный выход (многодетным матерям, на вредных работах и т. д.) не учитывается — уточняйте в ЕНПФ или центре обслуживания населения.' },
+      kk: { t: 'Зейнет жасы калькуляторы', l: 'Жасы бойынша зейнетке қашан шығуға болады: ерлер — 63 жаста, әйелдер — 2027 жылға дейін 61 жаста, содан кейін жас жылына жарты жылдан өсіп, 2031 жылы 63 жасқа жетеді.', bd: 'Туған күні', sx: 'Жынысы', m: 'Ер', f: 'Әйел', res: 'Жасы бойынша зейнетке шығу: <b>{d}</b> — {a}', left: 'Қалды: {y} {mo}', done: 'Зейнет жасы басталды.', y: 'жыл', mo: 'ай', tbl: 'Әйелдердің зейнет жасы жылдар бойынша', yr: 'Жыл', age: 'Жас', note: 'ҚР Әлеуметтік кодексі бойынша есеп. Мерзімінен бұрын шығу (көп балалы аналар, зиянды жұмыстар және т. б.) ескерілмейді — БЖЗҚ немесе ХҚКО-дан нақтылаңыз.' },
+      en: { t: 'Retirement age calculator', l: 'When you can retire by age: men at 63, women at 61 until 2027, after which the age rises by half a year each year to 63 in 2031.', bd: 'Date of birth', sx: 'Sex', m: 'Man', f: 'Woman', res: 'Retirement by age: <b>{d}</b> — at {a}', left: 'Left: {y} {mo}', done: 'Retirement age has already been reached.', y: 'years', mo: 'months', tbl: 'Women’s retirement age by year', yr: 'Year', age: 'Age', note: 'Based on the Social Code of Kazakhstan. Early retirement (mothers of many children, hazardous work, etc.) is not included — check with the UAPF or a public service centre.' }
+    });
+    const W = { 2027: 732, 2028: 738, 2029: 744, 2030: 750 }; // месяцы
+    const need = (sex, y) => sex === 'm' ? 756 : y <= 2027 ? 732 : (W[y] || 756);
+    const ageL = mm => { const y = Math.floor(mm / 12), m = mm % 12; return `${y} ${plY(y)}${m ? ' ' + m + ' ' + plM(m) : ''}`; };
+    const b = box(pane, S.t, S.l, `<div class="tm-row"><div><label class="tm-f">${S.bd}</label><input type="date" data-bd value="1966-05-15"></div><div><label class="tm-f">${S.sx}</label><select data-sx><option value="f">${S.f}</option><option value="m">${S.m}</option></select></div></div><div data-out></div>
+      <h4 style="margin:14px 0 6px">${S.tbl}</h4><table class="tm-tbl"><tr><th>${S.yr}</th><th class="r">${S.age}</th></tr>${[2026, 2027, 2028, 2029, 2030, 2031].map(y => `<tr><td>${y}</td><td class="r">${ageL(need('f', y))}</td></tr>`).join('')}</table><div class="tm-note">${S.note}</div>`);
+    const run = () => {
+      const out = g(b, '[data-out]'), bd = new Date(g(b, '[data-bd]').value + 'T00:00:00'), sx = g(b, '[data-sx]').value;
+      if (isNaN(bd)) { out.innerHTML = ''; return; }
+      let d = null, a = 0;
+      for (let k = 600; k <= 760; k++) { const t = new Date(bd); t.setMonth(t.getMonth() + k); if (k >= need(sx, t.getFullYear())) { d = t; a = k; break; } }
+      const now = new Date(), left = (d.getFullYear() - now.getFullYear()) * 12 + d.getMonth() - now.getMonth() - (d.getDate() < now.getDate() ? 1 : 0);
+      out.innerHTML = `<div class="tm-msg ok" style="margin-top:10px">${S.res.replace('{d}', fdate(d, { day: 'numeric', month: 'long', year: 'numeric' })).replace('{a}', ageL(a))}<br>${d <= now ? S.done : S.left.replace('{y}', Math.floor(left / 12) + ' ' + plY(Math.floor(left / 12))).replace('{mo}', (left % 12) + ' ' + plM(left % 12))}</div>`;
+    };
+    b.addEventListener('input', run); b.addEventListener('change', run); run();
+  };
+
+  /* ---------- GPA ---------- */
+  TOOL.gpa = pane => {
+    const S = pick({
+      ru: { t: 'Калькулятор GPA', l: 'Средний балл GPA по кредитной системе вузов Казахстана: введите баллы (0–100) и кредиты по предметам.', subj: 'Предмет', sc: 'Балл (0–100)', cr: 'Кредиты', add: '+ Добавить предмет', res: 'GPA: <b>{g}</b> · средний балл {s} · кредитов {c}', scale: 'Шкала оценок', lt: 'Буква', pt: 'Баллы GPA', pr: 'Проценты', note: 'Шкала по правилам организации учебного процесса по кредитной технологии. В отдельных вузах шкала может немного отличаться — сверяйтесь с академической политикой своего вуза.' },
+      kk: { t: 'GPA калькуляторы', l: 'Қазақстан ЖОО-ларының кредиттік жүйесі бойынша GPA орташа балы: пәндер бойынша баллдар (0–100) мен кредиттерді енгізіңіз.', subj: 'Пән', sc: 'Балл (0–100)', cr: 'Кредит', add: '+ Пән қосу', res: 'GPA: <b>{g}</b> · орташа балл {s} · кредит {c}', scale: 'Бағалау шкаласы', lt: 'Әріп', pt: 'GPA балы', pr: 'Пайыз', note: 'Шкала кредиттік технология бойынша оқу процесін ұйымдастыру қағидалары бойынша. Кейбір ЖОО-ларда шкала сәл өзгеше болуы мүмкін — өз ЖОО-ңыздың академиялық саясатын қараңыз.' },
+      en: { t: 'GPA calculator', l: 'Grade point average under the credit system of Kazakhstan’s universities: enter the scores (0–100) and credits for each subject.', subj: 'Subject', sc: 'Score (0–100)', cr: 'Credits', add: '+ Add a subject', res: 'GPA: <b>{g}</b> · average score {s} · credits {c}', scale: 'Grading scale', lt: 'Letter', pt: 'GPA points', pr: 'Per cent', note: 'The scale follows the rules for organising studies under the credit technology. Some universities use a slightly different scale — check your university’s academic policy.' }
+    });
+    const SC = [[95, 'A', 4], [90, 'A-', 3.67], [85, 'B+', 3.33], [80, 'B', 3], [75, 'B-', 2.67], [70, 'C+', 2.33], [65, 'C', 2], [60, 'C-', 1.67], [55, 'D+', 1.33], [50, 'D', 1], [0, 'F', 0]];
+    const gr = s => SC.find(x => s >= x[0]);
+    const b = box(pane, S.t, S.l, `<div data-rows></div><div class="tm-btns"><button type="button" class="tm-btn alt sm" data-add>${S.add}</button></div><div data-out></div>
+      <h4 style="margin:14px 0 6px">${S.scale}</h4><table class="tm-tbl"><tr><th>${S.lt}</th><th class="r">${S.pt}</th><th class="r">${S.pr}</th></tr>${SC.map((x, i) => `<tr><td>${x[1]}</td><td class="r">${x[2].toFixed(2)}</td><td class="r">${x[0]}–${i ? SC[i - 1][0] - 1 : 100}</td></tr>`).join('')}</table><div class="tm-note">${S.note}</div>`);
+    const addRow = (n = '', s = '', c = 5) => { const r = document.createElement('div'); r.className = 'tm-row'; r.innerHTML = `<div style="flex:2"><label class="tm-f">${S.subj}</label><input data-n value="${esc(n)}"></div><div><label class="tm-f">${S.sc}</label><input data-s type="number" min="0" max="100" value="${s}"></div><div><label class="tm-f">${S.cr}</label><input data-c type="number" min="0" step="1" value="${c}"></div><div style="display:flex;align-items:end;gap:6px"><span data-l style="min-width:34px;font-weight:700"></span><button type="button" class="tm-btn alt sm" data-x>✕</button></div>`; g(b, '[data-rows]').appendChild(r); };
+    [[92, 5], [84, 5], [77, 3]].forEach(([s, c], i) => addRow(`${S.subj} ${i + 1}`, s, c));
+    const run = () => {
+      let P = 0, C = 0, SS = 0;
+      b.querySelectorAll('[data-rows] .tm-row').forEach(r => {
+        const s = parseFloat(g(r, '[data-s]').value), c = parseFloat(g(r, '[data-c]').value), l = g(r, '[data-l]');
+        if (isNaN(s) || !(c > 0) || s < 0 || s > 100) { l.textContent = ''; return; }
+        const x = gr(s); l.textContent = x[1]; P += x[2] * c; SS += s * c; C += c;
+      });
+      g(b, '[data-out]').innerHTML = C ? `<div class="tm-msg ok" style="margin-top:10px">${S.res.replace('{g}', (P / C).toFixed(2)).replace('{s}', n0(SS / C, 1)).replace('{c}', n0(C))}</div>` : '';
+    };
+    b.addEventListener('click', e => { if (e.target.closest('[data-add]')) { addRow(); run(); } const x = e.target.closest('[data-x]'); if (x) { x.closest('.tm-row').remove(); run(); } });
+    b.addEventListener('input', run); run();
+  };
+
   T.kz = function (c, sub, opts = {}) {
     T.css('/assets/mod/mod.css');
     c.innerHTML = '';
