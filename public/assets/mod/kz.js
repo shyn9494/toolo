@@ -817,11 +817,26 @@
     b.addEventListener('input', run); b.addEventListener('change', run); run();
   };
 
+  /* ---------- Подборки инструментов ---------- */
+  const SETS = {
+    buh: ['/kalkulyator-zarplaty', '/kalkulyator-nds', '/kalkulyator-otpusknyh', '/kalkulyator-dekretnyh', '/komandirovochnye-sutochnye', '/proizvodstvennyy-kalendar-2027', '/kalendar-buhgaltera', '/kalkulyator-peni', '/platezhnoe-poruchenie', '/schet-na-oplatu-i-akt', '/spravochnik-knp-kbk', '/proverka-kontragenta', '/sverka-excel', '/summa-propisyu', '/mrp-i-mzp-2027', '/kalkulyator-stazha'],
+    ip: ['/nalog-ip-910', '/vznosy-ip-za-sebya', '/schet-na-oplatu-i-akt', '/platezhnoe-poruchenie', '/proverka-kontragenta', '/proverka-kompanii-po-bin', '/kalkulyator-nds', '/kalendar-buhgaltera', '/kalkulyator-peni', '/mrp-i-mzp-2027', '/generator-qr-koda', '/kalkulyator-poshliny-na-posylki', '/nalog-na-transport', '/kreditnyy-kalkulyator'],
+    stud: ['/kalkulyator-ent', '/kalkulyator-gpa', '/podschet-slov', '/proverka-orfografii', '/perevodchik-kazakhskiy', '/transliteraciya', '/sinonimy-antonimy', '/word-v-pdf', '/obedinit-pdf', '/foto-v-pdf', '/raspoznat-tekst-ocr', '/generator-prezentaciy-ii', '/ii-chat', '/kalkulyator-vozrasta']
+  };
+  TOOL.picks = async (pane, opts = {}) => {
+    pane.innerHTML = '<div class="tm-msg"><span class="tm-spin"></span></div>';
+    const has = () => typeof TOOLO_TOOLS !== 'undefined';
+    if (!has()) { try { await T.load('/assets/catalog.js'); } catch (e) {} }
+    const all = has() ? TOOLO_TOOLS : [], tr = window.tooloT || (s => s), lp = window.tooloPath || (s => s);
+    const list = (SETS[opts.set] || []).map(u => all.find(x => x.url === u)).filter(Boolean);
+    pane.innerHTML = `<div class="tm-links">${list.map(x => `<a href="${lp(x.url)}"><i>${x.ico || '•'}</i><b>${esc(tr(x.t))}</b><span>${esc(tr(x.d))}</span></a>`).join('')}</div>`;
+  };
+
   T.kz = function (c, sub, opts = {}) {
     T.css('/assets/mod/mod.css');
     c.innerHTML = '';
     const p = document.createElement('div'); c.appendChild(p);
-    (TOOL[opts.only] || TOOL.mrp)(p);
+    (TOOL[opts.only] || TOOL.mrp)(p, opts);
   };
   T.kzWords = words;
 })(window.TM);
