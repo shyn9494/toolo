@@ -47,7 +47,7 @@ body.hub{display:block}
 .hub main{display:block;min-height:100vh}
 .hub header.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:14px;padding:12px max(16px,calc((100vw - 1240px)/2));background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
 .hub .logo-l{display:flex;align-items:center;gap:8px;font-family:var(--display);font-weight:800;font-size:22px;color:var(--ink);text-decoration:none;flex:none}
-.hub .logo-l i{width:12px;height:12px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 5px var(--sky)}
+.hub .logo-l i{width:30px;height:30px;border-radius:8px;background:url(/icon.svg) center/contain no-repeat;box-shadow:none;flex:none}
 .hub .pnav{display:flex;gap:2px;flex:none}
 .hub .pnav button{border:0;background:transparent;color:var(--ink);font:inherit;font-weight:700;font-size:14.5px;padding:10px 11px;border-radius:10px;cursor:pointer}
 .hub .pnav button:hover,.hub .pnav button.active{background:var(--sky)}
@@ -151,3 +151,8 @@ header.top nav.tn a{font-size:13px;font-weight:600;line-height:1.4;padding:6px 1
 header.top nav.tn .lng a{font-size:12px;font-weight:700;padding:4px 9px}
 @media(max-width:520px){header.top small{display:none}header.top nav.tn a{padding:6px 9px}}
 @media(max-width:620px){.art table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}}
+
+/* единый логотип: знак toolo + надпись — на главной и на всех страницах инструментов */
+header.top > a:first-child{display:inline-flex;align-items:center;gap:9px;text-decoration:none}
+header.top > a:first-child:not(.logo-l)::before{content:"";width:30px;height:30px;flex:none;border-radius:8px;background:url(/icon.svg) center/contain no-repeat}
+.brand .dot{width:26px;height:26px;border-radius:7px;background:url(/icon.svg) center/contain no-repeat;box-shadow:none}

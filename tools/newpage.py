@@ -70,11 +70,11 @@ def make(slug, mod, only, section, section_hash, h1, title, desc, lead, article,
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/seo.css">
 <link rel="stylesheet" href="/assets/mod/mod.css?v={MODV}">
-<link rel="stylesheet" href="/assets/theme.css?v=5">
+<link rel="stylesheet" href="/assets/theme.css?v=6">
 <script type="application/ld+json">
 {json.dumps(ld, ensure_ascii=False)}
 </script>
-<script src="/assets/hit.js?v=3" defer></script>
+<script src="/assets/hit.js?v=4" defer></script>
 </head>
 <body>
 <header class="top"><a href="/">toolo<small>рабочий портал Казахстана</small></a>

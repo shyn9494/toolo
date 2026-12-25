@@ -16,6 +16,11 @@
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', show); else show();
     }
   } catch (e) {}
+  // блок Daiyn Studio после оглавления статьи
+  (function () {
+    var go = function () { if (!document.querySelector('nav.toc')) return; var sc = document.createElement('script'); sc.src = '/assets/promo.js?v=1'; sc.async = true; document.head.appendChild(sc); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
+  })();
   if (navigator.webdriver) return;
   var first = true;
   window.tooloHit = function (path) {
