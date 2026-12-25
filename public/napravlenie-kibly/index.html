@@ -30,8 +30,8 @@
 {"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "toolo", "item": "https://toolo-kz.pages.dev/"}, {"@type": "ListItem", "position": 2, "name": "Ислам", "item": "https://toolo-kz.pages.dev/#islam"}, {"@type": "ListItem", "position": 3, "name": "Направление киблы", "item": "https://toolo-kz.pages.dev/napravlenie-kibly/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Какое направление киблы в Астане?", "acceptedAnswer": {"@type": "Answer", "text": "Около 231,5° от севера по часовой стрелке, то есть на юго-запад, чуть ближе к западу. Расстояние до Каабы — около 4290 км."}}, {"@type": "Question", "name": "В какую сторону молиться в Казахстане?", "acceptedAnswer": {"@type": "Answer", "text": "На юго-запад. Расчётный азимут меняется от примерно 201° в Уральске до примерно 247° в Алматы."}}, {"@type": "Question", "name": "Как определить киблу по телефону?", "acceptedAnswer": {"@type": "Answer", "text": "Нажмите «Включить компас телефона», разрешите доступ к датчику и поворачивайтесь, пока зелёная метка Каабы не окажется под стрелкой наверху."}}, {"@type": "Question", "name": "Почему компас показывает разное направление?", "acceptedAnswer": {"@type": "Answer", "text": "Датчик сбивают металл, магниты и отсутствие калибровки. Отойдите от металлических предметов и откалибруйте телефон движением «восьмёркой»."}}, {"@type": "Question", "name": "Можно ли найти киблу без интернета?", "acceptedAnswer": {"@type": "Answer", "text": "Да: возьмите азимут своего города из таблицы и отложите его по обычному компасу. Около 28 мая в 14:18 и около 16 июля в 14:27 по времени Казахстана солнце указывает прямо на Мекку."}}, {"@type": "Question", "name": "Почему нельзя провести линию до Мекки по карте?", "acceptedAnswer": {"@type": "Answer", "text": "Плоская карта искажает направления. Правильный путь — дуга большого круга, и для Астаны разница достигает почти 12°."}}, {"@type": "Question", "name": "Насколько точным должно быть направление?", "acceptedAnswer": {"@type": "Answer", "text": "По ханафитскому мазхабу тому, кто далеко от Каабы, достаточно встать в её сторону. Небольшая погрешность не делает намаз недействительным."}}]}, {"@type": "Article", "headline": "Направление киблы — компас на Каабу для Казахстана", "datePublished": "2026-12-16", "dateModified": "2026-12-16", "inLanguage": "ru", "author": {"@type": "Organization", "name": "Редакция toolo", "url": "https://toolo-kz.pages.dev/"}, "publisher": {"@type": "Organization", "name": "toolo", "url": "https://toolo-kz.pages.dev/"}, "mainEntityOfPage": "https://toolo-kz.pages.dev/napravlenie-kibly/"}]}
 </script>
 <link rel="stylesheet" href="/assets/theme.css?v=5">
-<script src="/assets/i18n.js?v=6"></script>
-<script src="/assets/hit.js?v=2" defer></script>
+<script src="/assets/i18n.js?v=7"></script>
+<script src="/assets/hit.js?v=3" defer></script>
 </head>
 <body>
 <header class="top"><a href="/">toolo<small>рабочий портал Казахстана</small></a>
@@ -197,12 +197,27 @@ function drawRose(h){
 }
 function enableCompass(){
   const note=document.getElementById('note');
-  const handler=e=>{let h=(e.webkitCompassHeading!=null)?e.webkitCompassHeading:(e.alpha!=null?360-e.alpha:null);if(h!=null)drawRose(h);};
+  // компас телефона: iPhone даёт webkitCompassHeading, Android — абсолютный alpha (отсчёт против часовой от севера)
+  let got=false,sm=null;
+  const scr=()=>((screen.orientation&&screen.orientation.angle)||window.orientation||0);
+  const handler=e=>{
+    let h=null;
+    if(e.webkitCompassHeading!=null&&!isNaN(e.webkitCompassHeading))h=e.webkitCompassHeading;
+    else if(e.alpha!=null&&(e.absolute===true||e.type==='deviceorientationabsolute'))h=360-e.alpha;
+    if(h==null)return;
+    h=(h+scr()+360)%360;
+    // плавность: без рывков и без прыжка через 0°/360°
+    if(sm==null)sm=h;else{let d=((h-sm+540)%360)-180;sm=(sm+d*0.25+360)%360;}
+    if(!got){got=true;note.textContent='Компас включён — держите телефон ровно и поворачивайтесь, пока метка 🕋 не окажется под стрелкой ▼.';}
+    drawRose(sm);
+  };
+  const noSensor=()=>{note.textContent='Датчик компаса не отвечает. На компьютере его нет: круг показывает стороны света, метка 🕋 — направление на Каабу от севера. Откройте страницу на телефоне.';};
+  const listen=ev=>{window.addEventListener(ev,handler,true);note.textContent='Включаем компас…';setTimeout(()=>{if(!got)noSensor();},2500);};
   if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
-    DeviceOrientationEvent.requestPermission().then(s=>{if(s==='granted'){window.addEventListener('deviceorientation',handler,true);note.textContent='Компас включён — поворачивай телефон, следи за меткой 🕋.';}else note.textContent='Доступ к компасу не разрешён.';}).catch(()=>note.textContent='Компас недоступен на этом устройстве.');
-  }else if('ondeviceorientationabsolute' in window){window.addEventListener('deviceorientationabsolute',handler,true);note.textContent='Компас включён — поворачивай телефон.';}
-  else if('ondeviceorientation' in window){window.addEventListener('deviceorientation',handler,true);note.textContent='Компас включён — поворачивай телефон.';}
-  else note.textContent='На этом устройстве нет датчика компаса — направление показано на карте.';
+    DeviceOrientationEvent.requestPermission().then(s=>{if(s==='granted')listen('deviceorientation');else note.textContent='Доступ к компасу не разрешён в настройках браузера.';}).catch(()=>{note.textContent='Доступ к компасу не разрешён в настройках браузера.';});
+  }else if('ondeviceorientationabsolute' in window)listen('deviceorientationabsolute');
+  else if('ondeviceorientation' in window)listen('deviceorientation');
+  else noSensor();
 }
 function destPoint(lat,lon,brng,dkm){const R=6371,b=brng*Math.PI/180,l1=lat*Math.PI/180,o1=lon*Math.PI/180,dr=dkm/R;const l2=Math.asin(Math.sin(l1)*Math.cos(dr)+Math.cos(l1)*Math.sin(dr)*Math.cos(b));const o2=o1+Math.atan2(Math.sin(b)*Math.sin(dr)*Math.cos(l1),Math.cos(dr)-Math.sin(l1)*Math.sin(l2));return [l2*180/Math.PI,o2*180/Math.PI];}
 let M=null;

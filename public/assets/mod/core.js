@@ -113,6 +113,18 @@ window.TM = window.TM || {};
   T.accepts = (f, accept) => accept.split(',').map(s => s.trim().toLowerCase()).some(a =>
     a.startsWith('.') ? f.name.toLowerCase().endsWith(a) : a.endsWith('/*') ? f.type.startsWith(a.slice(0, -1)) : f.type === a);
 
+  // Мини-экран: отдельное окно поверх всех окон и программ (Chrome, Edge, Opera на компьютере).
+  T.pipOk = () => 'documentPictureInPicture' in window && !(navigator.userAgentData && navigator.userAgentData.mobile);
+  T.pip = async (w = 480, h = 300) => {
+    if (!T.pipOk()) return null;
+    const win = await window.documentPictureInPicture.requestWindow({ width: w, height: h });
+    // переносим оформление сайта, чтобы окно выглядело так же
+    document.querySelectorAll('link[rel="stylesheet"], style').forEach(n => win.document.head.appendChild(n.cloneNode(true)));
+    win.document.documentElement.setAttribute('data-theme', document.documentElement.getAttribute('data-theme') || '');
+    win.document.body.style.cssText = 'margin:0;background:var(--bg,#fff);color:var(--ink,#0f2433);font-family:inherit;overflow:auto';
+    return win;
+  };
+  T.pipNote = () => ({ ru: 'Мини-экран работает в Chrome, Edge и Opera на компьютере.', kk: 'Шағын экран компьютердегі Chrome, Edge және Opera браузерлерінде жұмыс істейді.', en: 'The mini screen works in Chrome, Edge and Opera on a computer.' })[window.TOOLO_LANG || 'ru'];
   T.msg = (el, html, type = '') => { el.innerHTML = `<div class="tm-msg ${type}">${html}</div>`; };
   T.progress = (el, text, p) => {
     el.innerHTML = `<div class="tm-msg"><div class="tm-prog-t">${T.esc(text)}</div>${p != null ? `<div class="tm-prog"><i style="width:${Math.max(3, Math.min(100, p))}%"></i></div>` : '<div class="tm-spin"></div>'}</div>`;

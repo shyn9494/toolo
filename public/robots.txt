@@ -1,5 +1,6 @@
 User-agent: *
 Disallow: /statistika/
+Disallow: /admin/
 Allow: /
 
 Sitemap: https://toolo-kz.pages.dev/sitemap.xml

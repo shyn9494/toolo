@@ -31,8 +31,8 @@
   const TOOL = {};
   TOOL.scores = pane => {
     css();
-    const b = box(pane, 'Матчи и результаты', 'Счёт в реальном времени, авторы голов и расписание. Время — по часам вашего устройства.', chips() + `<div class="sp-nav"><button class="tm-btn alt sm" data-prev type="button">←</button><b data-lbl></b><button class="tm-btn alt sm" data-next type="button">→</button></div><div data-out></div><div class="tm-note">Данные: ESPN. Счёт обновляется каждую минуту, пока вкладка открыта.</div>`);
-    let day = null, cal = [], timer = null;
+    const b = box(pane, 'Матчи и результаты', 'Счёт в реальном времени, авторы голов и расписание. Время — по часам вашего устройства.', chips() + `<div class="tm-btns" style="margin:6px 0;align-items:center"><button type="button" class="tm-btn alt sm" data-pip>⧉ Мини-табло</button><span data-pipn style="font-size:13px;color:var(--muted)">Счёт в маленьком окне поверх всех программ, обновляется сам.</span></div><div class="sp-nav"><button class="tm-btn alt sm" data-prev type="button">←</button><b data-lbl></b><button class="tm-btn alt sm" data-next type="button">→</button></div><div data-out></div><div class="tm-note">Данные: ESPN. Счёт обновляется каждую минуту, пока вкладка открыта.</div>`);
+    let day = null, cal = [], timer = null, pw = null;
     const label = () => {
       if (!day) return 'Текущий тур';
       const d = new Date(day.slice(0, 4), +day.slice(4, 6) - 1, day.slice(6, 8));
@@ -58,8 +58,23 @@
         const gl = gh || ga ? `⚽ ${gh ? `<b>${esc(e.home.name)}:</b> ${gh}` : ''}${gh && ga ? ' · ' : ''}${ga ? `<b>${esc(e.away.name)}:</b> ${ga}` : ''}` : '', rd = '';
         return head + `<div class="sp-m"><div class="sp-time">${tm}</div><div><div class="sp-t ${e.home.win ? 'w' : ''}">${logo(e.home.logo)}${esc(e.home.name)}</div><div class="sp-t ${e.away.win ? 'w' : ''}">${logo(e.away.logo)}${esc(e.away.name)}</div></div><div class="sp-s"><div>${sc(e.home)}</div><div>${sc(e.away)}</div></div>${gl || rd ? `<div class="sp-g">${gl}${rd}</div>` : ''}</div>`;
       }).join('');
+      mirror();
       clearTimeout(timer);
-      if (live || !day) timer = setTimeout(() => { if (document.body.contains(b)) load(true); }, 60000);
+      if (live || !day || (pw && !pw.closed)) timer = setTimeout(() => { if (document.body.contains(b)) load(true); }, 60000);
+    };
+    const mirror = () => {
+      if (!pw || pw.closed) return;
+      const name = (LG.find(x => x[0] === league) || [, ''])[1];
+      pw.document.body.innerHTML = `<div style="padding:10px 12px;font-size:14px"><div style="display:flex;justify-content:space-between;gap:8px;font-weight:700;margin-bottom:4px"><span>⚽ ${esc(name)}</span><span style="color:var(--muted);font-weight:400">${new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}</span></div>${g(b, '[data-out]').innerHTML}</div>`;
+    };
+    const pipOpen = async () => {
+      const n = g(b, '[data-pipn]');
+      if (!T.pipOk()) { n.textContent = T.pipNote(); return; }
+      try { pw = await T.pip(380, 460); } catch (er) { n.textContent = 'Браузер не открыл мини-табло: ' + er.message; return; }
+      if (!pw) return;
+      pw.document.title = 'toolo — счёт матчей';
+      pw.addEventListener('pagehide', () => { pw = null; });
+      mirror(); clearTimeout(timer); timer = setTimeout(() => { if (document.body.contains(b)) load(true); }, 60000);
     };
     const step = dir => {
       const cur = day || ymd(new Date());
@@ -69,6 +84,7 @@
       if (!next) { const d = new Date(iso + 'T12:00'); d.setDate(d.getDate() + dir); next = d.toISOString().slice(0, 10); }
       day = next.replace(/-/g, ''); load();
     };
+    g(b, '[data-pip]').onclick = pipOpen;
     g(b, '[data-prev]').onclick = () => step(-1); g(b, '[data-next]').onclick = () => step(1);
     b.addEventListener('click', e => { const c = e.target.closest('[data-l]'); if (!c) return; setLeague(c.dataset.l); T.qa('[data-l]', b).forEach(x => x.classList.toggle('on', x === c)); day = null; cal = []; load(); });
     load();

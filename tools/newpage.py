@@ -12,7 +12,7 @@ import json, html, os, re
 ROOT = '/home/claude/toolo/public/'
 DATE_ISO, DATE_RU = '2026-12-16', '16 декабря 2026'
 SITE = 'https://toolo-kz.pages.dev'
-MODV = '13'
+MODV = '14'
 
 
 def _strip(t):
@@ -74,7 +74,7 @@ def make(slug, mod, only, section, section_hash, h1, title, desc, lead, article,
 <script type="application/ld+json">
 {json.dumps(ld, ensure_ascii=False)}
 </script>
-<script src="/assets/hit.js?v=2" defer></script>
+<script src="/assets/hit.js?v=3" defer></script>
 </head>
 <body>
 <header class="top"><a href="/">toolo<small>рабочий портал Казахстана</small></a>
@@ -97,6 +97,7 @@ def make(slug, mod, only, section, section_hash, h1, title, desc, lead, article,
     {rel}<a href="/#{section_hash}">Весь раздел «{section}»</a><a href="/instrumenty"><b>Все инструменты →</b></a></div>
   <footer>© 2026 toolo. Все права защищены. · <a href="/o-proekte">О проекте</a> · <a href="/politika-konfidencialnosti">Политика конфиденциальности</a> · <a href="/usloviya-ispolzovaniya">Условия использования</a> · Разработка — <a href="https://daiyn-studio.pages.dev/" rel="noopener">Daiyn Studio</a></footer>
 </div>
+<script src="/assets/data/rates.js?v=1"></script>
 <script src="/assets/mod/core.js?v={MODV}"></script>
 <script src="/assets/mod/{mod}.js?v={MODV}"></script>
 <script>TM.{mod}(document.getElementById('app'), null, {json.dumps(o)});</script>

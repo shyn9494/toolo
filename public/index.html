@@ -129,9 +129,9 @@
   .tt-egov{background:color-mix(in srgb,#7c3aed 16%,var(--panel));color:#8b5cf6}.tt-new{background:color-mix(in srgb,#16a34a 16%,var(--panel));color:#16a34a}
 </style>
 <link rel="stylesheet" href="/assets/theme.css?v=5">
-<script src="/assets/i18n.js?v=6"></script>
+<script src="/assets/i18n.js?v=7"></script>
 <script>window.TOOLO_HUB=true</script>
-<script src="/assets/hit.js?v=2"></script>
+<script src="/assets/hit.js?v=3"></script>
 </head>
 <body class="hub">
 <aside id="side">
@@ -154,7 +154,7 @@
   <div class="wrap" id="content"><!-- статичная главная для поисковиков: при загрузке скрипт рисует её заново --><section class="h-hero">
      <div class="l">
        <p class="h-kick">Бесплатно · по правилам 2026 и 2027 годов</p>
-       <h1>Посчитать, проверить, оформить — за минуту</h1>
+       <h1>Посчитать, проверить, составить документ — за минуту</h1>
        <p class="l2">Зарплата и налоги, документы в PDF и Word, проверка компаний по БИН, справочники и курсы — для жителей Казахстана.</p>
        <form class="h-search" onsubmit="event.preventDefault();homeSearch()">
          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
@@ -574,12 +574,13 @@
 
 <script src="/assets/egov.js"></script>
 <script src="/assets/catalog.js"></script>
-<script src="/assets/mod/core.js"></script>
+<script src="/assets/data/rates.js?v=1"></script>
+<script src="/assets/mod/core.js?v=14"></script>
 <script>
 /* ---------- constants (edit here when laws change) ---------- */
 /* МРП и МЗП текущего года: с 01.01.2027 — 4 693 ₸ и 110 000 ₸ (закон о бюджете на 2027–2029 годы) */
-const ZPY={2026:{MRP:4325,MZP:85000,R:0.035,RL:'3,5%'},2027:{MRP:4693,MZP:110000,R:0.045,RL:'4,5%'}};
-const ZP_DEF=Date.now()>=Date.parse('2027-01-01T00:00:00+05:00')?'2027':'2026';
+const ZPY=(()=>{const o={2026:{MRP:4325,MZP:85000,R:0.035,RL:'3,5%'},2027:{MRP:4693,MZP:110000,R:0.045,RL:'4,5%'}},T=window.TOOLO_RATES;if(T&&T.years)for(const y in T.years){const v=T.years[y];o[y]={MRP:v.mrp,MZP:v.mzp,R:v.opvr/100,RL:String(v.opvr).replace('.',',')+'%'};}return o;})();
+const ZP_DEF=(window.TOOLO_RATES&&TOOLO_RATES.cur)?TOOLO_RATES.cur():(Date.now()>=Date.parse('2027-01-01T00:00:00+05:00')?'2027':'2026');
 const MRP = ZPY[ZP_DEF].MRP;
 const MZP = ZPY[ZP_DEF].MZP;
 const NDS = 16;       // % базовая ставка с 01.01.2026 (новый НК, Закон № 214-VIII). Льготные: 5% медикаменты, 10% печать
@@ -648,7 +649,7 @@ function go(id,sub){
   window.scrollTo(0,0);
 }
 /* Разделы-модули: код подгружается только при открытии раздела. */
-const MODV='12';
+const MODV='14';
 async function openMod(name,c,sub){
   c.innerHTML='<div class="box muted">Загрузка раздела…</div>';
   try{ await loadScript('/assets/mod/'+name+'.js?v='+MODV); TM[name](c,sub); }
@@ -673,7 +674,7 @@ function renderHome(c){
   c.innerHTML=`<section class="h-hero">
      <div class="l">
        <p class="h-kick">Бесплатно · по правилам 2026 и 2027 годов</p>
-       <h1>Посчитать, проверить, оформить — за минуту</h1>
+       <h1>Посчитать, проверить, составить документ — за минуту</h1>
        <p class="l2">Зарплата и налоги, документы в PDF и Word, проверка компаний по БИН, справочники и курсы — для жителей Казахстана.</p>
        <form class="h-search" onsubmit="event.preventDefault();homeSearch()">
          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -1146,12 +1147,27 @@ function drawRose(heading){
 }
 function enableCompass(){
   const note=$('#kiblaNote');
-  const handler=e=>{let h=(e.webkitCompassHeading!=null)?e.webkitCompassHeading:(e.alpha!=null?360-e.alpha:null); if(h!=null)drawRose(h);};
+  // компас телефона: iPhone даёт webkitCompassHeading, Android — абсолютный alpha (отсчёт против часовой от севера)
+  let got=false,sm=null;
+  const scr=()=>((screen.orientation&&screen.orientation.angle)||window.orientation||0);
+  const handler=e=>{
+    let h=null;
+    if(e.webkitCompassHeading!=null&&!isNaN(e.webkitCompassHeading))h=e.webkitCompassHeading;
+    else if(e.alpha!=null&&(e.absolute===true||e.type==='deviceorientationabsolute'))h=360-e.alpha;
+    if(h==null)return;
+    h=(h+scr()+360)%360;
+    // плавность: без рывков и без прыжка через 0°/360°
+    if(sm==null)sm=h;else{let d=((h-sm+540)%360)-180;sm=(sm+d*0.25+360)%360;}
+    if(!got){got=true;note.textContent='Компас включён — держите телефон ровно и поворачивайтесь, пока метка 🕋 не окажется под стрелкой ▼.';}
+    drawRose(sm);
+  };
+  const noSensor=()=>{note.textContent='Датчик компаса не отвечает. На компьютере его нет: круг показывает стороны света, метка 🕋 — направление на Каабу от севера. Откройте страницу на телефоне.';};
+  const listen=ev=>{window.addEventListener(ev,handler,true);note.textContent='Включаем компас…';setTimeout(()=>{if(!got)noSensor();},2500);};
   if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
-    DeviceOrientationEvent.requestPermission().then(s=>{if(s==='granted'){window.addEventListener('deviceorientation',handler,true);note.textContent='Компас включён — поворачивай телефон, следи за меткой 🕋.';}else note.textContent='Доступ к компасу не разрешён в настройках браузера.';}).catch(()=>note.textContent='Компас недоступен на этом устройстве.');
-  }else if('ondeviceorientationabsolute' in window){window.addEventListener('deviceorientationabsolute',handler,true);note.textContent='Компас включён — поворачивай телефон.';}
-  else if('ondeviceorientation' in window){window.addEventListener('deviceorientation',handler,true);note.textContent='Компас включён — поворачивай телефон.';}
-  else note.textContent='На этом устройстве нет датчика компаса (обычно он есть на телефоне). Направление показано на карте ниже.';
+    DeviceOrientationEvent.requestPermission().then(s=>{if(s==='granted')listen('deviceorientation');else note.textContent='Доступ к компасу не разрешён в настройках браузера.';}).catch(()=>{note.textContent='Доступ к компасу не разрешён в настройках браузера.';});
+  }else if('ondeviceorientationabsolute' in window)listen('deviceorientationabsolute');
+  else if('ondeviceorientation' in window)listen('deviceorientation');
+  else noSensor();
 }
 function destPoint(lat,lon,brng,dkm){const R=6371,b=brng*Math.PI/180,l1=lat*Math.PI/180,o1=lon*Math.PI/180,dr=dkm/R;const l2=Math.asin(Math.sin(l1)*Math.cos(dr)+Math.cos(l1)*Math.sin(dr)*Math.cos(b));const o2=o1+Math.atan2(Math.sin(b)*Math.sin(dr)*Math.cos(l1),Math.cos(dr)-Math.sin(l1)*Math.sin(l2));return [l2*180/Math.PI,o2*180/Math.PI];}
 let KMAP=null;

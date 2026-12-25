@@ -7,6 +7,16 @@
 /assets/*
   Cache-Control: public, max-age=86400
 
+/assets/data/rates.js
+  ! Cache-Control
+  Cache-Control: no-cache
+
+/admin/*
+  X-Robots-Tag: noindex, nofollow
+  ! Cache-Control
+  Cache-Control: no-store
+  X-Frame-Options: DENY
+
 /statistika/*
   X-Robots-Tag: noindex
 

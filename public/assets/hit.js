@@ -2,6 +2,20 @@
 (function () {
   'use strict';
   if ('serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('/sw.js'); } catch (e) {} }
+  // объявление из админки — только на главных страницах, только текстом
+  try {
+    var R = window.TOOLO_RATES, L = /^\/(kk|en)\//.test(location.pathname) ? location.pathname.slice(1, 3) : 'ru';
+    var txt = R && R.notice && R.notice[L];
+    if (txt && /^\/((kk|en)\/)?$/.test(location.pathname)) {
+      var show = function () {
+        var m = document.querySelector('main'); if (!m || document.getElementById('tl-notice')) return;
+        var n = document.createElement('div'); n.id = 'tl-notice'; n.setAttribute('role', 'status');
+        n.style.cssText = 'max-width:1200px;margin:12px auto 0;padding:10px 16px;border-radius:12px;background:#fff7e0;border:1px solid #e8b23a;color:#3b2f0b;font-weight:600;font-size:14.5px';
+        n.textContent = txt; m.insertBefore(n, m.firstChild);
+      };
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', show); else show();
+    }
+  } catch (e) {}
   if (navigator.webdriver) return;
   var first = true;
   window.tooloHit = function (path) {

@@ -123,16 +123,25 @@
     const b = box(pane, 'ТВ онлайн', 'Смотрите прямо здесь: официальные эфиры и видео телеканалов с их каналов на YouTube. Если эфир сейчас не идёт — показываются свежие выпуски.', `
       <div data-player style="position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#cbd5e1;font-size:14px">Выберите канал ниже</div>
       <div data-now style="margin:10px 0 4px;font-weight:700"></div>
+      <div class="tm-btns" style="margin:6px 0 2px;align-items:center"><button type="button" class="tm-btn alt sm" data-pip>⧉ Мини-экран</button><span data-pipn style="font-size:13px;color:var(--muted)">Видео в маленьком окне поверх всех вкладок и программ — смотрите и работайте.</span></div>
       <div class="tm-chips" data-cat>${TVCAT.map(([id, t]) => `<button type="button" data-k="${id}" class="${id === (opts.cat || 'all') ? 'on' : ''}">${t}</button>`).join('')}</div>
       <div data-list class="tm-links" style="margin-top:12px"></div>
       <div class="tm-note">Видео воспроизводятся плеером YouTube с официальных каналов телеканалов. Некоторые трансляции владелец разрешает смотреть только на YouTube — тогда откройте канал по ссылке.</div>
       <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">Если YouTube заблокирован</summary><p class="tm-note">Откройте эфир на официальном сайте телеканала — он работает без YouTube. Некоторые трансляции доступны только из Казахстана.</p><div class="tm-links">${TVCH.filter(c => c[4]).map(([id, t, d, k, u]) => `<a href="${u}" target="_blank" rel="noopener"><i>LIVE ↗</i><b>${esc(t)}</b><span>${esc(d)}</span></a>`).join('')}</div></details>`);
-    let st = {}, cat = opts.cat || 'all', cur = null;
+    let st = {}, cat = opts.cat || 'all', cur = null, pw = null;
     const play = id => {
       const ch = TVCH.find(x => x[0] === id), s = st[id] || {};
       if (!ch) return; cur = id;
       const src = s.live ? `https://www.youtube-nocookie.com/embed/${s.live}?autoplay=1&rel=0` : s.channel ? `https://www.youtube-nocookie.com/embed/videoseries?list=UU${s.channel.slice(2)}&rel=0` : null;
       const pl = g(b, '[data-player]');
+      if (pw && !pw.closed) {
+        // мини-экран открыт — переключаем канал в нём
+        if (src) { const f = pw.document.querySelector('iframe'); if (f) f.src = src; pw.document.title = ch[1]; }
+        pl.innerHTML = `<div style="text-align:center;padding:20px">▶ ${esc(ch[1])} — в мини-экране<br><button type="button" class="tm-btn sm" data-back style="margin-top:10px">Вернуть сюда</button></div>`;
+        g(b, '[data-now]').innerHTML = `<b>${esc(ch[1])}</b>`;
+        T.qa('[data-ch]', b).forEach(x => x.style.borderColor = x.dataset.ch === id ? 'var(--accent)' : '');
+        return;
+      }
       const site = ch[4] ? `<a href="${ch[4]}" target="_blank" rel="noopener">эфир на сайте канала ↗</a>` : '';
       pl.innerHTML = src ? `<iframe src="${src}" title="${esc(ch[1])}" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>` : ch[4] ? `<div style="text-align:center;padding:20px"><p style="margin:0 0 12px">Этот канал показывает эфир только на своём сайте.</p><a class="tm-btn" href="${ch[4]}" target="_blank" rel="noopener">Смотреть на сайте канала ↗</a></div>` : 'Канал временно недоступен';
       g(b, '[data-now]').innerHTML = `${s.live ? '<span style="color:#dc2626">● Прямой эфир</span>' : s.channel ? '▶ Свежие видео' : '● LIVE'} · <b>${esc(ch[1])}</b> · ${s.channel ? `<a href="https://www.youtube.com/channel/${s.channel}" target="_blank" rel="noopener">канал на YouTube ↗</a>` : ''}${site ? (s.channel ? ' · ' : '') + site : ''}`;
@@ -145,7 +154,23 @@
       g(b, '[data-list]').innerHTML = list.map(([id, t, d]) => { const s = st[id] || {}; return `<a href="#" data-ch="${id}"><i>${s.live ? '<span style="color:#dc2626">● эфир</span>' : s.channel ? 'видео' : 'LIVE ↗'}</i><b>${esc(t)}</b><span>${esc(d)}</span></a>`; }).join('');
       T.qa('[data-ch]', b).forEach(x => x.style.borderColor = x.dataset.ch === cur ? 'var(--accent)' : '');
     };
+    const pipOpen = async () => {
+      const n = g(b, '[data-pipn]');
+      if (!T.pipOk()) { n.textContent = T.pipNote(); return; }
+      const s = st[cur] || {}, src = s.live ? `https://www.youtube-nocookie.com/embed/${s.live}?autoplay=1&rel=0` : s.channel ? `https://www.youtube-nocookie.com/embed/videoseries?list=UU${s.channel.slice(2)}&rel=0` : null;
+      if (!src) { n.textContent = 'Этот канал показывает эфир только на своём сайте — мини-экран для него недоступен.'; return; }
+      try { pw = await T.pip(560, 315); } catch (er) { n.textContent = 'Браузер не открыл мини-экран: ' + er.message; return; }
+      if (!pw) return;
+      const ch = TVCH.find(x => x[0] === cur);
+      pw.document.title = ch ? ch[1] : 'toolo ТВ';
+      pw.document.body.style.background = '#000';
+      pw.document.body.innerHTML = `<iframe src="${src}" style="position:fixed;inset:0;width:100%;height:100%;border:0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+      pw.addEventListener('pagehide', () => { pw = null; if (document.body.contains(b)) play(cur); });
+      play(cur);
+    };
     b.addEventListener('click', e => {
+      if (e.target.closest('[data-pip]')) { pipOpen(); return; }
+      if (e.target.closest('[data-back]')) { if (pw) pw.close(); pw = null; play(cur); return; }
       const c = e.target.closest('[data-ch]'); if (c) { e.preventDefault(); play(c.dataset.ch); return; }
       const k = e.target.closest('[data-k]'); if (k) { cat = k.dataset.k; T.qa('[data-k]', b).forEach(x => x.classList.toggle('on', x === k)); draw(); }
     });

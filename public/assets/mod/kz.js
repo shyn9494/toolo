@@ -29,8 +29,8 @@
       en: { t: 'MCI, minimum wage and other indicators', l: 'Official values under the national budget law. The new ones apply from 1 January 2027.', ind: 'Indicator', mrp: 'MCI (MRP) — monthly calculation index', soc: 'Calculation index for certain benefits', mzp: 'Minimum wage (MZP)', pm: 'Subsistence minimum', minpen: 'Minimum pension', minbase: 'Minimum basic pension', c: 'Convert MCI to tenge', y: 'Year', n: 'Number of MCI', k: 'Or an amount in tenge', r1: '{n} MCI in {y} = <b>{s} ₸</b>', r2: '{s} ₸ = <b>{n} MCI</b> in {y}', pre: 'Common amounts:', p30: 'income tax deduction', fine: 'fine' }
     });
     const rows = ['mrp', 'soc', 'mzp', 'pm', 'minpen', 'minbase'];
-    box(pane, S.t, S.l, `<table class="tm-tbl"><tr><th>${S.ind}</th><th class="r">2027</th><th class="r">2026</th></tr>${rows.map(k => `<tr><td>${S[k]}</td><td class="r"><b>${n0(Y[2027][k])} ₸</b></td><td class="r" style="color:var(--muted)">${n0(Y[2026][k])} ₸</td></tr>`).join('')}</table>`);
-    const b = box(pane, S.c, '', `<div class="tm-row"><div><label class="tm-f">${S.y}</label><select data-y><option>2027</option><option>2026</option></select></div><div><label class="tm-f">${S.n}</label><input data-n inputmode="decimal" value="10"></div><div><label class="tm-f">${S.k}</label><input data-k inputmode="decimal" placeholder="50 000"></div></div>
+    box(pane, S.t, S.l, `<table class="tm-tbl"><tr><th>${S.ind}</th><th class="r">${YLIST[0]}</th><th class="r">${YLIST[1]}</th></tr>${rows.map(k => `<tr><td>${S[k]}</td><td class="r"><b>${n0(Y[YLIST[0]][k])} ₸</b></td><td class="r" style="color:var(--muted)">${n0(Y[YLIST[1]][k])} ₸</td></tr>`).join('')}</table>`);
+    const b = box(pane, S.c, '', `<div class="tm-row"><div><label class="tm-f">${S.y}</label><select data-y>${yOpts()}</select></div><div><label class="tm-f">${S.n}</label><input data-n inputmode="decimal" value="10"></div><div><label class="tm-f">${S.k}</label><input data-k inputmode="decimal" placeholder="50 000"></div></div>
       <div class="tm-btns" style="margin-top:8px"><span style="color:var(--muted);font-size:14px;align-self:center">${S.pre}</span>${[[1, ''], [5, S.fine], [10, S.fine], [30, S.p30], [100, '']].map(([n, t]) => `<button type="button" class="tm-btn alt sm" data-p="${n}">${n} ${t}</button>`).join('')}</div><div data-r></div>`);
     b.style.marginTop = '18px';
     const run = from => {
@@ -235,8 +235,16 @@
   };
   const isWork = d => d.getDay() % 6 !== 0 && !hol(d.getFullYear()).has(ymd(d));
   const IDX = { 2026: { mrp: 4325, mzp: 85000, soc: 4325, opvr: 0.035 }, 2027: { mrp: 4693, mzp: 110000, soc: 4325, opvr: 0.045 } };
-  const YDEF = Date.now() >= Date.parse('2027-01-01T00:00:00+05:00') ? '2027' : '2026';
-  const ySel = lab => `<div><label class="tm-f">${lab}</label><select data-y><option value="2027"${YDEF === '2027' ? ' selected' : ''}>2027</option><option value="2026"${YDEF === '2026' ? ' selected' : ''}>2026</option></select></div>`;
+  // показатели берём из общего файла /assets/data/rates.js (правится через админку); значения выше — запасные
+  const RT = window.TOOLO_RATES;
+  if (RT && RT.years) Object.entries(RT.years).forEach(([y, v]) => {
+    Y[y] = { mrp: v.mrp, mzp: v.mzp, pm: v.pm, minpen: v.minpen, minbase: v.minbase, soc: v.soc };
+    IDX[y] = { mrp: v.mrp, mzp: v.mzp, soc: v.soc, opvr: v.opvr / 100 };
+  });
+  const YDEF = RT && RT.cur ? RT.cur() : (Date.now() >= Date.parse('2027-01-01T00:00:00+05:00') ? '2027' : '2026');
+  const YLIST = RT && RT.list ? RT.list() : ['2027', '2026'];
+  const yOpts = () => YLIST.map(y => `<option value="${y}"${y === YDEF ? ' selected' : ''}>${y}</option>`).join('');
+  const ySel = lab => `<div><label class="tm-f">${lab}</label><select data-y>${yOpts()}</select></div>`;
   const tbl = rows => `<table class="tm-tbl">${rows.map(([a, b, s]) => `<tr><td>${s ? '<b>' + a + '</b>' : a}</td><td class="r">${s ? '<b>' + b + '</b>' : b}</td></tr>`).join('')}</table>`;
   const tg = x => n0(Math.round(x)) + ' ₸';
 
@@ -778,7 +786,7 @@
       kk: { t: 'ЖК-ның өзі үшін жарналары', l: 'ЖК өзі үшін ай сайын не төлейді: МЗЖ, ЖМЗЖ, ӘА және МӘМСҚ жарналары. Ең азы 1 ЕТЖ-дан есептеледі, өз мәлімделген табысыңызды көрсетуге болады.', y: 'Жыл', inc: 'Айлық мәлімделген табыс, ₸', min: 'ең аз (1 ЕТЖ)', p: 'Төлем', base: 'База', rate: 'Мөлшерлеме', m: 'Айына', yr: 'Жылына', tot: 'Барлығы', opv: 'МЗЖ — зейнетақы жарналары', opvr: 'ЖМЗЖ — жұмыс берушінің өз пайдасына', so: 'ӘА — әлеуметтік аударымдар', vosms: 'МӘМСҚ жарналары', knp: 'ТМК', note: 'МЗЖ мен ЖМЗЖ базасы — 1-ден 50 ЕТЖ-ға дейінгі мәлімделген табыс, ӘА базасы — 1-ден 7 ЕТЖ-ға дейін, МӘМСҚ — 1,4 ЕТЖ-ның 5%. Келесі айдың 25-іне дейін төлеу керек.', mzp: 'ЕТЖ' },
       en: { t: 'Sole trader contributions for oneself', l: 'What a sole trader pays for themselves each month: OPV, OPVR, SO and VOSMS. The minimum uses 1 minimum wage; you can enter your own declared income.', y: 'Year', inc: 'Declared monthly income, ₸', min: 'minimum (1 minimum wage)', p: 'Payment', base: 'Base', rate: 'Rate', m: 'Per month', yr: 'Per year', tot: 'Total', opv: 'OPV — pension contributions', opvr: 'OPVR — employer pension contributions for oneself', so: 'SO — social contributions', vosms: 'VOSMS — health insurance', knp: 'KNP', note: 'The OPV and OPVR base is declared income from 1 to 50 minimum wages, the SO base is 1 to 7 minimum wages, VOSMS is 5% of 1.4 minimum wages. Pay by the 25th of the following month.', mzp: 'min. wage' }
     });
-    const b = box(pane, S.t, S.l, `<div class="tm-row"><div><label class="tm-f">${S.y}</label><select data-y><option>2027</option><option>2026</option></select></div><div><label class="tm-f">${S.inc}</label><input data-i inputmode="decimal" placeholder="${S.min}"></div></div><div data-out></div><div class="tm-note">${S.note}</div>`);
+    const b = box(pane, S.t, S.l, `<div class="tm-row"><div><label class="tm-f">${S.y}</label><select data-y>${yOpts()}</select></div><div><label class="tm-f">${S.inc}</label><input data-i inputmode="decimal" placeholder="${S.min}"></div></div><div data-out></div><div class="tm-note">${S.note}</div>`);
     const run = () => {
       const I = IDX[g(b, '[data-y]').value], mzp = I.mzp, inc = val(g(b, '[data-i]')) || mzp;
       const cl = (x, lo, hi) => Math.min(Math.max(x, lo * mzp), hi * mzp);
@@ -800,7 +808,7 @@
     const t0 = new Date(Date.now() + 5 * 3600e3), iso = d => d.toISOString().slice(0, 10), a0 = new Date(t0); a0.setDate(a0.getDate() - 30);
     const b = box(pane, S.t, S.l, `<div class="tm-row"><div><label class="tm-f">${S.k}</label><select data-k><option value="t">${S.tx}</option><option value="c">${S.ct}</option></select></div><div><label class="tm-f">${S.sum}</label><input data-s inputmode="decimal" value="100 000"></div></div>
       <div class="tm-row"><div><label class="tm-f">${S.from}</label><input type="date" data-a value="${iso(a0)}"></div><div><label class="tm-f">${S.to}</label><input type="date" data-b value="${iso(t0)}"></div></div>
-      <div class="tm-row" data-rt><div><label class="tm-f">${S.br}</label><input data-br inputmode="decimal" value="15,75"></div></div>
+      <div class="tm-row" data-rt><div><label class="tm-f">${S.br}</label><input data-br inputmode="decimal" value="${String((window.TOOLO_RATES && window.TOOLO_RATES.baseRate) || 15.75).replace('.', ',')}"></div></div>
       <div class="tm-row" data-rc style="display:none"><div><label class="tm-f">${S.cr}</label><input data-cr inputmode="decimal" value="0,1"></div><div><label class="tm-f">${S.cap}</label><input data-cap inputmode="decimal" value="10"></div></div><div data-out></div><div class="tm-note" data-n></div>`);
     const run = () => {
       const c = g(b, '[data-k]').value === 'c', out = g(b, '[data-out]');

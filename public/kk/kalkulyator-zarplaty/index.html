@@ -47,8 +47,8 @@
 {"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "toolo", "item": "https://toolo-kz.pages.dev/"}, {"@type": "ListItem", "position": 2, "name": "Жалақы калькуляторы", "item": "https://toolo-kz.pages.dev/kk/kalkulyator-zarplaty/"}]}, {"@type": "SoftwareApplication", "name": "toolo жалақы калькуляторы", "applicationCategory": "FinanceApplication", "operatingSystem": "Web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KZT"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "2026 жылы жалақыдан қандай сомалар ұсталады?", "acceptedAnswer": {"@type": "Answer", "text": "МЗЖ 10%, МӘМС жарналары 2% және ЖТС. ЖТС айлықақыдан МЗЖ, МӘМС жарналары және 30 АЕК (129 750 ₸) базалық шегерімі алынғаннан кейінгі сомадан 10% мөлшерлемесімен есептеледі; жылдық табыстың 8 500 АЕК-тен асатын бөлігінен — 15%."}}, {"@type": "Question", "name": "Айлықақы 300 000 теңге болса, қолға қанша тиеді?", "acceptedAnswer": {"@type": "Answer", "text": "250 575 ₸: негізгі жұмыс орнында 30 АЕК базалық шегерімі қолданылғанда МЗЖ 30 000 ₸, МӘМС жарналары 6 000 ₸ және ЖТС 13 425 ₸ құрайды."}}, {"@type": "Question", "name": "Неге шегерім 30 АЕК болды?", "acceptedAnswer": {"@type": "Answer", "text": "2026 жылдан бастап жаңа Салық кодексі ЖТС бойынша базалық шегерімді 14 АЕК-тен 30 АЕК-ке дейін көтерді — бұл айына 129 750 ₸. Ол қызметкердің өтініші бойынша бір жұмыс орнында қолданылады."}}, {"@type": "Question", "name": "ЖТС қандай табыстан 15% болады?", "acceptedAnswer": {"@type": "Answer", "text": "15% мөлшерлемесі жылдық табыстың 8 500 АЕК-тен — 2026 жылы 36 762 500 ₸-ден асатын бөлігіне қолданылады. Осы шекке дейін мөлшерлеме 10%."}}, {"@type": "Question", "name": "Жұмыс беруші айлықақыдан тыс не төлейді?", "acceptedAnswer": {"@type": "Answer", "text": "ЖМЗЖ 3,5%, әлеуметтік аударымдар 5%, МӘМС аударымдары 3% және әлеуметтік салық 6%. 2026 жылдан бастап әлеуметтік салық әлеуметтік аударымдар сомасына азайтылмайды."}}, {"@type": "Question", "name": "Қолға тиетін сомадан айлықақыны қалай есептеуге болады?", "acceptedAnswer": {"@type": "Answer", "text": "150 000-нан 1 700 000 ₸-ге дейінгі айлықақы үшін: айлықақы = (қолға тиетіні − 12 975) ÷ 0,792. Дәлірек нәтиже алу үшін айлықақыны калькуляторда іріктеп табыңыз."}}]}, {"@type": "Article", "headline": "Қазақстандағы жалақы калькуляторы 2026: қолға тиетін сома, ЖТС, МЗЖ және 30 АЕК шегерімі", "datePublished": "2026-12-15", "dateModified": "2026-12-15", "inLanguage": "kk", "author": {"@type": "Organization", "name": "toolo редакциясы", "url": "https://toolo-kz.pages.dev/"}, "publisher": {"@type": "Organization", "name": "toolo", "url": "https://toolo-kz.pages.dev/"}, "mainEntityOfPage": "https://toolo-kz.pages.dev/kk/kalkulyator-zarplaty/"}]}
 </script>
 <link rel="stylesheet" href="/assets/theme.css?v=5">
-<script src="/assets/i18n.js?v=6"></script>
-<script src="/assets/hit.js?v=2" defer></script>
+<script src="/assets/i18n.js?v=7"></script>
+<script src="/assets/hit.js?v=3" defer></script>
 <meta property="og:site_name" content="toolo">
 <meta property="og:locale" content="kk_KZ">
 <meta property="og:description" content="Жалақы калькуляторы 2027 және 2026: айлықақыдан қолға тиетін сома — МЗЖ 10%, МӘМС 2%, 30 АЕК шегерімімен ЖТС, жұмыс беруші шығыстары.">
@@ -186,9 +186,10 @@
     <a href="/kk/instrumenty"><b>Барлық құралдар →</b></a></div>
   <footer>© 2026 toolo. Барлық құқықтар қорғалған. · <a href="/kk/o-proekte">Жоба туралы</a> · <a href="/kk/politika-konfidencialnosti">Құпиялық саясаты</a> · <a href="/kk/usloviya-ispolzovaniya">Пайдалану шарттары</a> · Әзірлеген — <a href="https://daiyn-studio.pages.dev/" rel="noopener">Daiyn Studio</a></footer>
 </div>
+<script src="/assets/data/rates.js?v=1"></script>
 <script>
-const ZPY={2026:{MRP:4325,MZP:85000,R:0.035,RL:'3,5%'},2027:{MRP:4693,MZP:110000,R:0.045,RL:'4,5%'}};
-const ZP_DEF=Date.now()>=Date.parse('2027-01-01T00:00:00+05:00')?'2027':'2026';
+const ZPY=(()=>{const o={2026:{MRP:4325,MZP:85000,R:0.035,RL:'3,5%'},2027:{MRP:4693,MZP:110000,R:0.045,RL:'4,5%'}},T=window.TOOLO_RATES;if(T&&T.years)for(const y in T.years){const v=T.years[y];o[y]={MRP:v.mrp,MZP:v.mzp,R:v.opvr/100,RL:String(v.opvr).replace('.',',')+'%'};}return o;})();
+const ZP_DEF=(window.TOOLO_RATES&&TOOLO_RATES.cur)?TOOLO_RATES.cur():(Date.now()>=Date.parse('2027-01-01T00:00:00+05:00')?'2027':'2026');
 const HIY=8500;
 document.getElementById('yr').value=ZP_DEF;
 function fmt(n){return isFinite(n)?n.toLocaleString('ru-RU',{maximumFractionDigits:2}):'—';}

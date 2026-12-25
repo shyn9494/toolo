@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Админка toolo</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<style>
+:root{--ink:#0f2433;--muted:#5b6b78;--line:#dbe4ea;--bg:#f4f8fb;--card:#fff;--accent:#0e6e9e;--gold:#e8b23a;--ok:#15803d;--bad:#dc2626}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header b{font-size:18px}header span{color:var(--muted);font-size:13px}
+main{max-width:1000px;margin:0 auto;padding:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+h2{font-size:17px;margin:0 0 10px}p.n{color:var(--muted);font-size:13.5px;margin:4px 0 12px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:14px;vertical-align:middle}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+input,textarea{font:inherit;width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:#fbfdfe;min-width:110px}
+input:focus,textarea:focus{outline:2px solid var(--accent);border-color:transparent}
+input.ch{background:#fff7e0;border-color:var(--gold)}
+button{font:inherit;font-weight:700;cursor:pointer;border:0;border-radius:10px;padding:9px 14px;background:var(--accent);color:#fff;min-height:38px}
+button.alt{background:#e6f0f6;color:var(--ink)}button.sm{padding:5px 10px;font-size:13px;min-height:32px}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.row>div{flex:1;min-width:180px}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+.msg{padding:10px 12px;border-radius:10px;margin:10px 0;font-size:14px}.msg.ok{background:#e8f7ee;color:var(--ok)}.msg.bad{background:#fdecec;color:var(--bad)}.msg.info{background:#eef5fa}
+.st{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.st div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13.5px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:#cbd5e1}
+.h li{margin:6px 0;font-size:14px}.h small{color:var(--muted)}
+.diff{font-size:13.5px;background:#fbfdfe;border:1px dashed var(--line);border-radius:10px;padding:8px 12px;margin-top:10px}
+</style>
+</head>
+<body>
+<header><div><b>toolo · админка</b><br><span id="me">Проверяем вход…</span></div><div><a href="/" style="color:var(--accent)">На сайт →</a></div></header>
+<main>
+  <div id="gate"></div>
+  <div id="app" hidden>
+    <section class="card">
+      <h2>Показатели по годам</h2>
+      <p class="n">Калькуляторы сами переключаются на новый год в дату «Действует с». Изменённые поля подсвечиваются. После сохранения сайт обновится примерно через минуту.</p>
+      <div class="tw"><table id="tbl"></table></div>
+      <div class="row" style="margin-top:12px">
+        <div><button class="alt" id="addY" type="button">+ Добавить следующий год</button></div>
+      </div>
+    </section>
+    <section class="card">
+      <h2>Другое</h2>
+      <div class="row">
+        <div><label for="br">Базовая ставка Нацбанка, % (для калькулятора пени)</label><input id="br" inputmode="decimal"></div>
+      </div>
+      <h2 style="margin-top:16px">Объявление на главной</h2>
+      <p class="n">Короткий текст вверху главной страницы, например «С 1 января МРП — 4 693 ₸». Пусто — объявления нет. Только текст, без ссылок и разметки.</p>
+      <div class="row">
+        <div><label for="n_ru">Русский</label><textarea id="n_ru" rows="2" maxlength="300"></textarea></div>
+        <div><label for="n_kk">Қазақша</label><textarea id="n_kk" rows="2" maxlength="300"></textarea></div>
+        <div><label for="n_en">English</label><textarea id="n_en" rows="2" maxlength="300"></textarea></div>
+      </div>
+    </section>
+    <section class="card">
+      <h2>Сохранить</h2>
+      <div class="row">
+        <div style="flex:3"><label for="cm">Что изменили (попадёт в историю)</label><input id="cm" maxlength="120" placeholder="Например: МРП и МЗП на 2028 год"></div>
+        <div style="flex:0 0 auto"><button id="save" type="button">Сохранить на сайт</button></div>
+      </div>
+      <div id="diff"></div>
+      <div id="out"></div>
+    </section>
+    <section class="card">
+      <h2>История правок</h2>
+      <p class="n">Кнопка «Открыть» загружает старую версию в форму — проверьте и нажмите «Сохранить», чтобы вернуть её.</p>
+      <ul class="h" id="hist"><li>Загрузка…</li></ul>
+    </section>
+    <section class="card">
+      <h2>Источники данных</h2>
+      <p class="n">Проверка прямо сейчас: зелёный — отвечает, красный — не отвечает или пусто.</p>
+      <div class="row" style="margin-bottom:10px"><div><button class="alt" id="chk" type="button">Проверить ещё раз</button></div></div>
+      <div class="st" id="st"></div>
+      <p class="n" style="margin-top:12px"><a href="/statistika/" style="color:var(--accent)">Статистика посещений →</a></p>
+    </section>
+  </div>
+</main>
+<script>
+(function () {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const F = [['from', 'Действует с (ГГГГ-ММ-ДД)'], ['mrp', 'МРП, ₸'], ['mzp', 'МЗП, ₸'], ['pm', 'Прожиточный минимум, ₸'], ['minpen', 'Минимальная пенсия, ₸'], ['minbase', 'Минимальная базовая пенсия, ₸'], ['soc', 'МРП для пособий, ₸'], ['opvr', 'ОПВР работодателя, %']];
+  let sha = '', orig = null, data = null;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const say = (el, t, k) => { el.innerHTML = t ? `<div class="msg ${k || 'info'}">${esc(t)}</div>` : ''; };
+  async function api(a, opt) {
+    const r = await fetch('/api/admin?a=' + a, Object.assign({ credentials: 'same-origin', cache: 'no-store' }, opt || {}));
+    const d = await r.json().catch(() => ({ message: 'Ошибка ответа сервера (' + r.status + ').' }));
+    if (!r.ok) { const e = new Error(d.message || ('Ошибка ' + r.status)); e.code = d.error; e.status = r.status; throw e; }
+    return d;
+  }
+  const years = () => Object.keys(data.years).sort().reverse();
+  function draw() {
+    const ys = years();
+    $('#tbl').innerHTML = `<tr><th>Показатель</th>${ys.map(y => `<th>${y}${ys.length > 1 ? ` <button class="alt sm" data-del="${y}" type="button" title="Удалить год">✕</button>` : ''}</th>`).join('')}</tr>` +
+      F.map(([k, t]) => `<tr><td>${t}</td>${ys.map(y => `<td><input data-y="${y}" data-k="${k}" value="${esc(data.years[y][k] ?? '')}" ${k === 'from' ? '' : 'inputmode="decimal"'}></td>`).join('')}</tr>`).join('');
+    $('#br').value = data.baseRate;
+    ['ru', 'kk', 'en'].forEach(l => $('#n_' + l).value = (data.notice && data.notice[l]) || '');
+    mark();
+  }
+  function read() {
+    document.querySelectorAll('#tbl input').forEach(i => { const v = i.value.trim(); data.years[i.dataset.y][i.dataset.k] = i.dataset.k === 'from' ? v : Number(v.replace(/\s/g, '').replace(',', '.')); });
+    data.baseRate = Number($('#br').value.replace(',', '.'));
+    data.notice = { ru: $('#n_ru').value.trim(), kk: $('#n_kk').value.trim(), en: $('#n_en').value.trim() };
+  }
+  function changes() {
+    const ch = [];
+    years().forEach(y => F.forEach(([k, t]) => { const a = orig.years[y] ? orig.years[y][k] : undefined, b = data.years[y][k]; if (String(a) !== String(b)) ch.push(`${y} · ${t}: ${a === undefined ? '—' : a} → ${b}`); }));
+    Object.keys(orig.years).forEach(y => { if (!data.years[y]) ch.push(`${y}: год удалён`); });
+    if (String(orig.baseRate) !== String(data.baseRate)) ch.push(`Базовая ставка: ${orig.baseRate} → ${data.baseRate}`);
+    ['ru', 'kk', 'en'].forEach(l => { if (((orig.notice || {})[l] || '') !== data.notice[l]) ch.push(`Объявление (${l}) изменено`); });
+    return ch;
+  }
+  function mark() {
+    read();
+    document.querySelectorAll('#tbl input').forEach(i => { const o = orig.years[i.dataset.y]; i.classList.toggle('ch', !o || String(o[i.dataset.k]) !== String(data.years[i.dataset.y][i.dataset.k])); });
+    const ch = changes();
+    $('#diff').innerHTML = ch.length ? `<div class="diff"><b>Будет изменено:</b><br>${ch.map(esc).join('<br>')}</div>` : '';
+    $('#save').disabled = !ch.length;
+  }
+  async function load() {
+    const d = await api('rates'); sha = d.sha; orig = JSON.parse(JSON.stringify(d.data)); data = d.data; draw();
+  }
+  async function hist() {
+    try {
+      const d = await api('history');
+      $('#hist').innerHTML = d.list.map((c, i) => `<li><small>${new Date(c.date).toLocaleString('ru-RU')}</small> — ${esc(c.msg)} ${i ? `<button class="alt sm" data-v="${c.sha}" type="button">Открыть</button>` : '<small>(сейчас на сайте)</small>'}</li>`).join('') || '<li>Пока пусто</li>';
+    } catch (e) { $('#hist').innerHTML = `<li>${esc(e.message)}</li>`; }
+  }
+  const SRC = [['Курсы Нацбанка', '/api/data?s=nbk', d => d.rates && d.rates.length], ['Биржа KASE', '/api/data?s=kase', d => d.index || d.fx], ['Золото', '/api/data?s=quotes&list=GC=F', d => d.quotes && d.quotes.length], ['Крипта', '/api/data?s=quotes&list=BTC-USD', d => d.quotes && d.quotes.length], ['Новости', '/api/data?s=news', d => d.list ? d.list.length : d.items ? d.items.length : d.feeds], ['Спорт: новости', '/api/data?s=sportnews', d => d.list && d.list.length], ['Футбол: матчи', '/api/data?s=scores&l=eng.1', d => d.league], ['Футбол: таблица', '/api/data?s=table&l=eng.1', d => d.groups && d.groups.length], ['ТВ-каналы', '/api/data?s=tv', d => d.channels], ['Тренды', '/api/data?s=trends', d => d.list && d.list.length], ['Погода', '/api/data?s=weather&lat=51.13&lon=71.43', d => d.temp != null], ['Самолёты', '/api/data?s=air', d => d.planes && d.planes.length], ['Казпочта', '/api/data?s=post&t=RR123456789KZ', d => d.source], ['egov: юрлица', '/api/egov?ds=gbd_ul&q=940740000911', d => Array.isArray(d) && d.length], ['egov: банкроты', '/api/egov?ds=darmensiz_boryshkerlerdin_tizi3', d => Array.isArray(d) && d.length], ['ОКЭД', '/assets/data/oked-v1.json', d => d.length], ['КАТО', '/assets/data/kato-v1.json', d => d.length]];
+  async function check() {
+    $('#st').innerHTML = SRC.map(([t], i) => `<div id="s${i}"><span class="dot"></span>${esc(t)} <small>…</small></div>`).join('');
+    await Promise.all(SRC.map(async ([t, u, ok], i) => {
+      const t0 = performance.now(); let good = false, note = '';
+      try { const r = await fetch(u, { cache: 'no-store', signal: AbortSignal.timeout(25000) }); const d = await r.json(); good = r.ok && !!ok(d); note = r.ok ? '' : 'HTTP ' + r.status; if (d && d.planes) note = d.planes.length + ' бортов'; } catch (e) { note = e.name === 'TimeoutError' ? 'нет ответа' : 'ошибка'; }
+      const ms = Math.round(performance.now() - t0);
+      $('#s' + i).innerHTML = `<span class="dot" style="background:${good ? 'var(--ok)' : 'var(--bad)'}"></span>${esc(t)} <small>${ms < 1000 ? ms + ' мс' : (ms / 1000).toFixed(1) + ' с'}${note ? ' · ' + esc(note) : ''}</small>`;
+    }));
+  }
+  document.addEventListener('input', e => { if (e.target.closest('#app') && data) mark(); });
+  document.addEventListener('click', async e => {
+    const d = e.target.closest('[data-del]');
+    if (d) { if (confirm('Удалить ' + d.dataset.del + ' год из формы? На сайте он пропадёт только после сохранения.')) { read(); delete data.years[d.dataset.del]; draw(); } return; }
+    const v = e.target.closest('[data-v]');
+    if (v) { try { const r = await api('version&sha=' + v.dataset.v); data = r.data; draw(); say($('#out'), 'Старая версия загружена в форму. Проверьте и нажмите «Сохранить», чтобы вернуть её на сайт.'); scrollTo({ top: 0, behavior: 'smooth' }); } catch (er) { say($('#out'), er.message, 'bad'); } }
+  });
+  $('#addY').onclick = () => {
+    read(); const last = years()[0], n = String(+last + 1);
+    if (data.years[n]) return;
+    data.years[n] = Object.assign({}, data.years[last], { from: n + '-01-01' }); draw();
+    say($('#out'), `Добавлен ${n} год с цифрами ${last} года — замените их на новые из закона о бюджете.`);
+  };
+  $('#save').onclick = async () => {
+    read(); const ch = changes(); if (!ch.length) return;
+    if (!confirm('Сохранить на сайт?\n\n' + ch.join('\n'))) return;
+    $('#save').disabled = true; say($('#out'), 'Сохраняем…');
+    try {
+      const r = await api('save', { method: 'POST', headers: { 'content-type': 'application/json', 'x-toolo-admin': '1' }, body: JSON.stringify({ sha, data, message: $('#cm').value }) });
+      sha = r.sha; orig = JSON.parse(JSON.stringify(r.data)); data = r.data; draw(); $('#cm').value = '';
+      say($('#out'), 'Сохранено. Сайт обновится примерно через минуту.', 'ok'); hist();
+    } catch (er) { say($('#out'), er.message, 'bad'); mark(); }
+  };
+  $('#chk').onclick = check;
+  (async () => {
+    try {
+      const m = await api('me'); $('#me').textContent = 'Вы вошли как ' + m.email;
+      $('#app').hidden = false; await load(); hist(); check();
+    } catch (e) {
+      $('#me').textContent = 'Нет доступа';
+      say($('#gate'), e.code === 'disabled' ? 'Админка ещё не включена: нужно настроить вход через Cloudflare Access и токен GitHub.' : e.message, 'bad');
+    }
+  })();
+})();
+</script>
+</body>
+</html>

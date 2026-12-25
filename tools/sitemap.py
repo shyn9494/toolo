@@ -4,7 +4,7 @@ sys.path.insert(0, '/home/claude/art'); import tr
 P = tr.PUB; S = tr.SITE
 pages = ['']  # главная
 for d in sorted(os.listdir(P)):
-    if d in ('kk', 'en', 'assets', 'statistika') or not os.path.exists(P + d + '/index.html'):
+    if d in ('kk', 'en', 'assets', 'statistika', 'admin') or not os.path.exists(P + d + '/index.html'):
         continue
     if 'noindex' in open(P + d + '/index.html', encoding='utf-8').read()[:3000]:
         continue

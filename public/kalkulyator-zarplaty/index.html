@@ -47,8 +47,8 @@
 {"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "toolo", "item": "https://toolo-kz.pages.dev/"}, {"@type": "ListItem", "position": 2, "name": "Калькулятор зарплаты", "item": "https://toolo-kz.pages.dev/kalkulyator-zarplaty/"}]}, {"@type": "SoftwareApplication", "name": "Калькулятор зарплаты toolo", "applicationCategory": "FinanceApplication", "operatingSystem": "Web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KZT"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Какие удержания из зарплаты в 2026 году?", "acceptedAnswer": {"@type": "Answer", "text": "ОПВ 10%, ВОСМС 2% и ИПН. ИПН считается по ставке 10% с оклада за минусом ОПВ, ВОСМС и базового вычета 30 МРП (129 750 ₸); с годового дохода свыше 8 500 МРП — 15% с суммы превышения."}}, {"@type": "Question", "name": "Сколько на руки при окладе 300 000 тенге?", "acceptedAnswer": {"@type": "Answer", "text": "250 575 ₸: ОПВ 30 000 ₸, ВОСМС 6 000 ₸ и ИПН 13 425 ₸ при базовом вычете 30 МРП на основном месте работы."}}, {"@type": "Question", "name": "Почему вычет стал 30 МРП?", "acceptedAnswer": {"@type": "Answer", "text": "Новый Налоговый кодекс с 2026 года поднял базовый вычет по ИПН с 14 до 30 МРП — это 129 750 ₸ в месяц. Он применяется на одном месте работы по заявлению работника."}}, {"@type": "Question", "name": "С какого дохода ИПН 15%?", "acceptedAnswer": {"@type": "Answer", "text": "Ставка 15% применяется к части годового дохода свыше 8 500 МРП — 36 762 500 ₸ в 2026 году. До этого порога ставка 10%."}}, {"@type": "Question", "name": "Что платит работодатель сверх оклада?", "acceptedAnswer": {"@type": "Answer", "text": "ОПВР 3,5%, социальные отчисления 5%, ООСМС 3% и социальный налог 6%. С 2026 года социальный налог не уменьшается на сумму социальных отчислений."}}, {"@type": "Question", "name": "Как посчитать оклад из суммы на руки?", "acceptedAnswer": {"@type": "Answer", "text": "Для окладов от 150 000 до 1 700 000 ₸: оклад = (на руки − 12 975) ÷ 0,792. Точнее — подобрать оклад в калькуляторе."}}]}, {"@type": "Article", "headline": "Калькулятор зарплаты в Казахстане 2026: расчёт на руки, ИПН, ОПВ и вычет 30 МРП", "datePublished": "2026-12-15", "dateModified": "2026-12-15", "inLanguage": "ru", "author": {"@type": "Organization", "name": "Редакция toolo", "url": "https://toolo-kz.pages.dev/"}, "publisher": {"@type": "Organization", "name": "toolo", "url": "https://toolo-kz.pages.dev/"}, "mainEntityOfPage": "https://toolo-kz.pages.dev/kalkulyator-zarplaty/"}]}
 </script>
 <link rel="stylesheet" href="/assets/theme.css?v=5">
-<script src="/assets/i18n.js?v=6"></script>
-<script src="/assets/hit.js?v=2" defer></script>
+<script src="/assets/i18n.js?v=7"></script>
+<script src="/assets/hit.js?v=3" defer></script>
 <meta property="og:site_name" content="toolo">
 <meta property="og:locale" content="ru_RU">
 <meta property="og:description" content="Калькулятор зарплаты Казахстан 2027 и 2026: из оклада в «на руки» — ОПВ 10%, ВОСМС 2%, ИПН с вычетом 30 МРП и расходы работодателя.">
@@ -186,9 +186,10 @@
     <a href="/instrumenty"><b>Все инструменты →</b></a></div>
   <footer>© 2026 toolo. Все права защищены. · <a href="/o-proekte">О проекте</a> · <a href="/politika-konfidencialnosti">Политика конфиденциальности</a> · <a href="/usloviya-ispolzovaniya">Условия использования</a> · Разработка — <a href="https://daiyn-studio.pages.dev/" rel="noopener">Daiyn Studio</a></footer>
 </div>
+<script src="/assets/data/rates.js?v=1"></script>
 <script>
-const ZPY={2026:{MRP:4325,MZP:85000,R:0.035,RL:'3,5%'},2027:{MRP:4693,MZP:110000,R:0.045,RL:'4,5%'}};
-const ZP_DEF=Date.now()>=Date.parse('2027-01-01T00:00:00+05:00')?'2027':'2026';
+const ZPY=(()=>{const o={2026:{MRP:4325,MZP:85000,R:0.035,RL:'3,5%'},2027:{MRP:4693,MZP:110000,R:0.045,RL:'4,5%'}},T=window.TOOLO_RATES;if(T&&T.years)for(const y in T.years){const v=T.years[y];o[y]={MRP:v.mrp,MZP:v.mzp,R:v.opvr/100,RL:String(v.opvr).replace('.',',')+'%'};}return o;})();
+const ZP_DEF=(window.TOOLO_RATES&&TOOLO_RATES.cur)?TOOLO_RATES.cur():(Date.now()>=Date.parse('2027-01-01T00:00:00+05:00')?'2027':'2026');
 const HIY=8500;
 document.getElementById('yr').value=ZP_DEF;
 function fmt(n){return isFinite(n)?n.toLocaleString('ru-RU',{maximumFractionDigits:2}):'—';}
