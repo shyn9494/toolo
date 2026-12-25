@@ -83,7 +83,8 @@ async function kase() {
   return out;
 }
 
-async function air() {
+async function air(dbg) {
+  const log = [];
   // Самолёты над Казахстаном: OpenSky Network; запасные — adsb.lol, airplanes.live и adsb.fi (опрашиваются вместе).
   try {
     const d = await get('https://opensky-network.org/api/states/all?lamin=40.5&lomin=46.4&lamax=55.5&lomax=87.4', 120, 'json', {}, 5000);
@@ -91,12 +92,13 @@ async function air() {
       source: 'OpenSky Network', time: d.time * 1000,
       planes: d.states.filter(s => s[5] != null && s[6] != null).slice(0, 400).map(s => ({ id: s[0], cs: (s[1] || '').trim(), from: s[2], lon: s[5], lat: s[6], alt: s[7] != null ? Math.round(s[7]) : null, spd: s[9] != null ? Math.round(s[9] * 3.6) : null, hdg: s[10] != null ? Math.round(s[10]) : 0, gnd: s[8] }))
     };
-  } catch (e) { /* пробуем запасной */ }
+  } catch (e) { log.push('opensky: ' + e.message); }
   const pts = [[51.16, 71.47], [43.24, 76.9], [42.3, 69.6], [50.28, 57.2], [47.1, 51.9], [49.95, 82.6], [45.5, 63.5], [53.2, 63.6]];
   const res = await Promise.allSettled(pts.flatMap(([la, lo]) => [get(`https://api.adsb.lol/v2/point/${la}/${lo}/250`, 120, 'json', {}, 6000), get(`https://api.airplanes.live/v2/point/${la}/${lo}/250`, 120, 'json', {}, 6000), get(`https://opendata.adsb.fi/api/v2/lat/${la}/lon/${lo}/dist/250`, 120, 'json', {}, 6000)]));
   const map = new Map();
   res.forEach(r => { const list = r.status === 'fulfilled' && r.value && (r.value.ac || r.value.aircraft); if (list) list.forEach(a => { if (a.lat != null && !map.has(a.hex)) map.set(a.hex, { id: a.hex, cs: (a.flight || '').trim(), from: a.r || '', lon: a.lon, lat: a.lat, alt: typeof a.alt_baro === 'number' ? Math.round(a.alt_baro * 0.3048) : null, spd: a.gs != null ? Math.round(a.gs * 1.852) : null, hdg: Math.round(a.track || 0), gnd: a.alt_baro === 'ground' }); }); });
   const okN = res.filter(r => r.status === 'fulfilled').length;
+  if (dbg) return { log, res: res.map(r => r.status === 'fulfilled' ? 'ok ' + ((r.value.ac || r.value.aircraft || []).length) : String(r.reason && r.reason.message).slice(0, 80)) };
   if (!okN) throw new Error('Данные о самолётах временно недоступны');
   return { source: 'ADS-B (adsb.lol, airplanes.live, adsb.fi)', time: Date.now(), planes: [...map.values()].slice(0, 400) };
 }
@@ -222,7 +224,7 @@ const SOURCES = {
   trends: { ttl: 1800, run: () => trends() },
   quotes: { ttl: 600, run: u => quotes(u.searchParams.get('list')) },
   kase: { ttl: 900, run: () => kase() },
-  air: { ttl: 120, run: () => air() },
+  air: { ttl: 120, run: u => air(u.searchParams.get('debug')) },
   scores: { ttl: 60, run: u => scores(u.searchParams.get('l') || 'eng.1', u.searchParams.get('d')) },
   table: { ttl: 900, run: u => table(u.searchParams.get('l') || 'eng.1') },
   sportnews: { ttl: 900, run: u => sportnews(u.searchParams.get('debug')) },
