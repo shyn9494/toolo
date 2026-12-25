@@ -18,9 +18,11 @@
   } catch (e) {}
   // блок Daiyn Studio после оглавления статьи
   (function () {
-    var go = function () { if (!document.querySelector('nav.toc')) return; var sc = document.createElement('script'); sc.src = '/assets/promo.js?v=1'; sc.async = true; document.head.appendChild(sc); };
+    var go = function () { if (!document.querySelector('nav.toc')) return; var sc = document.createElement('script'); sc.src = '/assets/promo.js?v=2'; sc.async = true; document.head.appendChild(sc); };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
   })();
+  try { if (!/^\/(admin|statistika)(\/|$)/.test(location.pathname)) { var hm = 'open'; try { hm = localStorage.getItem('toolo_nav') || 'open'; } catch (e) {} var H = document.documentElement; if (matchMedia('(min-width: 1180px)').matches) H.classList.add('tn-on'); if (hm === 'mini') H.classList.add('tn-mini'); } } catch (e) {}
+  try { var nv = document.createElement('script'); nv.src = '/assets/nav.js?v=2'; document.head.appendChild(nv); } catch (e) {}
   if (navigator.webdriver) return;
   var first = true;
   window.tooloHit = function (path) {

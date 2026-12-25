@@ -158,3 +158,4 @@ header.top > a:first-child:not(.logo-l)::before{content:"";width:30px;height:30p
 .brand .dot{width:26px;height:26px;border-radius:7px;background:url(/icon.svg) center/contain no-repeat;box-shadow:none}
 
 .tt-sub{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--gc,#b45309);margin:16px 2px 8px}.tt-sub:first-of-type{margin-top:4px}
+html.tn-on body{padding-left:272px}html.tn-on.tn-mini body{padding-left:68px}html.tn-on .hub .burger{display:none}

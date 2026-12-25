@@ -129,9 +129,10 @@
   .tt-egov{background:color-mix(in srgb,#7c3aed 16%,var(--panel));color:#8b5cf6}.tt-new{background:color-mix(in srgb,#16a34a 16%,var(--panel));color:#16a34a}
 </style>
 <link rel="stylesheet" href="/assets/theme.css?v=7">
-<script src="/assets/i18n.js?v=9"></script>
+<link rel="stylesheet" href="/assets/home.css?v=1">
+<script src="/assets/i18n.js?v=10"></script>
 <script>window.TOOLO_HUB=true</script>
-<script src="/assets/hit.js?v=4"></script>
+<script src="/assets/hit.js?v=6"></script>
 </head>
 <body class="hub">
 <aside id="side">
@@ -644,7 +645,7 @@ async function loadScript(src){return new Promise((res,rej)=>{if(document.queryS
 /* ---------- navigation ---------- */
 let CUR='home', LASTHIT=null;
 const PNAV=['calc','docs','checks','ref','finance','sport'];
-function toggleMenu(){ $('#side').classList.toggle('open'); }
+function toggleMenu(){ if(window.tooloNav)return tooloNav.open(); $('#side').classList.toggle('open'); }
 function closeMenu(){ $('#side').classList.remove('open'); }
 function buildNav(){
   const pn=$('#pnav');
@@ -691,76 +692,125 @@ function cycleLang(){ tooloNextLang(); }
 
 /* ---- HOME ---- */
 function renderHome(c){
-  const ic=(bg,stroke,d)=>`<span class="ic" style="background:${bg}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="${stroke}" stroke-width="2" aria-hidden="true">${d}</svg></span>`;
-  c.innerHTML=`<section class="h-hero">
-     <div class="l">
-       <p class="h-kick">Бесплатно · по правилам 2026 и 2027 годов</p>
-       <h1>Посчитать, проверить, составить документ — за минуту</h1>
-       <p class="l2">Зарплата и налоги, документы в PDF и Word, проверка компаний по БИН, справочники и курсы — для жителей Казахстана.</p>
-       <form class="h-search" onsubmit="event.preventDefault();homeSearch()">
-         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-         <input id="homeQ" aria-label="Что нужно сделать" placeholder="Что нужно сделать? Например: зарплата на руки">
-         <button type="submit">Найти</button>
-       </form>
-       <div class="h-chips">
-         <button onclick="location.href='/kalkulyator-zarplaty'">Зарплата на руки</button>
-         <button onclick="go('gov')">Компания по БИН</button>
-         <button onclick="go('text','sum')">Сумма прописью</button>
-         <button onclick="go('docs')">Объединить PDF</button>
-         <button onclick="go('ref','knp')">Коды КНП</button>
-       </div>
-     </div>
-     <div class="h-kpi" aria-live="polite">
-       <h2>Показатели на сегодня</h2>
-       <div class="r"><span>МРП ${ZP_DEF}</span><b>${MRP.toLocaleString('ru-RU')} ₸</b></div>
-       <div class="r"><span>МЗП ${ZP_DEF}</span><b>${MZP.toLocaleString('ru-RU')} ₸</b></div>
-       <div class="r"><span>USD · Нацбанк</span><b id="cUSD">…</b></div>
-       <div class="r"><span>EUR · Нацбанк</span><b id="cEUR">…</b></div>
-       <div class="r"><span>RUB · 100</span><b id="cRUB">…</b></div>
-       <div class="r"><span>Золото, 1 г</span><b id="cGold">…</b></div>
-       <div class="r"><span>Астана сейчас</span><b id="cWeather">…</b></div>
-     </div>
-   </section>
-   <section class="h-sec"><h2>Выберите свою ситуацию</h2>
-     <div class="h-who">
-       <button onclick="go('calc')">${ic('var(--sky)','var(--accent)','<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5h6v2"/>')}<b>Работаю по найму</b><span class="d">Зарплата на руки, ИПН, пенсионные взносы, кредит и ипотека</span></button>
-       <button onclick="go('gov')">${ic('#fdf4d7','#8a6200','<path d="M4 20V9l8-5 8 5v11"/><path d="M9 20v-6h6v6"/>')}<b>Веду ИП или ТОО</b><span class="d">Проверка контрагента по БИН, долги, банкроты, НДС</span></button>
-       <button onclick="go('ref')">${ic('#eaf6ee','#1d7a44','<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>')}<b>Бухгалтеру</b><span class="d">КНП, КБК, ставки налогов, сумма прописью, PDF</span></button>
-       <button onclick="go('travel')">${ic('#f1edfb','#5b3fb0','<path d="M2 16l20-8-6 12-3-5z"/>')}<b>Путешествую</b><span class="d">Безвизовые страны, авиабилеты, отели, курс валют</span></button>
-     </div>
-   </section>
-   <section class="h-sec"><div class="h-sec-h"><h2>Популярное</h2><a href="/instrumenty">Все инструменты →</a></div>
-     <div class="h-pop">
-       <a href="/kalkulyator-zarplaty"><b>Калькулятор зарплаты</b><span>На руки: ОПВ, ВОСМС, ИПН, СН 6%</span></a>
-       <a href="/proverka-kompanii-po-bin"><b>Компания по БИН</b><span>Руководитель, адрес, ОКЭД из реестра egov</span></a>
-       <a href="#text/sum" onclick="event.preventDefault();go('text','sum')"><b>Сумма прописью</b><span>На русском и казахском, тенге и тиын</span></a>
-       <a href="/spravochnik-knp-kbk"><b>Справочник КНП и КБК</b><span>Коды платежей с поиском</span></a>
-       <a href="#docs" onclick="event.preventDefault();go('docs')"><b>PDF-инструменты</b><span>Объединить, сжать, подписать, в Word</span></a>
-       <a href="#finance" onclick="event.preventDefault();go('finance')"><b>Курсы валют</b><span>Нацбанк, KASE, золото, нефть</span></a>
-       <a href="/futbol-rezultaty"><b>Футбол онлайн</b><span>Счёт матчей АПЛ, ЛЧ и других лиг</span></a>
-       <a href="/bezvizovye-strany"><b>Безвизовые страны</b><span>Куда без визы и на сколько дней</span></a>
-     </div>
-   </section>
-   <section class="h-sec home-cat"><div class="h-sec-h"><h2>Все инструменты по разделам</h2><a href="/instrumenty">Открыть каталог →</a></div>
+  const TT=typeof TOOLO_TOOLS!=='undefined'?TOOLO_TOOLS:[], GG=typeof TOOLO_GROUPS!=='undefined'?TOOLO_GROUPS:[];
+  const gc=id=>(GG.find(g=>g.id===id)||{}).color||'#00648a';
+  const DEF_PINS=['/kalkulyator-zarplaty','/schet-na-oplatu-i-akt','/proverka-kompanii-po-bin','/obedinit-pdf','/shablony-dokumentov','/summa-propisyu','/otslezhivanie-posylok'];
+  const SUBT={'/kalkulyator-zarplaty':'ОПВ, ИПН, ВОСМС','/schet-na-oplatu-i-akt':'PDF за минуту','/proverka-kompanii-po-bin':'данные egov','/obedinit-pdf':'в браузере','/shablony-dokumentov':'Word и Excel','/summa-propisyu':'рус и қаз','/otslezhivanie-posylok':'Казпочта, Jana Post'};
+  let pins; try{pins=JSON.parse(localStorage.getItem('toolo_pins')||'null');}catch(e){} if(!Array.isArray(pins))pins=DEF_PINS.slice();
+  const savePins=()=>{try{localStorage.setItem('toolo_pins',JSON.stringify(pins));}catch(e){}};
+  const esc=s=>String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
+  const NEW=[['/shablony-dokumentov','📄','Шаблоны документов','39 заявлений, приказов и договоров в Word и Excel','#b45309'],['/foto-na-dokumenty','🪪','Фото на документы','3×4, виза, США — лист А4 для печати','#00afca'],['/prezentaciya-iz-teksta','📊','Презентация из текста','Напишите план — получите PowerPoint','#9333ea'],['/heic-v-jpg','🔁','HEIC в JPG','Фото с iPhone — в JPG за секунды','#0f766e']];
+  c.innerHTML=`<div class="hbw"><div class="hb">
+   <div class="hb-main">
+    <section class="hb-hero">
+      <svg class="hb-sun" viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="34" fill="#f2b705"/><g stroke="#f2b705" stroke-width="4" stroke-linecap="round" opacity=".8"><line x1="100" y1="44" x2="100" y2="24"/><line x1="100" y1="156" x2="100" y2="176"/><line x1="44" y1="100" x2="24" y2="100"/><line x1="156" y1="100" x2="176" y2="100"/><line x1="60" y1="60" x2="46" y2="46"/><line x1="140" y1="140" x2="154" y2="154"/><line x1="140" y1="60" x2="154" y2="46"/><line x1="60" y1="140" x2="46" y2="154"/></g></svg>
+      <svg class="hb-orn" viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 Q15 10 30 40 T60 40 T90 40 T120 40 T150 40 T180 40 T210 40 T240 40 T270 40 T300 40 T330 40 T360 40 T390 40 T420 40 T450 40 T480 40 T510 40 T540 40 T570 40 T600 40" fill="none" stroke="#fff" stroke-width="3"/></svg>
+      <div>
+        <p class="hb-kick" id="hbKick">&nbsp;</p>
+        <h1>Посчитать, проверить, составить документ — за минуту</h1>
+        <p class="l2">130+ инструментов для Казахстана. Бесплатно, без регистрации, файлы не уходят с устройства.</p>
+        <form class="hb-search" onsubmit="event.preventDefault();homeSearch()" role="search">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="homeQ" aria-label="Что нужно сделать" placeholder="Что нужно сделать? Например: зарплата на руки" autocomplete="off">
+          <button type="submit">Найти</button>
+        </form>
+        <div class="hb-sr" id="hbSR"></div>
+        <div class="hb-chips">
+          <a href="/kalkulyator-zarplaty"><i>💰</i>Зарплата на руки</a><a href="/foto-na-dokumenty"><i>🪪</i>Фото 3×4</a><a href="/shablony-dokumentov?t=otpusk"><i>📄</i>Заявление на отпуск</a><a href="/proverka-kompanii-po-bin"><i>🔎</i>Компания по БИН</a><a href="/obedinit-pdf"><i>🧩</i>Объединить PDF</a>
+        </div>
+      </div>
+    </section>
+    <section class="hb-card hb-pins" id="hbPins"></section>
+    <section class="hb-new"><div class="hb-h"><h2>Новое на toolo</h2><a href="/instrumenty">Все инструменты</a></div>
+      <div class="hb-newg">${NEW.map(n=>`<a class="hb-card" href="${n[0]}" style="--gc:${n[4]}"><i>${n[1]}</i><b>${n[2]}</b><span>${n[3]}</span></a>`).join('')}</div></section>
+    <section class="hb-cats"><div class="hb-h"><h2>Разделы</h2><a href="/instrumenty">Каталог</a></div>
+      <div class="hb-catg">${GG.map(g=>{const n=TT.filter(x=>x.g===g.id).length;return `<a href="/instrumenty#${g.id}" style="--gc:${g.color}"><b>${g.t}</b><span>${g.d.split(/[.:—]/)[0]}</span><i>${g.ico}</i></a>`;}).join('')}</div></section>
+    <section class="h-sec home-cat hb-cat"><div class="h-sec-h"><h2>Все инструменты по разделам</h2><a href="/instrumenty">Открыть каталог →</a></div>
      ${tooloCatalogHTML()}
-   </section>`;
+    </section>
+   </div>
+   <div class="hb-side" role="complementary" aria-label="Сводка на сегодня">
+    <div class="hb-card hb-w"><div class="t">Курсы Нацбанка<small id="hbRD"></small></div><div id="hbRates"><div class="hb-kv"><span>USD</span><b>…</b></div><div class="hb-kv"><span>EUR</span><b>…</b></div><div class="hb-kv"><span>RUB</span><b>…</b></div><div class="hb-kv"><span>CNY</span><b>…</b></div></div><a href="/kurs-valyut-nbk" style="display:block;margin-top:8px;font-size:13px;font-weight:800;color:var(--accent);text-decoration:none">Конвертер и график →</a></div>
+    <div class="hb-card hb-w" style="background:linear-gradient(160deg,color-mix(in srgb,#00afca 10%,var(--panel)),var(--panel))"><div class="t">Астана<a href="/pogoda-kazahstan" style="font-size:12px;font-weight:700;color:var(--muted);text-decoration:none">другой город</a></div>
+      <div class="hb-wx"><span id="hbWI" style="font-size:34px">⛅</span><div class="n" id="hbWT">…</div><div class="d" id="hbWD"></div></div>
+      <div class="hb-nz" id="hbNZ"></div><a href="/vremya-namaza" style="display:block;margin-top:8px;font-size:12.5px;font-weight:700;color:var(--muted);text-decoration:none;text-align:center">Время намаза по городам →</a></div>
+    <div class="hb-foot" id="hbFoot"><div class="t" style="display:flex;justify-content:space-between;font-weight:800;font-size:15px"><span><i style="font-style:normal">⚽</i> Футбол</span><span class="live" id="hbLive"></span></div><div id="hbM" style="font-size:13px;color:#9fb8c5;margin-top:8px">Загрузка…</div><a href="/futbol-rezultaty">Все матчи и ⧉ мини-табло →</a></div>
+    <div class="hb-card hb-w"><div class="t">ТВ онлайн<small>официальные эфиры</small></div><div class="hb-tv"><a href="/tv-onlayn-kazahstan">▶ 24KZ</a><a href="/tv-onlayn-kazahstan">Хабар</a><a href="/tv-onlayn-kazahstan">Qazaqstan</a><a href="/sport-tv-onlayn">Qazsport</a><a href="/tv-onlayn-kazahstan">Все каналы</a></div></div>
+    <div class="hb-card hb-w"><div class="t">Часто ищут</div><ol class="hb-often"><li><a href="/mrp-i-mzp-2027">МРП и МЗП 2027</a></li><li><a href="/proizvodstvennyy-kalendar-2027">Производственный календарь 2027</a></li><li><a href="/vznosy-ip-za-sebya">Взносы ИП за себя</a></li><li><a href="/kalkulyator-nds">Калькулятор НДС 16%</a></li><li><a href="/otslezhivanie-posylok">Отслеживание посылок</a></li></ol></div>
+    <a class="hb-ad" href="https://daiyn-studio.pages.dev/" target="_blank" rel="noopener"><small>Реклама · Daiyn Studio</small><b>Сайт для СТО, мойки или мастера — за день</b><span>Смотреть →</span></a>
+   </div>
+  </div></div>`;
+  // мои инструменты
+  const box=$('#hbPins'); let edit=false, picking=false;
+  const drawPins=()=>{
+    const list=pins.map(u=>TT.find(x=>x.url===u)).filter(Boolean);
+    box.innerHTML=`<div class="hb-h"><h2>Мои инструменты</h2><button type="button" data-ed>${edit?'Готово':'Настроить'}</button></div>
+      <div class="hb-tiles${edit?' hb-edit':''}">${list.map(x=>`<a class="hb-tile" href="${x.url}" style="--gc:${gc(x.g)}"><span class="hb-ico">${x.ico}</span>${esc(x.t)}<small>${esc(SUBT[x.url]||'')}</small><button type="button" class="hb-del" data-del="${x.url}" aria-label="Убрать">✕</button></a>`).join('')}
+      <button type="button" class="hb-tile hb-add" data-add><span style="font-size:22px">＋</span>Закрепить</button></div>
+      ${picking?`<div class="hb-pick"><input id="hbPQ" placeholder="Найдите инструмент, чтобы закрепить" aria-label="Найти инструмент"><div id="hbPL"></div></div>`:''}`;
+    if(picking){const q=$('#hbPQ'),l=$('#hbPL');const f=()=>{const v=q.value.trim().toLowerCase();const r=TT.filter(x=>!pins.includes(x.url)&&(!v||(x.t+' '+x.d+' '+(x.k||'')).toLowerCase().includes(v))).slice(0,8);l.innerHTML=r.map(x=>`<div class="r"><span>${x.ico}</span>${esc(x.t)}<button type="button" data-pin="${x.url}">＋</button></div>`).join('')||'<div class="note">Ничего не нашлось</div>';};q.oninput=f;f();if(matchMedia('(pointer:fine)').matches)q.focus();}
+  };
+  box.onclick=e=>{
+    const d=e.target.closest('[data-del]'); if(d){e.preventDefault();pins=pins.filter(u=>u!==d.dataset.del);savePins();return drawPins();}
+    if(e.target.closest('[data-ed]')){edit=!edit;picking=false;return drawPins();}
+    if(e.target.closest('[data-add]')){picking=!picking;return drawPins();}
+    const p=e.target.closest('[data-pin]'); if(p){pins.push(p.dataset.pin);savePins();const v=$('#hbPQ').value;drawPins();const q=$('#hbPQ');if(q){q.value=v;q.oninput();}return;}
+    if(edit&&e.target.closest('.hb-tile'))e.preventDefault();
+  };
+  drawPins();
+  // подсказки в поиске
+  const qi=$('#homeQ'),sr=$('#hbSR');
+  qi.oninput=()=>{const v=qi.value.trim().toLowerCase(); if(v.length<2){sr.innerHTML='';return;}
+    const r=TT.filter(x=>(x.t+' '+x.d+' '+(x.k||'')).toLowerCase().includes(v)).slice(0,5);
+    sr.innerHTML=r.map(x=>`<a href="${x.url}"><span>${x.ico}</span>${esc(x.t)}<small>→</small></a>`).join('');};
   loadHome();
 }
 function homeSearch(){
   const q=$('#homeQ').value.trim(); if(!q)return;
-  location.href='/instrumenty?q='+encodeURIComponent(q);
+  const first=$('#hbSR a'); if(first){location.href=first.getAttribute('href');return;}
+  location.href=(window.tooloPath?tooloPath('/instrumenty'):'/instrumenty')+'?q='+encodeURIComponent(q);
 }
 async function loadHome(){
-  const set=(id,v)=>{const e=$('#'+id); if(e)e.textContent=v;};
-  const [nbk,gold,w]=await Promise.all([
-    getJSON('/api/data?s=nbk',12000), getJSON('/api/data?s=quotes&list=GC=F',12000),
-    getJSON(`/api/data?s=weather&lat=${ASTANA.lat}&lon=${ASTANA.lon}`,12000)]);
-  const R={}; if(nbk&&nbk.rates) nbk.rates.forEach(r=>R[r.code]=r.rate/(r.quant||1));
-  const t=v=>v.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2})+' ₸';
-  set('cUSD',R.USD?t(R.USD):'—'); set('cEUR',R.EUR?t(R.EUR):'—'); set('cRUB',R.RUB?t(R.RUB*100):'—');
-  const g=gold&&gold.quotes&&gold.quotes[0];
-  set('cGold',g&&R.USD?Math.round(g.price/31.1034768*R.USD).toLocaleString('ru-RU')+' ₸':'—');
-  set('cWeather',w&&isFinite(w.temp)?(w.temp>0?'+':'')+Math.round(w.temp)+' °C':'—');
+  const L=window.TOOLO_LANG||'ru', LOC={ru:'ru-RU',kk:'kk-KZ',en:'en-GB'}[L]||'ru-RU';
+  const set=(id,v)=>{const e=$('#'+id); if(e)e.innerHTML=v;};
+  const now0=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Almaty'}));
+  const MN={ru:['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],kk:['қаңтар','ақпан','наурыз','сәуір','мамыр','маусым','шілде','тамыз','қыркүйек','қазан','қараша','желтоқсан'],en:['January','February','March','April','May','June','July','August','September','October','November','December']}[L];
+  const WDN={ru:['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'],kk:['Жексенбі','Дүйсенбі','Сейсенбі','Сәрсенбі','Бейсенбі','Жұма','Сенбі'],en:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']}[L];
+  set('hbKick',WDN[now0.getDay()]+', '+(L==='en'?MN[now0.getMonth()]+' '+now0.getDate():now0.getDate()+' '+MN[now0.getMonth()]));
+  const WI=c=>c==null?'⛅':c===0?'☀️':c<=2?'🌤️':c===3?'☁️':c<=48?'🌫️':c<=67?'🌧️':c<=77?'🌨️':c<=82?'🌦️':c<=86?'🌨️':'⛈️';
+  const WD={ru:c=>c===0?'Ясно':c<=3?'Облачно':c<=48?'Туман':c<=67?'Дождь':c<=77?'Снег':c<=82?'Ливень':c<=86?'Снегопад':'Гроза',kk:c=>c===0?'Ашық':c<=3?'Бұлтты':c<=48?'Тұман':c<=67?'Жаңбыр':c<=77?'Қар':c<=82?'Нөсер':c<=86?'Қар жауады':'Найзағай',en:c=>c===0?'Clear':c<=3?'Cloudy':c<=48?'Fog':c<=67?'Rain':c<=77?'Snow':c<=82?'Showers':c<=86?'Snowfall':'Storm'}[L];
+  const kick=$('#hbKick');
+  getJSON(`/api/data?s=weather&lat=${ASTANA.lat}&lon=${ASTANA.lon}`,12000).then(w=>{
+    if(!w||!isFinite(w.temp))return set('hbWT','—');
+    const t=(w.temp>0?'+':'')+Math.round(w.temp)+'°';
+    set('hbWI',WI(w.code)); set('hbWT',t); set('hbWD',(w.code!=null?WD(w.code)+'<br>':'')+(isFinite(w.wind)?Math.round(w.wind)+' '+({ru:'м/с',kk:'м/с',en:'m/s'}[L]):''));
+    if(kick)kick.innerHTML+=' · '+({ru:'Астана',kk:'Астана',en:'Astana'}[L])+' '+t;
+  });
+  getJSON('/api/data?s=nbk',12000).then(nbk=>{
+    if(!nbk||!nbk.rates)return;
+    const R={}; nbk.rates.forEach(r=>R[r.code]=r);
+    const fl={USD:'🇺🇸',EUR:'🇪🇺',RUB:'🇷🇺',CNY:'🇨🇳'};
+    const f=v=>v.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2});
+    set('hbRates',['USD','EUR','RUB','CNY'].filter(k=>R[k]).map(k=>{const r=R[k],q=r.quant||1,ch=r.change/q;return `<div class="hb-kv"><span>${fl[k]} ${k}</span><span><b>${f(r.rate/q)} ₸</b> ${ch?`<span class="${ch>0?'hb-up':'hb-dn'}">${ch>0?'▲':'▼'}${f(Math.abs(ch))}</span>`:''}</span></div>`;}).join(''));
+    const d=String(nbk.date||'').match(/(\d{1,2})[.\/ ](\d{1,2}|[A-Za-z]{3})/); if(nbk.date){const dt=new Date(nbk.date); set('hbRD',isNaN(dt)?esc2(nbk.date):dt.toLocaleDateString(LOC,{day:'2-digit',month:'2-digit'}));}
+  });
+  const esc2=s=>String(s).replace(/[<>&"]/g,'');
+  getJSON('https://api.aladhan.com/v1/timings?latitude=51.1605&longitude=71.4704&method=2&school=1&timezonestring=Asia/Almaty',12000).then(d=>{
+    const t=d&&d.data&&d.data.timings; if(!t)return;
+    const N=[['Fajr','Таң'],['Dhuhr','Бесін'],['Asr','Екінті'],['Maghrib','Ақшам'],['Isha','Құптан']];
+    const now=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Almaty'})), mins=now.getHours()*60+now.getMinutes();
+    const nx=N.findIndex(n=>{const [h,m]=String(t[n[0]]).split(':');return +h*60+ +m>mins;});
+    set('hbNZ',N.map((n,i)=>`<div${i===nx?' class="nx"':''}>${n[1]}<b>${String(t[n[0]]).slice(0,5)}</b></div>`).join(''));
+  });
+  const box=$('#hbFoot');
+  const io=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return; io.disconnect();
+    getJSON('/api/data?s=scores&l=eng.1',12000).then(s=>{
+      const ev=(s&&s.events)||[]; if(!ev.length){set('hbM','<div class="m"><span>Сегодня матчей АПЛ нет</span></div>');return;}
+      const live=ev.filter(e=>e.state==='in'), show=(live.length?live:ev).slice(0,3);
+      set('hbLive',live.length?'● LIVE':'');
+      set('hbM',show.map(e=>`<div class="m"><span>${esc2(e.home.name)} — ${esc2(e.away.name)}</span><b>${e.state==='pre'?new Date(e.date).toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Almaty'}):`${e.home.score??''}:${e.away.score??''}`}</b></div>`).join(''));
+    });
+  },{rootMargin:'200px'}); if(box)io.observe(box);
 }
 
 /* ---- CALCULATORS ---- */
