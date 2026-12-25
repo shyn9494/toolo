@@ -156,3 +156,5 @@ header.top nav.tn .lng a{font-size:12px;font-weight:700;padding:4px 9px}
 header.top > a:first-child{display:inline-flex;align-items:center;gap:9px;text-decoration:none}
 header.top > a:first-child:not(.logo-l)::before{content:"";width:30px;height:30px;flex:none;border-radius:8px;background:url(/icon.svg) center/contain no-repeat}
 .brand .dot{width:26px;height:26px;border-radius:7px;background:url(/icon.svg) center/contain no-repeat;box-shadow:none}
+
+.tt-sub{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--gc,#b45309);margin:16px 2px 8px}.tt-sub:first-of-type{margin-top:4px}

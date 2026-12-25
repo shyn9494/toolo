@@ -70,7 +70,7 @@ def make(slug, mod, only, section, section_hash, h1, title, desc, lead, article,
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/seo.css">
 <link rel="stylesheet" href="/assets/mod/mod.css?v={MODV}">
-<link rel="stylesheet" href="/assets/theme.css?v=6">
+<link rel="stylesheet" href="/assets/theme.css?v=7">
 <script type="application/ld+json">
 {json.dumps(ld, ensure_ascii=False)}
 </script>
