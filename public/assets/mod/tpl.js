@@ -13,6 +13,8 @@
     en: { t: 'Document templates', l: 'Pick a template and fill in the fields — the document builds as you type. Download it as Word or Excel. Templates are in Russian and Kazakh, as used in Kazakhstan.', q: 'Search (in Russian): отпуск, договор аренды, табель…', all: 'All', found: 'Templates', none: 'Nothing found. Try another word.', open: 'Fill in', back: '← All templates', fill: 'Fill in the fields', prev: 'Preview', word: 'Download Word', excel: 'Download Excel', print: 'Print or PDF', clear: 'Clear fields', saved: 'Fields are remembered in this browser.', disc: 'Templates are provided for reference and convenience. This is not legal advice: toolo is not responsible for the consequences of using them. Before signing, check the text against your situation and current rules, and see a lawyer or notary for complex deals.', load: 'Loading templates…', ex: 'Excel', wd: 'Word' }
   });
   const CATS = { hr: { ru: 'Кадры', kk: 'Кадрлар', en: 'HR' }, buh: { ru: 'Бухгалтерия и ИП', kk: 'Бухгалтерия және ЖК', en: 'Accounting' }, dog: { ru: 'Договоры', kk: 'Шарттар', en: 'Contracts' }, life: { ru: 'Личные', kk: 'Жеке', en: 'Personal' }, office: { ru: 'Офис', kk: 'Кеңсе', en: 'Office' }, kk: { ru: 'На казахском', kk: 'Қазақша', en: 'In Kazakh' } };
+  const PAIR = { priem: 'kk-priem', uvol: 'kk-uvol', otpusk: 'kk-otpusk', obyasn: 'kk-obyasn', sluzh: 'kk-sluzh', 'dover-prost': 'kk-dover' };
+  const RU_OF = Object.fromEntries(Object.entries(PAIR).map(([a, b]) => [b, a]));
   let DATA = null;
   const load = () => DATA ? Promise.resolve(DATA) : fetch('/assets/data/templates-v1.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(d => (DATA = d));
   const vals = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } };
@@ -81,27 +83,30 @@
 
   // ---------- экраны ----------
   function list(pane, d, st) {
-    const cats = d.cats.map(c => c[0]);
+    const cats = d.cats.map(c => c[0]).filter(c => c !== 'kk');
     pane.innerHTML = `<div class="tm-box"><div class="tm-msg" style="font-size:13.5px;margin-top:0">⚖️ ${C.disc}</div>
       <label class="tm-f" for="tpl-q" style="margin-top:12px">${C.q.split(':')[0]}</label><input id="tpl-q" data-q placeholder="${esc(C.q)}" value="${esc(st.q || '')}" autocomplete="off">
       <div class="tm-chips" data-c style="margin-top:10px">${['all'].concat(cats).map(c => `<button type="button" data-cat="${c}" class="${(st.cat || 'all') === c ? 'on' : ''}">${c === 'all' ? C.all : esc(pick(CATS[c] || { ru: c }))}</button>`).join('')}</div>
       <div data-l style="margin-top:12px"></div></div>`;
     const draw = () => {
       const q = norm(st.q).split(/\s+/).filter(Boolean);
-      const items = d.list.filter(tp => (!st.cat || st.cat === 'all' || tp.cat === st.cat) && q.every(w => norm(tp.t + ' ' + tp.d + ' ' + tp.tags + ' ' + (CATS[tp.cat] ? CATS[tp.cat].ru : '')).includes(w)));
+      const items = d.list.filter(tp => !RU_OF[tp.id] && (!st.cat || st.cat === 'all' || tp.cat === st.cat) && q.every(w => norm(tp.t + ' ' + tp.d + ' ' + tp.tags + ' ' + (PAIR[tp.id] ? (d.list.find(x => x.id === PAIR[tp.id]) || {}).t + ' ' : '') + (CATS[tp.cat] ? CATS[tp.cat].ru : '')).includes(w)));
       g(pane, '[data-l]').innerHTML = items.length ? `<div class="tm-note" style="margin:0 0 8px">${C.found}: ${items.length}</div><div class="tm-links" data-notr>${items.map(tp => `<a href="#" data-id="${tp.id}"><i>${tp.kind === 'xlsx' ? C.ex : C.wd}</i><b>${esc(tp.t)}</b><span>${esc(tp.d)}</span></a>`).join('')}</div>` : `<div class="tm-msg">${C.none}</div>`;
     };
     let tm; g(pane, '[data-q]').addEventListener('input', e => { st.q = e.target.value; clearTimeout(tm); tm = setTimeout(draw, 150); });
     pane.onclick = e => {
       const c = e.target.closest('[data-cat]'); if (c) { st.cat = c.dataset.cat; T.qa('[data-cat]', pane).forEach(x => x.classList.toggle('on', x === c)); draw(); return; }
-      const a = e.target.closest('[data-id]'); if (a) { e.preventDefault(); st.open = a.dataset.id; edit(pane, d, st); try { history.replaceState(null, '', '?t=' + st.open); } catch (er) {} pane.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      const a = e.target.closest('[data-id]'); if (a) { e.preventDefault(); st.open = a.dataset.id; st.picked = false; edit(pane, d, st); try { history.replaceState(null, '', '?t=' + st.open); } catch (er) {} pane.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     };
     draw();
   }
   function edit(pane, d, st) {
+    if (LG() === 'kk' && PAIR[st.open] && !st.picked) { st.open = PAIR[st.open]; }
+    st.picked = true;
     const tp = d.list.find(x => x.id === st.open); if (!tp) { st.open = null; return list(pane, d, st); }
     const v = vals();
     pane.innerHTML = `<div class="tm-box"><div class="tm-btns" style="margin-top:0"><button type="button" class="tm-btn alt sm" data-back>${C.back}</button></div>
+      ${(PAIR[tp.id] || RU_OF[tp.id]) ? `<div class="tm-chips" data-lng style="margin-top:12px"><span style="font-size:13px;font-weight:700;color:var(--muted);align-self:center;margin-right:4px">${{ ru: 'Язык документа', kk: 'Құжат тілі', en: 'Document language' }[LG()] || 'Язык документа'}:</span><button type="button" data-to="${RU_OF[tp.id] || tp.id}" class="${RU_OF[tp.id] ? '' : 'on'}">Русский</button><button type="button" data-to="${PAIR[tp.id] || tp.id}" class="${RU_OF[tp.id] ? 'on' : ''}">Қазақша</button></div>` : ''}
       <h3 style="margin-top:10px" data-notr>${esc(tp.t)}</h3><p class="tm-lead" data-notr>${esc(tp.d)}</p>
       <div class="tm-row" style="align-items:flex-start;flex-wrap:wrap">
         <div style="flex:1 1 280px;min-width:0"><div class="tm-f" style="font-weight:700;color:var(--ink)">${C.fill}</div>
@@ -117,6 +122,7 @@
     const draw = () => { const o = cur(); g(pane, '[data-pv]').innerHTML = tp.kind === 'xlsx' ? previewXls(tp, o) : previewDoc(tp, o); };
     pane.oninput = e => { if (e.target.dataset.k) { const all = vals(); all[e.target.dataset.k] = e.target.value; keep(all); draw(); } };
     pane.onclick = async e => {
+      const lt = e.target.closest('[data-to]'); if (lt && lt.dataset.to !== tp.id) { st.open = lt.dataset.to; try { history.replaceState(null, '', '?t=' + st.open); } catch (er) {} return edit(pane, d, st); }
       if (e.target.closest('[data-back]')) { st.open = null; try { history.replaceState(null, '', location.pathname); } catch (er) {} return list(pane, d, st); }
       const out = g(pane, '[data-out]');
       try {
