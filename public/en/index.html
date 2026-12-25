@@ -128,10 +128,10 @@
   .tt-egov{background:color-mix(in srgb,#7c3aed 16%,var(--panel));color:#8b5cf6}.tt-new{background:color-mix(in srgb,#16a34a 16%,var(--panel));color:#16a34a}
 </style>
 <link rel="stylesheet" href="/assets/theme.css?v=7">
-<link rel="stylesheet" href="/assets/home.css?v=1">
+<link rel="stylesheet" href="/assets/home.css?v=3">
 <script src="/assets/i18n.js?v=11"></script>
 <script>window.TOOLO_HUB=true</script>
-<script src="/assets/hit.js?v=7"></script>
+<script src="/assets/hit.js?v=8"></script>
 </head>
 <body class="hub">
 <aside id="side">
@@ -430,6 +430,7 @@ function renderHome(c){
     <section class="hb-card hb-pins" id="hbPins"></section>
     <section class="hb-new"><div class="hb-h"><h2>Новое на toolo</h2><a href="/instrumenty">Все инструменты</a></div>
       <div class="hb-newg">${NEW.map(n=>`<a class="hb-card" href="${n[0]}" style="--gc:${n[4]}"><i>${n[1]}</i><b>${n[2]}</b><span>${n[3]}</span></a>`).join('')}</div></section>
+    <div id="tl-promo-slot" class="hb-promo"></div>
     <section class="hb-cats"><div class="hb-h"><h2>Разделы</h2><a href="/instrumenty">Каталог</a></div>
       <div class="hb-catg">${GG.map(g=>{const n=TT.filter(x=>x.g===g.id).length;return `<a href="/instrumenty#${g.id}" style="--gc:${g.color}"><b>${g.t}</b><span>${g.d.split(/[.:—]/)[0]}</span><i>${g.ico}</i></a>`;}).join('')}</div></section>
    </div>
@@ -441,7 +442,6 @@ function renderHome(c){
     <div class="hb-foot" id="hbFoot"><div class="t" style="display:flex;justify-content:space-between;font-weight:800;font-size:15px"><span><i style="font-style:normal">⚽</i> Футбол</span><span class="live" id="hbLive"></span></div><div id="hbM" style="font-size:13px;color:#9fb8c5;margin-top:8px">Загрузка…</div><a href="/futbol-rezultaty">Все матчи и ⧉ мини-табло →</a></div>
     <div class="hb-card hb-w"><div class="t">ТВ онлайн<small>официальные эфиры</small></div><div class="hb-tv"><a href="/tv-onlayn-kazahstan">▶ 24KZ</a><a href="/tv-onlayn-kazahstan">Хабар</a><a href="/tv-onlayn-kazahstan">Qazaqstan</a><a href="/sport-tv-onlayn">Qazsport</a><a href="/tv-onlayn-kazahstan">Все каналы</a></div></div>
     <div class="hb-card hb-w"><div class="t">Часто ищут</div><ol class="hb-often"><li><a href="/mrp-i-mzp-2027">МРП и МЗП 2027</a></li><li><a href="/proizvodstvennyy-kalendar-2027">Производственный календарь 2027</a></li><li><a href="/vznosy-ip-za-sebya">Взносы ИП за себя</a></li><li><a href="/kalkulyator-nds">Калькулятор НДС 16%</a></li><li><a href="/otslezhivanie-posylok">Отслеживание посылок</a></li></ol></div>
-    <a class="hb-ad" href="https://daiyn-studio.pages.dev/" target="_blank" rel="noopener"><small>Реклама · Daiyn Studio</small><b>Сайт для СТО, мойки или мастера — за день</b><span>Смотреть →</span></a>
    </div>
   </div></div>`;
   // мои инструменты
@@ -467,6 +467,7 @@ function renderHome(c){
   qi.oninput=()=>{const v=qi.value.trim().toLowerCase(); if(v.length<2){sr.innerHTML='';return;}
     const r=TT.filter(x=>(x.t+' '+x.d+' '+(x.k||'')).toLowerCase().includes(v)).slice(0,5);
     sr.innerHTML=r.map(x=>`<a href="${x.url}"><span>${x.ico}</span>${esc(x.t)}<small>→</small></a>`).join('');};
+  if(window.tooloPromo)tooloPromo();
   loadHome();
 }
 function homeSearch(){

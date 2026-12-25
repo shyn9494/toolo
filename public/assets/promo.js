@@ -3,9 +3,9 @@
    Список дизайнов берётся с сайта студии (designs.js), при сбое — короткий запасной список. */
 (function () {
   'use strict';
-  if (document.getElementById('tl-promo')) return;
-  var toc = document.querySelector('nav.toc');
-  if (!toc) return;
+  function mount() {
+  var toc = document.querySelector('nav.toc'), slot = document.getElementById('tl-promo-slot');
+  if (document.getElementById('tl-promo') || (!toc && !slot)) return;
   var L = /^\/(kk|en)\//.test(location.pathname) ? location.pathname.slice(1, 3) : 'ru';
   var ORIGIN = 'https://daiyn-studio.pages.dev';
   var T = {
@@ -52,12 +52,12 @@
     '#tl-promo .dp-all{display:inline-block;margin-top:8px;font-size:13px;font-weight:800;color:#fff;text-decoration:none;box-shadow:inset 0 -2px var(--h)}' +
     '@media (max-width:760px){#tl-promo .dp{grid-template-columns:1fr;gap:10px;padding:14px}#tl-promo h3{font-size:18px}#tl-promo p{display:none}#tl-promo .dp-ks{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:6px}#tl-promo .dp-ks button{white-space:nowrap}#tl-promo .dp-ds img{height:44px}#tl-promo .dp-ds{grid-auto-flow:column;grid-auto-columns:46%;overflow-x:auto;border:0;gap:8px;scrollbar-width:none}#tl-promo .dp-ds button{border:0;flex-direction:column;align-items:flex-start;gap:4px}#tl-promo .dp-ds img{width:100%;height:56px}}' +
     '@media (prefers-reduced-motion:reduce){#tl-promo *{animation:none!important;transition:none!important}}';
-  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
-  var box = document.createElement('aside'); box.id = 'tl-promo'; box.setAttribute('aria-label', 'Daiyn Studio'); box.setAttribute('data-notr', '');
+  if (!document.getElementById('tl-promo-css')) { var st = document.createElement('style'); st.id = 'tl-promo-css'; st.textContent = css; document.head.appendChild(st); }
+  var box = document.createElement('div'); box.id = 'tl-promo'; box.setAttribute('role', 'complementary'); box.setAttribute('aria-label', 'Daiyn Studio'); box.setAttribute('data-notr', '');
   box.innerHTML = '<div class="dp"><div><span class="dp-ad">' + T.ad + ' · Daiyn Studio</span><span class="dp-logo">Daiyn Studio</span><h3>' + T.h + '</h3><p>' + T.p + '</p><div class="dp-ks" role="group"></div></div>' +
     '<div class="dp-box"><a class="dp-sc" target="_blank" rel="noopener"><span class="dp-tp">' + T.tap + '</span></a></div>' +
     '<div><div class="dp-ds"></div><a class="dp-all" href="' + ORIGIN + '/" target="_blank" rel="noopener">' + T.all + '</a></div></div>';
-  toc.parentNode.insertBefore(box, toc.nextSibling);
+  if (slot) slot.appendChild(box); else toc.parentNode.insertBefore(box, toc.nextSibling);
 
   var D = [], kind = 'master', cur = null, timer = null, touched = false;
   var ks = box.querySelector('.dp-ks'), ds = box.querySelector('.dp-ds'), sc = box.querySelector('.dp-sc');
@@ -101,4 +101,7 @@
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); load(); } }, { rootMargin: '300px' }); io.observe(box);
   } else load();
+  }
+  window.tooloPromo = mount;
+  mount();
 })();

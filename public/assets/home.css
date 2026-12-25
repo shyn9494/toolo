@@ -57,7 +57,7 @@
 .hb-pick .r button{margin-left:auto;border:0;border-radius:10px;background:var(--accent);color:#fff;font-weight:800;padding:6px 12px;cursor:pointer;font-family:inherit}
 
 /* новинки */
-.hb-newg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.hb-newg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
 .hb-newg a{display:block;padding:16px;color:var(--ink);text-decoration:none;border-top:4px solid var(--gc)}
 .hb-newg a b{display:block;margin-top:8px;font-size:15px}.hb-newg a span{font-size:13px;color:var(--muted)}
 .hb-newg a i{font-style:normal;font-size:26px}
@@ -98,3 +98,4 @@ html.tn-on .hb-cats{display:none}
 .hb-cat{margin-top:6px}
 @container (max-width:520px){.hb .hb-hero{padding:22px 18px 18px;border-radius:20px}.hb-sun{width:150px;height:150px;right:-40px;top:-50px}.hb-search button{padding:11px 13px}.hb-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .hb-chips a i{font-style:normal;margin-right:5px}
+.hb-promo{order:3}.hb-promo:empty{display:none}.hb-promo #tl-promo{margin:0}
