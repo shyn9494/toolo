@@ -158,7 +158,7 @@ def links():
             s = re.sub(r'<span class="lng">.*?</span></span>|<span class="lng">(?:<a [^>]*>[^<]*</a>)+</span>', '', s)
             s = s.replace('</nav></header>', switcher(slug, l) + '</nav></header>', 1)
             if '/assets/i18n.js' not in s:  # версия в ссылке: ?v=2
-                s = s.replace('<script src="/assets/hit.js?v=7"', '<script src="/assets/i18n.js?v=11"></script>\n<script src="/assets/hit.js?v=7"', 1)
+                s = s.replace('<script src="/assets/hit.js?v=8"', '<script src="/assets/i18n.js?v=11"></script>\n<script src="/assets/hit.js?v=8"', 1)
             open(p, 'w', encoding='utf-8').write(s)
         done.append(slug)
     return done
