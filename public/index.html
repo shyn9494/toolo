@@ -130,9 +130,9 @@
 </style>
 <link rel="stylesheet" href="/assets/theme.css?v=7">
 <link rel="stylesheet" href="/assets/home.css?v=1">
-<script src="/assets/i18n.js?v=10"></script>
+<script src="/assets/i18n.js?v=11"></script>
 <script>window.TOOLO_HUB=true</script>
-<script src="/assets/hit.js?v=6"></script>
+<script src="/assets/hit.js?v=7"></script>
 </head>
 <body class="hub">
 <aside id="side">
@@ -564,6 +564,17 @@
     <span class="tt-go">→</span></a><a class="tt-card" href="/generator-prezentaciy-ii" data-k="презентации ии powerpoint из темы или текста — скачать .pptx. презентация pptx powerpoint слайды">
     <span class="tt-ico">🖥️</span>
     <span class="tt-body"><span class="tt-t">Презентации ИИ</span><span class="tt-d">PowerPoint из темы или текста — скачать .pptx.</span></span>
+    <span class="tt-go">→</span></a></div></section><section class="tt-group" id="fun" style="--gc:#e11d48">
+      <div class="tt-head"><span class="tt-gico">🎮</span><div><h2>Игры <span class="tt-count">3</span></h2><p>Змейка, 2048 и другие мини-игры в браузере — без установки.</p></div></div>
+      <div class="tt-grid"><a class="tt-card" href="/igry" data-k="все игры мини-игры в браузере: змейка, 2048, скоро косынка, сапёр и «батыр». игры онлайн бесплатно мини игры ойындар games">
+    <span class="tt-ico">🎮</span>
+    <span class="tt-body"><span class="tt-t">Все игры</span><span class="tt-d">Мини-игры в браузере: змейка, 2048, скоро косынка, сапёр и «Батыр».</span></span>
+    <span class="tt-go">→</span></a><a class="tt-card" href="/igra-zmeyka" data-k="змейка классическая змейка: яблоки, бонусы и рекорд. змейка игра snake жылан">
+    <span class="tt-ico">🐍</span>
+    <span class="tt-body"><span class="tt-t">Змейка</span><span class="tt-d">Классическая змейка: яблоки, бонусы и рекорд.</span></span>
+    <span class="tt-go">→</span></a><a class="tt-card" href="/igra-2048" data-k="2048 складывайте плитки до 2048, с отменой хода. 2048 игра головоломка плитки">
+    <span class="tt-ico">🔢</span>
+    <span class="tt-body"><span class="tt-t">2048</span><span class="tt-d">Складывайте плитки до 2048, с отменой хода.</span></span>
     <span class="tt-go">→</span></a></div></section><section class="tt-group" id="travel" style="--gc:#0891b2">
       <div class="tt-head"><span class="tt-gico">✈️</span><div><h2>Путешествия и спорт <span class="tt-count">8</span></h2><p>Билеты, отели, безвизовые страны, футбол и спорт-ТВ.</p></div></div>
       <div class="tt-grid"><a class="tt-card" href="/bezvizovye-strany" data-k="безвизовые страны куда без визы, на сколько дней и что оформить заранее. безвиз виза путешествия страны паспорт">
@@ -725,9 +736,6 @@ function renderHome(c){
       <div class="hb-newg">${NEW.map(n=>`<a class="hb-card" href="${n[0]}" style="--gc:${n[4]}"><i>${n[1]}</i><b>${n[2]}</b><span>${n[3]}</span></a>`).join('')}</div></section>
     <section class="hb-cats"><div class="hb-h"><h2>Разделы</h2><a href="/instrumenty">Каталог</a></div>
       <div class="hb-catg">${GG.map(g=>{const n=TT.filter(x=>x.g===g.id).length;return `<a href="/instrumenty#${g.id}" style="--gc:${g.color}"><b>${g.t}</b><span>${g.d.split(/[.:—]/)[0]}</span><i>${g.ico}</i></a>`;}).join('')}</div></section>
-    <section class="h-sec home-cat hb-cat"><div class="h-sec-h"><h2>Все инструменты по разделам</h2><a href="/instrumenty">Открыть каталог →</a></div>
-     ${tooloCatalogHTML()}
-    </section>
    </div>
    <div class="hb-side" role="complementary" aria-label="Сводка на сегодня">
     <div class="hb-card hb-w"><div class="t">Курсы Нацбанка<small id="hbRD"></small></div><div id="hbRates"><div class="hb-kv"><span>USD</span><b>…</b></div><div class="hb-kv"><span>EUR</span><b>…</b></div><div class="hb-kv"><span>RUB</span><b>…</b></div><div class="hb-kv"><span>CNY</span><b>…</b></div></div><a href="/kurs-valyut-nbk" style="display:block;margin-top:8px;font-size:13px;font-weight:800;color:var(--accent);text-decoration:none">Конвертер и график →</a></div>
