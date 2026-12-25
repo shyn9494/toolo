@@ -2,7 +2,18 @@
 (function (T) {
   'use strict';
   const esc = T.esc;
-  const LG = [['eng.1', 'АПЛ'], ['uefa.champions', 'Лига чемпионов'], ['uefa.europa', 'Лига Европы'], ['esp.1', 'Ла Лига'], ['ita.1', 'Серия А'], ['ger.1', 'Бундеслига'], ['fra.1', 'Лига 1'], ['uefa.europa.conf', 'Лига конференций']];
+  // турниры по странам; первая кнопка страны открывает её главную лигу
+  const GR = [
+    ['eng', 'Англия', [['eng.1', 'АПЛ'], ['eng.2', 'Чемпионшип'], ['eng.3', 'Лига 1'], ['eng.fa', 'Кубок Англии'], ['eng.league_cup', 'Кубок Лиги']]],
+    ['esp', 'Испания', [['esp.1', 'Ла Лига'], ['esp.2', 'Сегунда'], ['esp.copa_del_rey', 'Кубок Короля'], ['esp.super_cup', 'Суперкубок']]],
+    ['ger', 'Германия', [['ger.1', 'Бундеслига'], ['ger.2', 'Бундеслига 2'], ['ger.dfb_pokal', 'Кубок Германии']]],
+    ['ita', 'Италия', [['ita.1', 'Серия А'], ['ita.2', 'Серия B'], ['ita.coppa_italia', 'Кубок Италии'], ['ita.super_cup', 'Суперкубок']]],
+    ['fra', 'Франция', [['fra.1', 'Лига 1'], ['fra.2', 'Лига 2'], ['fra.coupe_de_france', 'Кубок Франции']]],
+    ['uefa', 'Еврокубки', [['uefa.champions', 'Лига чемпионов'], ['uefa.europa', 'Лига Европы'], ['uefa.europa.conf', 'Лига конференций'], ['uefa.super_cup', 'Суперкубок УЕФА']]],
+    ['oth', 'Другие страны', [['ned.1', 'Нидерланды'], ['por.1', 'Португалия'], ['tur.1', 'Турция'], ['rus.1', 'Россия'], ['sco.1', 'Шотландия'], ['bel.1', 'Бельгия'], ['ksa.1', 'Саудовская Аравия'], ['usa.1', 'MLS (США)'], ['bra.1', 'Бразилия'], ['arg.1', 'Аргентина']]],
+    ['nat', 'Сборные', [['fifa.worldq.uefa', 'Отбор ЧМ (Европа)'], ['uefa.nations', 'Лига наций'], ['fifa.world', 'Чемпионат мира'], ['uefa.euro', 'Чемпионат Европы'], ['fifa.friendly', 'Товарищеские'], ['fifa.cwc', 'Клубный ЧМ']]]
+  ];
+  const LG = GR.flatMap(x => x[2]);
   const TOOLS = [
     { id: 'scores', t: 'Матчи и счёт', ico: '⚽' },
     { id: 'table', t: 'Турнирные таблицы', ico: '📊' },
@@ -12,8 +23,11 @@
   const box = (pane, title, lead, inner) => { const b = document.createElement('div'); b.className = 'tm-box'; b.innerHTML = `<h3>${title}</h3>${lead ? `<p class="tm-lead">${lead}</p>` : ''}${inner || ''}`; pane.appendChild(b); return b; };
   const g = (b, s) => b.querySelector(s);
   let league = (() => { try { return localStorage.getItem('toolo_league') || 'eng.1'; } catch (e) { return 'eng.1'; } })();
+  if (!LG.some(x => x[0] === league)) league = 'eng.1';
   const setLeague = l => { league = l; try { localStorage.setItem('toolo_league', l); } catch (e) {} };
-  const chips = () => `<div class="tm-chips" data-lg>${LG.map(([id, n]) => `<button type="button" data-l="${id}" class="${id === league ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+  const grpOf = l => (GR.find(x => x[2].some(y => y[0] === l)) || GR[0]);
+  const chipsIn = () => { const gr = grpOf(league); return `<div class="tm-chips" data-grp>${GR.map(x => `<button type="button" data-l="${x[2][0][0]}" class="${x === gr ? 'on' : ''}">${x[1]}</button>`).join('')}</div><div class="tm-chips" style="margin-top:6px" data-lg>${gr[2].map(([id, n]) => `<button type="button" data-l="${id}" class="${id === league ? 'on' : ''}">${n}</button>`).join('')}</div>`; };
+  const chips = () => `<div data-lgw>${chipsIn()}</div>`;
   const ymd = d => d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
   const logo = u => u ? `<img src="${esc(u)}" alt="" loading="lazy" style="width:22px;height:22px;object-fit:contain;flex:none">` : '<span style="width:22px;flex:none"></span>';
   const css = () => {
@@ -86,7 +100,7 @@
     };
     g(b, '[data-pip]').onclick = pipOpen;
     g(b, '[data-prev]').onclick = () => step(-1); g(b, '[data-next]').onclick = () => step(1);
-    b.addEventListener('click', e => { const c = e.target.closest('[data-l]'); if (!c) return; setLeague(c.dataset.l); T.qa('[data-l]', b).forEach(x => x.classList.toggle('on', x === c)); day = null; cal = []; load(); });
+    b.addEventListener('click', e => { const c = e.target.closest('[data-l]'); if (!c) return; setLeague(c.dataset.l); g(b, '[data-lgw]').innerHTML = chipsIn(); day = null; cal = []; load(); });
     load();
   };
 
@@ -96,10 +110,10 @@
     const load = async () => {
       g(b, '[data-out]').innerHTML = '<div class="tm-msg"><span class="tm-spin"></span> Загружаю таблицу…</div>';
       const d = await T.json(`/api/data?s=table&l=${league}`, 15000);
-      if (!d || !d.groups) { g(b, '[data-out]').innerHTML = '<div class="tm-msg bad">Таблица сейчас недоступна (у еврокубков в плей-офф таблицы нет).</div>'; return; }
+      if (!d || !d.groups) { const cup = /cup|copa|pokal|coppa|coupe|fa$|super|friendly/.test(league); g(b, '[data-out]').innerHTML = `<div class="tm-msg${cup ? '' : ' bad'}">${cup ? 'В кубках турнирной таблицы нет — игры идут на вылет. Расписание и счёт смотрите во вкладке «Матчи и счёт».' : 'Таблица сейчас недоступна. Попробуйте позже.'}</div>`; return; }
       g(b, '[data-out]').innerHTML = d.groups.map(gr => `${d.groups.length > 1 ? `<div class="sp-day">${esc(gr.name)}</div>` : ''}<div style="overflow-x:auto"><table class="tm-tbl"><tr><th>#</th><th>Команда</th><th>И</th><th>В</th><th>Н</th><th>П</th><th>Мячи</th><th>Р</th><th>О</th></tr>${gr.rows.map(r => `<tr title="${esc(r.note || '')}"><td style="${r.color ? `border-left:3px solid ${esc(r.color)}` : ''}">${esc(r.rank)}</td><td><span class="sp-t">${logo(r.logo)}${esc(r.team)}</span></td><td>${esc(r.gp)}</td><td>${esc(r.w)}</td><td>${esc(r.d)}</td><td>${esc(r.l)}</td><td style="white-space:nowrap">${esc(r.gf)}:${esc(r.ga)}</td><td>${esc(r.gd)}</td><td><b>${esc(r.pts)}</b></td></tr>`).join('')}</table></div>`).join('');
     };
-    b.addEventListener('click', e => { const c = e.target.closest('[data-l]'); if (!c) return; setLeague(c.dataset.l); T.qa('[data-l]', b).forEach(x => x.classList.toggle('on', x === c)); load(); });
+    b.addEventListener('click', e => { const c = e.target.closest('[data-l]'); if (!c) return; setLeague(c.dataset.l); g(b, '[data-lgw]').innerHTML = chipsIn(); load(); });
     load();
   };
 
