@@ -265,7 +265,9 @@
   const AIRPORTS = [['NQZ', 'Астана'], ['ALA', 'Алматы'], ['CIT', 'Шымкент'], ['GUW', 'Атырау'], ['SCO', 'Актау'], ['AKX', 'Актобе'], ['KGF', 'Караганда'], ['UKK', 'Усть-Каменогорск'], ['PWQ', 'Павлодар'], ['PLX', 'Семей'], ['KSN', 'Костанай'], ['URA', 'Уральск'], ['KZO', 'Кызылорда'], ['DMB', 'Тараз'], ['HSA', 'Туркестан'], ['KOV', 'Кокшетау'], ['TDK', 'Талдыкорган']];
   TOOL.air = pane => {
     const b = box(pane, 'Самолёты над Казахстаном', 'Борта в воздухе по данным ADS-B-приёмников. Нажмите на самолёт, чтобы увидеть рейс, высоту и скорость.',
-      `<div class="tm-btns" style="margin-top:0"><button type="button" class="tm-btn alt sm" data-r>⟳ Обновить</button><span class="tm-note" data-st style="margin:6px 0 0"></span></div><div class="tm-map" data-map></div><div data-list></div>`);
+      `<div class="tm-row"><div style="flex:3"><label class="tm-f">Найти рейс</label><input data-fq placeholder="Например: KC851 или KZR851" autocomplete="off"></div><div style="display:flex;align-items:end"><button type="button" class="tm-btn" data-fs style="width:100%">Найти</button></div></div><div data-fo></div>
+      <div class="tm-btns"><button type="button" class="tm-btn alt sm" data-r>⟳ Обновить карту</button><span class="tm-note" data-st style="margin:6px 0 0"></span></div><div class="tm-map" data-map></div><div data-list></div>
+      <div class="tm-note">Карта строится по открытым приёмникам ADS-B, которые ставят любители. Над Казахстаном их пока мало, поэтому видны не все самолёты. Полная картина со спутниковыми данными — на <a href="https://www.flightradar24.com/48.2,67.5/5" target="_blank" rel="noopener">Flightradar24 ↗</a>.</div>`);
     const tb = box(pane, 'Табло аэропортов Казахстана', 'Вылеты и прилёты в реальном времени — откроются на Flightradar24.',
       `<table class="tm-tbl"><tr><th>Аэропорт</th><th>Код</th><th></th></tr>${AIRPORTS.map(([c, n]) => `<tr><td><b>${n}</b></td><td>${c}</td><td style="text-align:right;white-space:nowrap"><a class="tm-btn alt sm" target="_blank" rel="noopener" href="https://www.flightradar24.com/data/airports/${c.toLowerCase()}/departures">Вылеты ↗</a> <a class="tm-btn alt sm" target="_blank" rel="noopener" href="https://www.flightradar24.com/data/airports/${c.toLowerCase()}/arrivals">Прилёты ↗</a></td></tr>`).join('')}</table>`);
     let map, layer;
@@ -294,6 +296,23 @@
         g(b, '[data-list]').innerHTML = P.length ? `<table class="tm-tbl"><tr><th>Рейс</th><th class="r">Высота, м</th><th class="r">Скорость, км/ч</th></tr>${P.filter(p => p.cs).slice(0, 25).map(p => `<tr><td><b>${esc(p.cs)}</b></td><td class="r">${p.alt != null ? p.alt.toLocaleString('ru-RU') : '—'}</td><td class="r">${p.spd ?? '—'}</td></tr>`).join('')}</table>` : `<div class="tm-btns"><a class="tm-btn alt" target="_blank" rel="noopener" href="https://www.flightradar24.com/48.5,67.5/5">Открыть карту Flightradar24 ↗</a></div>`;
       } catch (e) { st.textContent = 'Не удалось загрузить данные: ' + e.message; }
     };
+    let fMark = null;
+    const find = async () => {
+      const q = g(b, '[data-fq]').value.trim(), o = g(b, '[data-fo]');
+      if (q.replace(/[^A-Za-z0-9]/g, '').length < 3) { o.innerHTML = '<div class="tm-msg">Введите номер рейса: две буквы авиакомпании и цифры, например KC851.</div>'; return; }
+      const k = encodeURIComponent(q.replace(/[^A-Za-z0-9]/g, '').toLowerCase());
+      const links = `<div class="tm-btns"><a class="tm-btn alt sm" target="_blank" rel="noopener" href="https://www.flightradar24.com/data/flights/${k}">Flightradar24 ↗</a><a class="tm-btn alt sm" target="_blank" rel="noopener" href="https://www.flightaware.com/live/flight/${k.toUpperCase()}">FlightAware ↗</a></div>`;
+      o.innerHTML = '<div class="tm-msg"><span class="tm-spin"></span> Ищу рейс…</div>';
+      const d = await T.json('/api/data?s=flight&q=' + encodeURIComponent(q), 20000);
+      if (d && d.found) {
+        o.innerHTML = `<div class="tm-msg ok">✈ <b>${esc(d.callsign)}</b>${d.type ? ' · ' + esc(d.type) : ''}${d.reg ? ' · борт ' + esc(d.reg) : ''} — ${d.gnd ? 'на земле' : `в воздухе, высота ${d.alt != null ? d.alt.toLocaleString('ru-RU') + ' м' : '—'}, скорость ${d.spd != null ? d.spd + ' км/ч' : '—'}`}. Показан на карте.</div>` + links;
+        if (map) { if (fMark) fMark.remove(); fMark = L.marker([d.lat, d.lon], { icon: L.divIcon({ className: '', html: `<div style="transform:rotate(${d.hdg || 0}deg);font-size:26px;line-height:26px;color:#dc2626;text-shadow:0 0 4px #fff">✈</div>`, iconSize: [26, 26], iconAnchor: [13, 13] }) }).addTo(map).bindPopup(`<b>${esc(d.callsign)}</b>`).openPopup(); map.setView([d.lat, d.lon], 6); }
+      } else {
+        o.innerHTML = `<div class="tm-msg">Рейс сейчас не виден открытым приёмникам: он ещё не вылетел, уже сел или летит там, где приёмников нет. Расписание и полный трек — по ссылкам:</div>` + links;
+      }
+    };
+    g(b, '[data-fs]').onclick = find;
+    g(b, '[data-fq]').addEventListener('keydown', e => { if (e.key === 'Enter') find(); });
     g(b, '[data-r]').onclick = load;
     load();
   };

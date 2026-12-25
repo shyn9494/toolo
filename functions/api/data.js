@@ -83,24 +83,48 @@ async function kase() {
   return out;
 }
 
-async function air(dbg) {
+async function air(dbg, env) {
+  // Самолёты над Казахстаном. Открытые сети приёмников ADS-B: над Казахстаном их мало, поэтому видны не все борта.
+  // 1) OpenSky — если в Cloudflare заданы бесплатные ключи OPENSKY_ID и OPENSKY_SECRET (без ключей облачные адреса не пускают);
+  // 2) adsb.lol — опрашиваем сеткой точек по всей стране. airplanes.live и adsb.fi облачные адреса не пускают (403).
   const log = [];
-  // Самолёты над Казахстаном: OpenSky Network; запасные — adsb.lol, airplanes.live и adsb.fi (опрашиваются вместе).
-  try {
-    const d = await get('https://opensky-network.org/api/states/all?lamin=40.5&lomin=46.4&lamax=55.5&lomax=87.4', 120, 'json', {}, 5000);
-    if (d && Array.isArray(d.states)) return {
-      source: 'OpenSky Network', time: d.time * 1000,
-      planes: d.states.filter(s => s[5] != null && s[6] != null).slice(0, 400).map(s => ({ id: s[0], cs: (s[1] || '').trim(), from: s[2], lon: s[5], lat: s[6], alt: s[7] != null ? Math.round(s[7]) : null, spd: s[9] != null ? Math.round(s[9] * 3.6) : null, hdg: s[10] != null ? Math.round(s[10]) : 0, gnd: s[8] }))
-    };
-  } catch (e) { log.push('opensky: ' + e.message); }
-  const pts = [[51.16, 71.47], [43.24, 76.9], [42.3, 69.6], [50.28, 57.2], [47.1, 51.9], [49.95, 82.6], [45.5, 63.5], [53.2, 63.6]];
-  const res = await Promise.allSettled(pts.flatMap(([la, lo]) => [get(`https://api.adsb.lol/v2/point/${la}/${lo}/250`, 120, 'json', {}, 6000), get(`https://api.airplanes.live/v2/point/${la}/${lo}/250`, 120, 'json', {}, 6000), get(`https://opendata.adsb.fi/api/v2/lat/${la}/lon/${lo}/dist/250`, 120, 'json', {}, 6000)]));
+  if (env && env.OPENSKY_ID && env.OPENSKY_SECRET) {
+    try {
+      const tr = await fetch('https://auth.opensky-network.org/auth/realms/opensky-network/protocol/openid-connect/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'grant_type=client_credentials&client_id=' + encodeURIComponent(env.OPENSKY_ID) + '&client_secret=' + encodeURIComponent(env.OPENSKY_SECRET), signal: AbortSignal.timeout(6000) });
+      const tk = (await tr.json()).access_token;
+      const d = await get('https://opensky-network.org/api/states/all?lamin=40.5&lomin=46.4&lamax=55.5&lomax=87.4', 120, 'json', { authorization: 'Bearer ' + tk }, 8000);
+      if (d && Array.isArray(d.states) && d.states.length) return {
+        source: 'OpenSky Network', time: d.time * 1000,
+        planes: d.states.filter(s => s[5] != null && s[6] != null).slice(0, 600).map(s => ({ id: s[0], cs: (s[1] || '').trim(), from: s[2], lon: s[5], lat: s[6], alt: s[7] != null ? Math.round(s[7]) : null, spd: s[9] != null ? Math.round(s[9] * 3.6) : null, hdg: s[10] != null ? Math.round(s[10]) : 0, gnd: !!s[8] }))
+      };
+    } catch (e) { log.push('opensky: ' + e.message); }
+  }
+  const pts = [];
+  for (let la = 41.5; la <= 55; la += 3.4) for (let lo = 48; lo <= 86; lo += 5.2) pts.push([+la.toFixed(2), +lo.toFixed(2)]);
+  const res = await Promise.allSettled(pts.map(([la, lo]) => get(`https://api.adsb.lol/v2/point/${la}/${lo}/250`, 120, 'json', {}, 7000)));
   const map = new Map();
   res.forEach(r => { const list = r.status === 'fulfilled' && r.value && (r.value.ac || r.value.aircraft); if (list) list.forEach(a => { if (a.lat != null && !map.has(a.hex)) map.set(a.hex, { id: a.hex, cs: (a.flight || '').trim(), from: a.r || '', lon: a.lon, lat: a.lat, alt: typeof a.alt_baro === 'number' ? Math.round(a.alt_baro * 0.3048) : null, spd: a.gs != null ? Math.round(a.gs * 1.852) : null, hdg: Math.round(a.track || 0), gnd: a.alt_baro === 'ground' }); }); });
   const okN = res.filter(r => r.status === 'fulfilled').length;
-  if (dbg) return { log, res: res.map(r => r.status === 'fulfilled' ? 'ok ' + ((r.value.ac || r.value.aircraft || []).length) : String(r.reason && r.reason.message).slice(0, 80)) };
+  if (dbg) return { log, points: pts.length, res: res.map(r => r.status === 'fulfilled' ? 'ok ' + ((r.value.ac || r.value.aircraft || []).length) : String(r.reason && r.reason.message).slice(0, 80)) };
   if (!okN) throw new Error('Данные о самолётах временно недоступны');
-  return { source: 'ADS-B (adsb.lol, airplanes.live, adsb.fi)', time: Date.now(), planes: [...map.values()].slice(0, 400) };
+  return { source: 'ADS-B (adsb.lol)', time: Date.now(), planes: [...map.values()].slice(0, 600) };
+}
+
+async function flight(q) {
+  // Поиск рейса по позывному (ICAO, например KZR851). Код IATA крупных казахстанских авиакомпаний переводим в ICAO.
+  q = String(q || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
+  if (q.length < 3) throw new Error('Введите номер рейса');
+  const IATA = { KC: 'KZR', DV: 'VSV', IQ: 'QAZ', SU: 'AFL', TK: 'THY', PC: 'PGT', HY: 'UZB', FZ: 'FDB', EK: 'UAE', QR: 'QTR', LH: 'DLH', CZ: 'CSN', MU: 'CES', CA: 'CCA', KE: 'KAL', OZ: 'AAR', LO: 'LOT', J2: 'AHY', S7: 'SBI', UT: 'UTA', DP: 'PBD', G9: 'ABY' };
+  const m = q.match(/^([A-Z0-9]{2})(\d{1,4}[A-Z]?)$/);
+  const cands = [...new Set([q, m && IATA[m[1]] ? IATA[m[1]] + m[2] : null].filter(Boolean))];
+  for (const c of cands) {
+    try {
+      const d = await get(`https://api.adsb.lol/v2/callsign/${c}`, 60, 'json', {}, 7000);
+      const a = (d && (d.ac || [])).find(x => x.lat != null);
+      if (a) return { found: true, q, callsign: (a.flight || c).trim(), reg: a.r || '', type: a.t || '', lat: a.lat, lon: a.lon, alt: typeof a.alt_baro === 'number' ? Math.round(a.alt_baro * 0.3048) : null, spd: a.gs != null ? Math.round(a.gs * 1.852) : null, hdg: Math.round(a.track || 0), gnd: a.alt_baro === 'ground' };
+    } catch (e) { /* следующий вариант */ }
+  }
+  return { found: false, q, tried: cands };
 }
 
 async function post(track) {
@@ -224,7 +248,8 @@ const SOURCES = {
   trends: { ttl: 1800, run: () => trends() },
   quotes: { ttl: 600, run: u => quotes(u.searchParams.get('list')) },
   kase: { ttl: 900, run: () => kase() },
-  air: { ttl: 120, run: u => air(u.searchParams.get('debug')) },
+  air: { ttl: 120, run: (u, env) => air(u.searchParams.get('debug'), env) },
+  flight: { ttl: 60, run: u => flight(u.searchParams.get('q')) },
   scores: { ttl: 60, run: u => scores(u.searchParams.get('l') || 'eng.1', u.searchParams.get('d')) },
   table: { ttl: 900, run: u => table(u.searchParams.get('l') || 'eng.1') },
   sportnews: { ttl: 900, run: u => sportnews(u.searchParams.get('debug')) },
@@ -233,11 +258,11 @@ const SOURCES = {
   post: { ttl: 300, run: u => post((u.searchParams.get('t') || '').toUpperCase().replace(/\s/g, '')) }
 };
 
-export async function onRequestGet({ request }) {
+export async function onRequestGet({ request, env }) {
   const url = new URL(request.url);
   const s = SOURCES[url.searchParams.get('s')];
   if (!s) return json({ error: 'unknown_source' }, 0, 400);
-  try { return json(await s.run(url), s.ttl); }
+  try { return json(await s.run(url, env), s.ttl); }
   catch (e) { return json({ error: 'upstream', message: String(e.message || e) }, 0, 502); }
 }
 export async function onRequestOptions() { return new Response(null, { headers: HDR }); }
