@@ -8,8 +8,8 @@
 """
 import glob, json, os, re, subprocess, sys, urllib.request
 
-SITE = 'https://toolo-kz.pages.dev'
-HOST = 'toolo-kz.pages.dev'
+SITE = 'https://toolokz.com'
+HOST = 'toolokz.com'
 ENDPOINT = 'https://api.indexnow.org/indexnow'
 SKIP = ('statistika', 'assets', 'api')
 

@@ -211,7 +211,7 @@
         const cx = mar + (i % cols) * (pw + gap), cy = mar + Math.floor(i / cols) * (ph + gap);
         x.drawImage(one, cx, cy); x.setLineDash([12, 10]); x.strokeRect(cx - 1, cy - 1, pw + 2, ph + 2); x.setLineDash([]);
       }
-      x.fillStyle = '#9ca3af'; x.font = '28px sans-serif'; x.fillText(`${s.w / 10}×${s.h / 10} cm · toolo-kz.pages.dev`, mar, A4[1] - mar / 2);
+      x.fillStyle = '#9ca3af'; x.font = '28px sans-serif'; x.fillText(`${s.w / 10}×${s.h / 10} cm · toolokz.com`, mar, A4[1] - mar / 2);
       return { c, one };
     }
     const start = () => { ed.hidden = true; out.innerHTML = ''; inp.style.display = ''; T.drop(inp, { label: w('drop'), hint: w('one'), accept: ACC, onFiles: async ([f]) => { try { T.progress(out, w('work') + '…', 30); im = await decode(f); [iw, ih] = dims(im); ox = oy = 0; out.innerHTML = ''; inp.style.display = 'none'; ed.hidden = false; g(pane, '[data-o="zm"]').value = 100; g(pane, '[data-o="rt"]').value = 0; T.qa('[data-v]', pane).forEach(b => { b.textContent = g(pane, `[data-o="${b.dataset.v}"]`).value; }); draw(); } catch (e) { T.fail(out, e); } } }); };

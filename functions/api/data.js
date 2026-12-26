@@ -200,7 +200,7 @@ async function sportnews(debug) {
 }
 
 // Погода: MET Norway (api.met.no) — бесплатно и для коммерческих сайтов по лицензии CC BY 4.0, с подписью «Данные: MET Norway».
-const MET_UA = { 'User-Agent': 'toolo-kz.pages.dev https://toolo-kz.pages.dev/o-proekte' };
+const MET_UA = { 'User-Agent': 'toolokz.com https://toolokz.com/o-proekte' };
 // коды MET Norway → коды WMO, с которыми работают значки на сайте
 function wmo(sym) {
   const s = String(sym || '').replace(/_(day|night|polartwilight)$/, '');

@@ -3,5 +3,5 @@ Disallow: /statistika/
 Disallow: /admin/
 Allow: /
 
-Sitemap: https://toolo-kz.pages.dev/sitemap.xml
-Sitemap: https://toolo-kz.pages.dev/sitemap-toolo.xml
+Sitemap: https://toolokz.com/sitemap.xml
+Sitemap: https://toolokz.com/sitemap-toolo.xml

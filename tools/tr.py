@@ -10,7 +10,7 @@ import json, os, re, sys, html
 
 PUB = '/home/claude/toolo/public/'
 TR = '/home/claude/art/tr/'
-SITE = 'https://toolo-kz.pages.dev'
+SITE = 'https://toolokz.com'
 LANGS = ('kk', 'en')
 LOCALE = {'ru': 'ru_RU', 'kk': 'kk_KZ', 'en': 'en_US'}
 UI = {  # общие надписи шапки и подвала
@@ -158,7 +158,7 @@ def links():
             s = re.sub(r'<span class="lng">.*?</span></span>|<span class="lng">(?:<a [^>]*>[^<]*</a>)+</span>', '', s)
             s = s.replace('</nav></header>', switcher(slug, l) + '</nav></header>', 1)
             if '/assets/i18n.js' not in s:  # версия в ссылке: ?v=2
-                s = s.replace('<script src="/assets/hit.js?v=12"', '<script src="/assets/i18n.js?v=20"></script>\n<script src="/assets/hit.js?v=12"', 1)
+                s = s.replace('<script src="/assets/hit.js?v=13"', '<script src="/assets/i18n.js?v=20"></script>\n<script src="/assets/hit.js?v=13"', 1)
             open(p, 'w', encoding='utf-8').write(s)
         done.append(slug)
     return done

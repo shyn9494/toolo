@@ -1,6 +1,8 @@
 /* toolo — счётчик посещений: без cookie, отправляет только адрес страницы, источник перехода и ширину экрана. */
 (function () {
   'use strict';
+  // основной адрес сайта — toolokz.com: со старого адреса и с www переводим туда же, на ту же страницу
+  if (location.hostname === 'toolo-kz.pages.dev' || location.hostname === 'www.toolokz.com') { location.replace('https://toolokz.com' + location.pathname + location.search + location.hash); return; }
   if ('serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('/sw.js'); } catch (e) {} }
   // объявление из админки — только на главных страницах, только текстом
   try {

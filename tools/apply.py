@@ -43,9 +43,9 @@ def apply(slug, title, article, faq, sources):
     strip = lambda t: html.unescape(re.sub('<[^>]+>', '', t))
     g.append({'@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': strip(q), 'acceptedAnswer': {'@type': 'Answer', 'text': strip(a_)}} for q, a_ in faq]})
     g.append({'@type': 'Article', 'headline': title, 'datePublished': DATE_ISO, 'dateModified': DATE_ISO, 'inLanguage': 'ru',
-              'author': {'@type': 'Organization', 'name': 'Редакция toolo', 'url': 'https://toolo-kz.pages.dev/'},
-              'publisher': {'@type': 'Organization', 'name': 'toolo', 'url': 'https://toolo-kz.pages.dev/'},
-              'mainEntityOfPage': f'https://toolo-kz.pages.dev/{slug}'})
+              'author': {'@type': 'Organization', 'name': 'Редакция toolo', 'url': 'https://toolokz.com/'},
+              'publisher': {'@type': 'Organization', 'name': 'toolo', 'url': 'https://toolokz.com/'},
+              'mainEntityOfPage': f'https://toolokz.com/{slug}'})
     s = s[:m.start(1)] + json.dumps({'@context': 'https://schema.org', '@graph': g}, ensure_ascii=False) + s[m.end(1):]
     open(p, 'w', encoding='utf-8').write(s)
     words = len(re.sub('<[^>]+>', ' ', body).split())

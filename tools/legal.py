@@ -10,15 +10,15 @@ HEAD='''<!DOCTYPE html>
 <link rel="manifest" href="/manifest.webmanifest">
 <title>{title}</title>
 <meta name="description" content="{desc}">
-<link rel="canonical" href="https://toolo-kz.pages.dev/{slug}">
+<link rel="canonical" href="https://toolokz.com/{slug}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="toolo"><meta property="og:locale" content="ru_RU">
-<meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="https://toolo-kz.pages.dev/{slug}"><meta property="og:image" content="https://toolo-kz.pages.dev/assets/og.png">
+<meta property="og:title" content="{title}"><meta property="og:description" content="{desc}"><meta property="og:url" content="https://toolokz.com/{slug}"><meta property="og:image" content="https://toolokz.com/assets/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/seo.css">
 <link rel="stylesheet" href="/assets/theme.css?v=7">
-<script src="/assets/hit.js?v=12" defer></script>
+<script src="/assets/hit.js?v=13" defer></script>
 </head>
 <body>
 <header class="top"><a href="/">toolo<small>рабочий портал Казахстана</small></a>
@@ -57,7 +57,7 @@ PAGES={
 '''),
 'politika-konfidencialnosti':('Политика конфиденциальности toolo','Какие данные обрабатывает портал toolo, зачем, где они хранятся и какие внешние сервисы используются.','Политика конфиденциальности','''
   <h2>1. Общие положения</h2>
-  <p>Настоящая политика описывает, какие данные обрабатывает портал toolo (toolo-kz.pages.dev) при использовании сайта. Политика составлена с учётом Закона Республики Казахстан «О персональных данных и их защите». Пользуясь сайтом, вы соглашаетесь с условиями этой политики.</p>
+  <p>Настоящая политика описывает, какие данные обрабатывает портал toolo (toolokz.com) при использовании сайта. Политика составлена с учётом Закона Республики Казахстан «О персональных данных и их защите». Пользуясь сайтом, вы соглашаетесь с условиями этой политики.</p>
   <h2>2. Какие данные мы не собираем</h2>
   <p>Портал не требует регистрации и не просит указывать имя, телефон, адрес электронной почты или другие сведения, позволяющие установить вашу личность. Мы не используем cookie для отслеживания и рекламы и не передаём данные рекламным сетям.</p>
 <p>Если вы отправляете предложение через блок «Не нашли нужный инструмент?», сохраняются только текст предложения, адрес страницы и язык. Имя, контакты и IP-адрес не сохраняются. Не пишите в предложении личные данные.</p>
@@ -100,7 +100,7 @@ PAGES={
 '''),
 'usloviya-ispolzovaniya':('Условия использования toolo','Правила использования портала toolo: справочный характер материалов, ответственность, авторские права.','Условия использования','''
   <h2>1. Общие положения</h2>
-  <p>Портал toolo (toolo-kz.pages.dev) предоставляет бесплатные онлайн-инструменты и справочные материалы. Используя сайт, вы принимаете настоящие условия.</p>
+  <p>Портал toolo (toolokz.com) предоставляет бесплатные онлайн-инструменты и справочные материалы. Используя сайт, вы принимаете настоящие условия.</p>
   <h2>2. Справочный характер</h2>
   <p>Расчёты, статьи, справочники и ответы ИИ-инструментов носят информационный характер и не являются юридической, налоговой, финансовой или медицинской консультацией. Результаты расчётов зависят от введённых данных и не учитывают все индивидуальные обстоятельства. Перед принятием решений, подачей отчётности и подписанием документов сверяйтесь с официальными источниками или обратитесь к специалисту.</p>
   <h2>3. Данные из внешних источников</h2>

@@ -9,7 +9,7 @@ SLUGS = ['turkey', 'united-arab-emirates', 'georgia', 'egypt', 'thailand', 'chin
 G = '{http://base.google.com/ns/1.0}'
 OUT = 'public/assets/data/esim.json'
 
-req = urllib.request.Request('https://www.airalo.com/products.xml', headers={'User-Agent': 'toolo-kz.pages.dev feed updater'})
+req = urllib.request.Request('https://www.airalo.com/products.xml', headers={'User-Agent': 'toolokz.com feed updater'})
 root = ET.fromstring(urllib.request.urlopen(req, timeout=120).read())
 c = {}
 for it in root.iter('item'):

@@ -113,7 +113,7 @@
       const GAP = 46000, last = +(store('toolo_img_last') || 0);
       const loadOne = i => new Promise(res => {
         const seed = Math.floor(Math.random() * 1e9);
-        const src = `https://image.pollinations.ai/prompt/${encodeURIComponent(en)}?width=${w}&height=${h}&seed=${seed}&nologo=true&referrer=toolo-kz.pages.dev`;
+        const src = `https://image.pollinations.ai/prompt/${encodeURIComponent(en)}?width=${w}&height=${h}&seed=${seed}&nologo=true&referrer=toolokz.com`;
         const cell = document.createElement('div'); cell.style.cssText = 'background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden;min-height:160px;display:flex;align-items:center;justify-content:center';
         cell.innerHTML = '<span class="tm-spin"></span>'; out.appendChild(cell);
         let tries = 0;
