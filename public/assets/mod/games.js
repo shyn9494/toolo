@@ -142,14 +142,14 @@
   const GAMES = [
     ['/igra-zmeyka', '🐍', { ru: 'Змейка', kk: 'Жылан', en: 'Snake' }, { ru: 'Классика: ешьте яблоки и растите', kk: 'Классика: алма жеп, өсіңіз', en: 'The classic: eat apples and grow' }, '#15803d', 1],
     ['/igra-2048', '🔢', { ru: '2048', kk: '2048', en: '2048' }, { ru: 'Складывайте плитки до 2048', kk: 'Тақташаларды 2048-ге дейін қосыңыз', en: 'Merge tiles up to 2048' }, '#c2410c', 1],
-    ['', '🏇', { ru: 'Батыр', kk: 'Батыр', en: 'Batyr' }, { ru: 'Платформер: батыр в степи', kk: 'Платформер: даладағы батыр', en: 'Platformer: a batyr in the steppe' }, '#00648a', 0],
-    ['', '🃏', { ru: 'Косынка', kk: 'Косынка', en: 'Klondike solitaire' }, { ru: 'Пасьянс', kk: 'Пасьянс', en: 'Solitaire' }, '#166534', 0],
-    ['', '🕷️', { ru: 'Паук', kk: 'Өрмекші', en: 'Spider solitaire' }, { ru: 'Пасьянс в одну, две и четыре масти', kk: 'Бір, екі, төрт масть', en: 'One, two or four suits' }, '#1e293b', 0],
-    ['', '💣', { ru: 'Сапёр', kk: 'Сапер', en: 'Minesweeper' }, { ru: 'Найдите все мины', kk: 'Барлық минаны табыңыз', en: 'Find all the mines' }, '#475569', 0],
-    ['', '🧱', { ru: 'Блоки', kk: 'Блоктар', en: 'Blocks' }, { ru: 'Собирайте ряды из фигур', kk: 'Фигуралардан қатар жинаңыз', en: 'Clear rows of falling shapes' }, '#7c3aed', 0],
-    ['', '🏓', { ru: 'Арканоид', kk: 'Арканоид', en: 'Brick breaker' }, { ru: 'Разбейте все кирпичи', kk: 'Барлық кірпішті қиратыңыз', en: 'Break all the bricks' }, '#be123c', 0],
-    ['', '🛡️', { ru: 'Танчики', kk: 'Танкілер', en: 'Tanks' }, { ru: 'Защитите штаб', kk: 'Штабты қорғаңыз', en: 'Defend the base' }, '#3f6212', 0],
-    ['', '🟦', { ru: 'Захват поля', kk: 'Алаңды басып алу', en: 'Field capture' }, { ru: 'Отрезайте территорию от шаров', kk: 'Шарлардан аумақ қиып алыңыз', en: 'Cut off territory from the balls' }, '#0e7490', 0]
+    ['/igra-batyr', '🏇', { ru: 'Батыр', kk: 'Батыр', en: 'Batyr' }, { ru: 'Платформер: батыр в степи', kk: 'Платформер: даладағы батыр', en: 'Platformer: a batyr in the steppe' }, '#00648a', 1],
+    ['/igra-kosynka', '🃏', { ru: 'Косынка', kk: 'Косынка', en: 'Klondike solitaire' }, { ru: 'Пасьянс', kk: 'Пасьянс', en: 'Solitaire' }, '#166534', 1],
+    ['/igra-pauk', '🕷️', { ru: 'Паук', kk: 'Өрмекші', en: 'Spider solitaire' }, { ru: 'Пасьянс в одну, две и четыре масти', kk: 'Бір, екі, төрт масть', en: 'One, two or four suits' }, '#1e293b', 1],
+    ['/igra-saper', '💣', { ru: 'Сапёр', kk: 'Сапер', en: 'Minesweeper' }, { ru: 'Найдите все мины', kk: 'Барлық минаны табыңыз', en: 'Find all the mines' }, '#475569', 1],
+    ['/igra-bloki', '🧱', { ru: 'Блоки', kk: 'Блоктар', en: 'Blocks' }, { ru: 'Собирайте ряды из фигур', kk: 'Фигуралардан қатар жинаңыз', en: 'Clear rows of falling shapes' }, '#7c3aed', 1],
+    ['/igra-arkanoid', '🏓', { ru: 'Арканоид', kk: 'Арканоид', en: 'Brick breaker' }, { ru: 'Разбейте все кирпичи', kk: 'Барлық кірпішті қиратыңыз', en: 'Break all the bricks' }, '#be123c', 1],
+    ['/igra-tanchiki', '🛡️', { ru: 'Танчики', kk: 'Танкілер', en: 'Tanks' }, { ru: 'Защитите штаб', kk: 'Штабты қорғаңыз', en: 'Defend the base' }, '#3f6212', 1],
+    ['/igra-zahvat-polya', '🟦', { ru: 'Захват поля', kk: 'Алаңды басып алу', en: 'Field capture' }, { ru: 'Отрезайте территорию от шаров', kk: 'Шарлардан аумақ қиып алыңыз', en: 'Cut off territory from the balls' }, '#0e7490', 1]
   ];
   TOOL.list = c => {
     const box = shell(c, L({ ru: 'Игры', kk: 'Ойындар', en: 'Games' }), `<p class="tm-lead">${L({ ru: 'Маленькие игры прямо в браузере: без установки и регистрации, работают на телефоне и компьютере.', kk: 'Браузердегі шағын ойындар: орнатусыз және тіркеусіз, телефонда да, компьютерде де жұмыс істейді.', en: 'Small games right in your browser: no install, no sign-up, on phones and computers.' })}</p>
@@ -157,5 +157,6 @@
     return box;
   };
 
+  T.GM = { L, best, shell, swipe, KEYS, CREDIT };
   T.games = function (c, sub, opts = {}) { c.innerHTML = ''; const pane = document.createElement('div'); c.appendChild(pane); (TOOL[opts.only] || TOOL.list)(pane); };
 })(window.TM);
