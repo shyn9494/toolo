@@ -186,11 +186,12 @@
     <a href="/en/instrumenty"><b>All tools →</b></a></div>
   <footer>© 2026 toolo. All rights reserved. · <a href="/en/o-proekte">About</a> · <a href="/en/politika-konfidencialnosti">Privacy policy</a> · <a href="/en/usloviya-ispolzovaniya">Terms of use</a> · Built by <a href="https://daiyn-studio.pages.dev/" rel="noopener">Daiyn Studio</a></footer>
 </div>
-<script src="/assets/data/rates.js?v=1"></script>
+<script src="/assets/data/rates.js?v=2"></script>
 <script>
 const ZPY=(()=>{const o={2026:{MRP:4325,MZP:85000,R:0.035,RL:'3,5%'},2027:{MRP:4693,MZP:110000,R:0.045,RL:'4,5%'}},T=window.TOOLO_RATES;if(T&&T.years)for(const y in T.years){const v=T.years[y];o[y]={MRP:v.mrp,MZP:v.mzp,R:v.opvr/100,RL:String(v.opvr).replace('.',',')+'%'};}return o;})();
 const ZP_DEF=(window.TOOLO_RATES&&TOOLO_RATES.cur)?TOOLO_RATES.cur():(Date.now()>=Date.parse('2027-01-01T00:00:00+05:00')?'2027':'2026');
-const HIY=8500;
+const ZRC=(window.TOOLO_RATES&&TOOLO_RATES.c)||{},zc=(k,d)=>typeof ZRC[k]==='number'?ZRC[k]:d;
+const HIY=zc('ipnHiY',8500);
 document.getElementById('yr').value=ZP_DEF;
 function fmt(n){return isFinite(n)?n.toLocaleString('ru-RU',{maximumFractionDigits:2}):'—';}
 function calc(){
@@ -199,31 +200,32 @@ function calc(){
   const mode=document.getElementById('mode').value;
   const pensioner=dedMrp===14;
   const P=ZPY[document.getElementById('yr').value], MRP=P.MRP, MZP=P.MZP;
-  const capOPV=50*MZP, capVO=20*MZP;
-  const opvS=pensioner?0:Math.min(g,capOPV)*0.10;
-  const voS =pensioner?0:Math.min(g,capVO)*0.02;
+  const capOPV=zc('opvMax',50)*MZP, capVO=zc('vosmsMax',20)*MZP;
+  const opvS=pensioner?0:Math.min(g,capOPV)*zc('opv',10)/100;
+  const voS =pensioner?0:Math.min(g,capVO)*zc('vosms',2)/100;
   let base=g-opvS-voS-dedMrp*MRP; if(base<0)base=0;
   const hiM=HIY*MRP/12;
-  const ipnS=base<=hiM? base*0.10 : hiM*0.10+(base-hiM)*0.15;
+  const IP1=zc('ipn',10)/100,IP2=zc('ipnHi',15)/100;
+  const ipnS=base<=hiM? base*IP1 : hiM*IP1+(base-hiM)*IP2;
   const net=g-opvS-voS-ipnS;
   let opvr=0,so=0,osms=0,sn=0;
   if(!pensioner){
     opvr=Math.min(Math.max(g,MZP),capOPV)*P.R;
-    const soBase=Math.min(Math.max(g-opvS,MZP),7*MZP); so=soBase*0.05;
-    osms=Math.min(g,10*MZP)*0.03;
-    if(mode==='our'){const snBase=Math.max(g-opvS-voS,14*MRP); sn=snBase*0.06;}
+    const soBase=Math.min(Math.max(g-opvS,MZP),zc('soMax',7)*MZP); so=soBase*zc('so',5)/100;
+    osms=Math.min(g,zc('oosmsMax',10)*MZP)*zc('oosms',3)/100;
+    if(mode==='our'){const snBase=Math.max(g-opvS-voS,zc('snMin',14)*MRP); sn=snBase*zc('sn',6)/100;}
   }
   const cost=g+opvr+so+osms+sn;
   document.getElementById('res').innerHTML=`<div class="cap">Удержания с работника</div><table>
-    <tr><td>ОПВ 10%</td><td style="text-align:right">−${fmt(opvS)} ₸</td></tr>
-    <tr><td>ВОСМС 2%</td><td style="text-align:right">−${fmt(voS)} ₸</td></tr>
-    <tr><td>ИПН ${base>hiM?'10/15%':'10%'} (вычет ${dedMrp} МРП)</td><td style="text-align:right">−${fmt(ipnS)} ₸</td></tr>
+    <tr><td>ОПВ ${zc('opv',10)}%</td><td style="text-align:right">−${fmt(opvS)} ₸</td></tr>
+    <tr><td>ВОСМС ${zc('vosms',2)}%</td><td style="text-align:right">−${fmt(voS)} ₸</td></tr>
+    <tr><td>ИПН ${base>hiM?(zc('ipn',10)+'/'+zc('ipnHi',15)+'%'):(zc('ipn',10)+'%')} (вычет ${dedMrp} МРП)</td><td style="text-align:right">−${fmt(ipnS)} ₸</td></tr>
     <tr><td><b>На руки</b></td><td style="text-align:right"><b style="font-size:19px">${fmt(net)} ₸</b></td></tr></table>
     <div class="cap" style="margin-top:12px">Платит работодатель сверх оклада</div><table>
     <tr><td>ОПВР ${P.RL}</td><td style="text-align:right">${fmt(opvr)} ₸</td></tr>
-    <tr><td>СО 5%</td><td style="text-align:right">${fmt(so)} ₸</td></tr>
-    <tr><td>ОСМС 3%</td><td style="text-align:right">${fmt(osms)} ₸</td></tr>
-    <tr><td>СН ${mode==='our'?'6%':'(упрощёнка — 0)'}</td><td style="text-align:right">${fmt(sn)} ₸</td></tr>
+    <tr><td>СО ${zc('so',5)}%</td><td style="text-align:right">${fmt(so)} ₸</td></tr>
+    <tr><td>ОСМС ${zc('oosms',3)}%</td><td style="text-align:right">${fmt(osms)} ₸</td></tr>
+    <tr><td>СН ${mode==='our'?zc('sn',6)+'%':'(упрощёнка — 0)'}</td><td style="text-align:right">${fmt(sn)} ₸</td></tr>
     <tr><td><b>Стоимость сотрудника</b></td><td style="text-align:right"><b>${fmt(cost)} ₸</b></td></tr></table>`;
 }
 calc();

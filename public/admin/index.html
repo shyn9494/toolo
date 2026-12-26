@@ -50,7 +50,7 @@ td{padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top}td.n{t
 .line{height:6px;background:var(--sky);border-radius:4px;margin-top:4px}.line i{display:block;height:100%;background:var(--accent);border-radius:4px}
 
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}.tabs button{background:var(--card);color:var(--ink);border:1px solid var(--line)}.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-.sec[hidden]{display:none}
+.sec[hidden],[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -58,7 +58,7 @@ td{padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top}td.n{t
 <main>
   <div id="gate"></div>
   <div id="app" hidden>
-  <nav class="tabs" id="tabs" hidden><button type="button" data-t="stats" class="on">📊 Статистика</button><button type="button" data-t="ideas">💡 Предложения</button><button type="button" data-t="rates">⚙️ Показатели и объявление</button><button type="button" data-t="ads">📣 Реклама</button><button type="button" data-t="src">🔌 Источники данных</button></nav>
+  <nav class="tabs" id="tabs" hidden><button type="button" data-t="stats" class="on">📊 Статистика</button><button type="button" data-t="ideas">💡 Предложения</button><button type="button" data-t="rates">⚙️ Показатели и объявление</button><button type="button" data-t="tax">🧮 Налоги и ставки</button><button type="button" data-t="cal">📅 Праздники</button><button type="button" data-t="ent">🎓 ЕНТ</button><button type="button" data-t="ads">📣 Реклама</button><button type="button" data-t="src">🔌 Источники данных</button></nav>
   <div class="sec" data-s="stats" hidden>
     <div class="per" id="per"><button data-d="1">Сегодня</button><button data-d="7" class="on">7 дней</button><button data-d="30">30 дней</button><button data-d="90">90 дней</button></div>
     <div id="sOut"><div class="msg info">Загружаю…</div></div>
@@ -66,8 +66,20 @@ td{padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top}td.n{t
     <button type="button" class="alt" id="nohit"></button>
   </div>
   <div class="sec" data-s="ideas" hidden><section class="card"><h2>Предложения посетителей</h2><p class="n">Что пишут через кнопку «Предложить идею» на сайте. Последние 100.</p><div id="ideas">Загрузка…</div></section></div>
+  <div class="sec" data-s="tax" hidden><section class="card"><h2>Налоги, взносы и лимиты</h2><p class="n">Эти цифры используют калькуляторы зарплаты, ИП, декретных, пени, посылок и компенсации за рейс. Изменённые поля подсвечиваются. Сохранение — во вкладке «Показатели и объявление» или кнопкой внизу.</p><div id="cTbl"></div></section></div>
+  <div class="sec" data-s="cal" hidden><section class="card"><h2>Исламские даты и Курбан айт</h2><p class="n">Курбан айт — государственный выходной: от него зависят производственный календарь, рабочие дни и сроки. Остальные даты — для страницы исламских праздников. Формат ГГГГ-ММ-ДД, пусто — посчитаем по календарю.</p><div class="tw"><table id="iTbl"></table></div><div class="row" style="margin-top:10px"><div><button class="alt" id="addIY" type="button">+ Добавить год</button></div></div><p class="n">Фиксированные праздники (Новый год, Наурыз, 1 мая и т. д.) и переносы выходных считаются автоматически по закону.</p></section></div>
+  <div class="sec" data-s="ent" hidden><section class="card"><h2>ЕНТ: пороги и гранты</h2>
+    <h3 style="font-size:15px;margin:6px 0">Пороговые баллы</h3><div class="row" id="eTh"></div>
+    <h3 style="font-size:15px;margin:14px 0 6px">Минимальный балл гранта по группам</h3>
+    <div class="row"><div style="max-width:200px"><label for="eYear">За какой год данные</label><input id="eYear" inputmode="numeric"></div></div>
+    <label for="eGr" style="margin-top:8px">Каждая строка: балл; название по-русски; по-казахски; по-английски (казахское и английское можно не писать)</label>
+    <textarea id="eGr" rows="14" style="font-family:ui-monospace,monospace;font-size:13px"></textarea>
+    <h3 style="font-size:15px;margin:14px 0 6px">Ближайшее ЕНТ — текст под калькулятором</h3>
+    <div class="row"><div><label for="eD_ru">Русский</label><textarea id="eD_ru" rows="2"></textarea></div><div><label for="eD_kk">Қазақша</label><textarea id="eD_kk" rows="2"></textarea></div><div><label for="eD_en">English</label><textarea id="eD_en" rows="2"></textarea></div></div>
+  </section></div>
   <div class="sec" data-s="ads" hidden><section class="card"><h2>Реклама и партнёры</h2>
     <div class="row"><div><label><input type="checkbox" id="adPromo" style="width:auto;min-width:0;margin-right:8px">Блок Daiyn Studio после оглавления статей</label></div></div>
+    <div class="row"><div><label><input type="checkbox" id="adTravel" style="width:auto;min-width:0;margin-right:8px">Партнёрские карточки в разделе «Путешествия» (eSIM, трансферы, аренда авто и др.)</label></div></div>
     <p class="n">Сохраняется кнопкой «Сохранить на сайт» во вкладке «Показатели и объявление».</p>
     <div class="st"><div><span class="dot" style="background:var(--ok)"></span>Travelpayouts (авиабилеты, отели, eSIM и др.) — работает</div><div><span class="dot"></span>Google AdSense — не подключено</div><div><span class="dot"></span>Яндекс РСЯ — не подключено</div></div>
   </section></div>
@@ -118,12 +130,13 @@ td{padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top}td.n{t
   </div>
   </div>
 </main>
+<div id="fsave" hidden style="position:fixed;left:0;right:0;bottom:0;padding:10px 16px;background:var(--card);border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;justify-content:center;z-index:9"><span id="fsN" style="font-size:14px;color:var(--muted)"></span><button type="button" id="fsB">Сохранить на сайт</button></div>
 <script>
 (function () {
   'use strict';
   const $ = s => document.querySelector(s);
   const F = [['from', 'Действует с (ГГГГ-ММ-ДД)'], ['mrp', 'МРП, ₸'], ['mzp', 'МЗП, ₸'], ['pm', 'Прожиточный минимум, ₸'], ['minpen', 'Минимальная пенсия, ₸'], ['minbase', 'Минимальная базовая пенсия, ₸'], ['soc', 'МРП для пособий, ₸'], ['opvr', 'ОПВР работодателя, %']];
-  let sha = '', orig = null, data = null;
+  let sha = '', orig = null, data = null, SC = null;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const say = (el, t, k) => { el.innerHTML = t ? `<div class="msg ${k || 'info'}">${esc(t)}</div>` : ''; };
   async function api(a, opt) {
@@ -140,13 +153,30 @@ td{padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top}td.n{t
     $('#br').value = data.baseRate;
     ['ru', 'kk', 'en'].forEach(l => $('#n_' + l).value = (data.notice && data.notice[l]) || '');
     $('#adPromo').checked = !(data.ads && data.ads.promo === false);
+    $('#adTravel').checked = !(data.ads && data.ads.travel === false);
+    data.c = data.c || {}; data.islam = data.islam || {}; data.ent = data.ent || {};
+    const grp = {}; SC.consts.forEach(c => (grp[c[1]] = grp[c[1]] || []).push(c));
+    $('#cTbl').innerHTML = Object.entries(grp).map(([gname, list]) => `<h3 style="font-size:15px;margin:12px 0 6px">${esc(gname)}</h3><div class="tw"><table>${list.map(([k, , t, mn, mx, def]) => `<tr><td>${esc(t)}</td><td style="width:140px"><input data-c="${k}" inputmode="decimal" value="${esc(data.c[k] ?? def)}" title="от ${mn} до ${mx}"></td></tr>`).join('')}</table></div>`).join('');
+    const iy = Object.keys(data.islam).sort().reverse();
+    $('#iTbl').innerHTML = `<tr><th>Дата</th>${iy.map(y => `<th>${y}</th>`).join('')}</tr>` + SC.islam.map(([k, t]) => `<tr><td>${esc(t)}</td>${iy.map(y => `<td><input data-iy="${y}" data-ik="${k}" value="${esc((data.islam[y] || {})[k] || '')}" placeholder="ГГГГ-ММ-ДД"></td>`).join('')}</tr>`).join('');
+    const th = data.ent.th || SC.ent.th;
+    $('#eTh').innerHTML = SC.ent.thNames.map((t, i) => `<div style="min-width:150px"><label>${esc(t)}</label><input data-eth="${i}" inputmode="numeric" value="${esc(th[i])}"></div>`).join('');
+    $('#eYear').value = data.ent.year || '';
+    $('#eGr').value = (data.ent.gr || []).map(r => r.join('; ')).join('\n');
+    ['ru', 'kk', 'en'].forEach(l => $('#eD_' + l).value = (data.ent.dates || {})[l] || '');
     mark();
   }
   function read() {
     document.querySelectorAll('#tbl input').forEach(i => { const v = i.value.trim(); data.years[i.dataset.y][i.dataset.k] = i.dataset.k === 'from' ? v : Number(v.replace(/\s/g, '').replace(',', '.')); });
     data.baseRate = Number($('#br').value.replace(',', '.'));
     data.notice = { ru: $('#n_ru').value.trim(), kk: $('#n_kk').value.trim(), en: $('#n_en').value.trim() };
-    data.ads = { promo: $('#adPromo').checked };
+    data.ads = { promo: $('#adPromo').checked, travel: $('#adTravel').checked };
+    if (!SC) return;
+    data.c = {}; document.querySelectorAll('[data-c]').forEach(i => { const v = i.value.trim().replace(',', '.'); data.c[i.dataset.c] = v === '' ? '' : Number(v); });
+    data.islam = {}; document.querySelectorAll('[data-iy]').forEach(i => { (data.islam[i.dataset.iy] = data.islam[i.dataset.iy] || {}); const v = i.value.trim(); if (v) data.islam[i.dataset.iy][i.dataset.ik] = v; });
+    data.ent = { th: [...document.querySelectorAll('[data-eth]')].map(i => Number(i.value)), year: Number($('#eYear').value) || 0,
+      gr: $('#eGr').value.split('\n').map(l => l.split(';').map(x => x.trim())).filter(r => r[0] !== '' && r.length >= 2).map(r => [Number(r[0]), r[1] || '', r[2] || '', r[3] || '']),
+      dates: { ru: $('#eD_ru').value.trim(), kk: $('#eD_kk').value.trim(), en: $('#eD_en').value.trim() } };
   }
   function changes() {
     const ch = [];
@@ -155,6 +185,17 @@ td{padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top}td.n{t
     if (String(orig.baseRate) !== String(data.baseRate)) ch.push(`Базовая ставка: ${orig.baseRate} → ${data.baseRate}`);
     ['ru', 'kk', 'en'].forEach(l => { if (((orig.notice || {})[l] || '') !== data.notice[l]) ch.push(`Объявление (${l}) изменено`); });
     if (!(orig.ads && orig.ads.promo === false) !== data.ads.promo) ch.push('Блок Daiyn Studio: ' + (data.ads.promo ? 'включён' : 'выключен'));
+    if (!(orig.ads && orig.ads.travel === false) !== data.ads.travel) ch.push('Партнёрские карточки: ' + (data.ads.travel ? 'включены' : 'выключены'));
+    if (SC) {
+      SC.consts.forEach(([k, , t, , , def]) => { const a = (orig.c || {})[k] ?? def, b = data.c[k]; if (String(a) !== String(b)) ch.push(`${t}: ${a} → ${b}`); });
+      const ys = new Set([...Object.keys(orig.islam || {}), ...Object.keys(data.islam)]);
+      ys.forEach(y => SC.islam.forEach(([k, t]) => { const a = ((orig.islam || {})[y] || {})[k] || '', b = (data.islam[y] || {})[k] || ''; if (a !== b) ch.push(`${y} · ${t}: ${a || '—'} → ${b || '—'}`); }));
+      const oe = orig.ent || {};
+      if (JSON.stringify(oe.th || SC.ent.th) !== JSON.stringify(data.ent.th)) ch.push('ЕНТ: пороговые баллы изменены');
+      if (JSON.stringify(oe.gr || []) !== JSON.stringify(data.ent.gr.map(r => [r[0], r[1], r[2] || r[1], r[3] || r[1]]))) ch.push('ЕНТ: баллы грантов изменены');
+      if ((oe.year || 0) !== data.ent.year) ch.push('ЕНТ: год данных ' + (oe.year || '—') + ' → ' + (data.ent.year || '—'));
+      ['ru', 'kk', 'en'].forEach(l => { if (((oe.dates || {})[l] || '') !== data.ent.dates[l]) ch.push(`ЕНТ: текст о ближайшем тесте (${l}) изменён`); });
+    }
     return ch;
   }
   function mark() {
@@ -163,8 +204,11 @@ td{padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top}td.n{t
     const ch = changes();
     $('#diff').innerHTML = ch.length ? `<div class="diff"><b>Будет изменено:</b><br>${ch.map(esc).join('<br>')}</div>` : '';
     $('#save').disabled = !ch.length;
+    document.querySelectorAll('[data-c]').forEach(i => { const def = (SC.consts.find(c => c[0] === i.dataset.c) || [])[5]; i.classList.toggle('ch', String((orig.c || {})[i.dataset.c] ?? def) !== String(data.c[i.dataset.c])); });
+    $('#fsave').hidden = !ch.length; $('#fsN').textContent = ch.length ? 'Изменений: ' + ch.length : '';
   }
   async function load_() {
+    if (!SC) SC = await api('schema');
     const d = await api('rates'); sha = d.sha; orig = JSON.parse(JSON.stringify(d.data)); data = d.data; draw();
   }
   async function hist() {
@@ -184,7 +228,9 @@ td{padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top}td.n{t
     }));
   }
   document.addEventListener('input', e => { if (e.target.closest('#app') && data) mark(); });
-  document.addEventListener('change', e => { if (e.target.id === 'adPromo' && data) mark(); });
+  document.addEventListener('change', e => { if (/^ad(Promo|Travel)$/.test(e.target.id) && data) mark(); });
+  $('#fsB').onclick = () => $('#save').click();
+  $('#addIY').onclick = () => { read(); const ys = Object.keys(data.islam).sort(); const n = String(ys.length ? +ys[ys.length - 1] + 1 : new Date().getFullYear()); data.islam[n] = data.islam[n] || {}; draw(); };
   document.addEventListener('click', async e => {
     const d = e.target.closest('[data-del]');
     if (d) { if (confirm('Удалить ' + d.dataset.del + ' год из формы? На сайте он пропадёт только после сохранения.')) { read(); delete data.years[d.dataset.del]; draw(); } return; }

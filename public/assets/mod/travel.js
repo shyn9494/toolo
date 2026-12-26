@@ -32,7 +32,8 @@
   const go = (b, u, sub) => '/api/tp?a=go&b=' + b + (u ? '&u=' + encodeURIComponent(u) : '') + '&s=' + (sub || 'toolo');
   const ad = b => `<span class="tp-adv"><span>Реклама</span>. ${esc(ADV[b])}</span>`;
   // карточки партнёров: [бренд, название, описание, адрес на сайте бренда (необязательно)]
-  const pcards = (list, sub) => '<div class="tm-links tp-cards">' + list.map(([b, t, d, u]) => `<a href="${esc(go(b, u, sub))}" target="_blank" rel="sponsored noopener"><b>${t} ↗</b><span>${d}</span>${ad(b)}</a>`).join('') + '</div>';
+  const adsOn = () => { try { const a = window.TOOLO_RATES && window.TOOLO_RATES.ads; return !(a && a.travel === false); } catch (e) { return true; } };
+  const pcards = (list, sub) => !adsOn() ? '' : '<div class="tm-links tp-cards">' + list.map(([b, t, d, u]) => `<a href="${esc(go(b, u, sub))}" target="_blank" rel="sponsored noopener"><b>${t} ↗</b><span>${d}</span>${ad(b)}</a>`).join('') + '</div>';
   T.css && (() => { if (document.getElementById('tp-css')) return; const st = document.createElement('style'); st.id = 'tp-css';
     st.textContent = '.tp-adv{display:block;font-size:11px;opacity:.6;margin-top:4px;font-weight:400}.tp-cal{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:thin}.tm-box .tp-cal button{flex:0 0 auto;width:auto;min-width:66px;margin:0;box-shadow:none;border:1px solid var(--line)!important;background:var(--bg)!important;color:var(--ink)!important;border-radius:10px;padding:6px 8px;font:inherit;font-size:12px;font-weight:500;cursor:pointer;line-height:1.3}.tm-box .tp-cal button b{display:block;font-size:12.5px}.tm-box .tp-cal button.on{border-color:var(--accent)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 30%,transparent)}.tm-box .tp-cal button.low b{color:var(--ok)}.tp-t{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin-top:8px;background:var(--bg)}.tp-t img{width:56px;height:28px;object-fit:contain;background:#fff;border-radius:6px}.tp-t .m{font-size:13px;color:var(--muted)}.tp-t .m b{color:var(--ink);font-size:15px}.tp-t a{white-space:nowrap;background:var(--accent);color:#fff;text-decoration:none;border-radius:10px;padding:9px 12px;font-weight:700;font-size:14px;text-align:center}.tp-t a small{display:block;font-weight:500;font-size:11px;opacity:.85}@media(max-width:560px){.tp-t{grid-template-columns:1fr auto}.tp-t img{display:none}}';
     document.head.appendChild(st); })();
@@ -311,7 +312,8 @@
       const eu = g(b, '[data-eu]').checked, km = Math.round(dist(A, B)), out = g(b, '[data-out]');
       if (A === B) { out.innerHTML = '<div class="tm-msg warn">Выберите разные аэропорты.</div>'; return; }
       const covered = !!A[4] || (!!B[4] && eu);
-      let sum = km <= 1500 ? 250 : km <= 3500 || (A[4] && B[4]) ? 400 : 600;
+      const RC = (window.TOOLO_RATES && window.TOOLO_RATES.c) || {}, cv = (k, d) => (typeof RC[k] === 'number' ? RC[k] : d);
+      let sum = km <= 1500 ? cv('eu1', 250) : km <= 3500 || (A[4] && B[4]) ? cv('eu2', 400) : cv('eu3', 600);
       let msg;
       if (!covered) msg = `<div class="tm-msg warn">Правила ЕС здесь не действуют: рейс вылетает не из ЕС${B[4] ? ', а авиакомпания не европейская' : ''}. Компенсацию можно требовать по правилам страны вылета или перевозчика — проверьте в сервисах ниже.</div>`;
       else if (g(b, '[data-x]').checked) msg = '<div class="tm-msg warn">При чрезвычайных обстоятельствах денежная компенсация не положена, но авиакомпания обязана дать питание, связь и при необходимости гостиницу.</div>';

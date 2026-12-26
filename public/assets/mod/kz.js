@@ -78,15 +78,15 @@
       const line = (a, bb, strong) => `<tr><td>${a}</td><td class="r">${strong ? '<b>' : ''}${n0(bb, 2)} € · ${n0(k(bb))} ₸${strong ? '</b>' : ''}</td></tr>`;
       let html;
       if (g(b, '[data-r]').value === '27') {
-        if (eur <= 200) html = `<div class="tm-msg ok">${S.free.replace('{e}', n0(eur, 2)).replace('{k}', '')}</div>`;
+        if (eur <= cv('parcelEur', 200)) html = `<div class="tm-msg ok">${S.free.replace('{e}', n0(eur, 2)).replace('{k}', '')}</div>`;
         else {
-          const duty = Math.max(eur * 0.05, kg * 1), vat = (eur + duty) * 0.16;
+          const duty = Math.max(eur * cv('parcelDuty', 5) / 100, kg * cv('parcelDutyKg', 1)), vat = (eur + duty) * cv('vat', 16) / 100;
           html = `<table class="tm-tbl">${line(S.eur, eur)}${line(S.duty, duty)}${line(S.vat, vat)}${line(S.tot, duty + vat, true)}</table><p class="tm-lead">${S.why27}</p>`;
         }
       } else {
-        const ex = Math.max(0, eur - 200), exk = Math.max(0, kg - 31);
+        const ex = Math.max(0, eur - cv('parcelEur', 200)), exk = Math.max(0, kg - cv('parcelKg', 31));
         if (!ex && !exk) html = `<div class="tm-msg ok">${S.free.replace('{e}', n0(eur, 2)).replace('{k}', S.freek)}</div>`;
-        else { const p = Math.max(ex * 0.15, exk * 2); html = `<table class="tm-tbl">${line(S.eur, eur)}${line(S.one, p, true)}</table><p class="tm-lead">${S.why26}</p>`; }
+        else { const p = Math.max(ex * cv('parcelOld', 15) / 100, exk * cv('parcelOldKg', 2)); html = `<table class="tm-tbl">${line(S.eur, eur)}${line(S.one, p, true)}</table><p class="tm-lead">${S.why26}</p>`; }
       }
       o.innerHTML = html;
     };
@@ -222,6 +222,7 @@
   /* ---------- общие: праздники РК, рабочие дни ---------- */
   const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const KURB = { 2025: '2025-06-06', 2026: '2026-05-27', 2027: '2027-05-16', 2028: '2028-05-05' };
+  try { const IS = window.TOOLO_RATES && window.TOOLO_RATES.islam; if (IS) Object.entries(IS).forEach(([y, v]) => { if (v && v.kurban) KURB[y] = v.kurban; }); } catch (e) {}
   const FIX = ['01-01', '01-02', '!01-07', '03-08', '03-21', '03-22', '03-23', '05-01', '05-07', '05-09', '07-06', '10-25', '12-16'];
   const HC = {};
   const hol = y => {
@@ -237,6 +238,9 @@
   const IDX = { 2026: { mrp: 4325, mzp: 85000, soc: 4325, opvr: 0.035 }, 2027: { mrp: 4693, mzp: 110000, soc: 4325, opvr: 0.045 } };
   // показатели берём из общего файла /assets/data/rates.js (правится через админку); значения выше — запасные
   const RT = window.TOOLO_RATES;
+  // ставки и лимиты из админки (раздел «Налоги» и др.); если поля нет — запасное значение
+  const RC = (RT && RT.c) || {};
+  const cv = (k, d) => (typeof RC[k] === 'number' && isFinite(RC[k]) ? RC[k] : d);
   if (RT && RT.years) Object.entries(RT.years).forEach(([y, v]) => {
     Y[y] = { mrp: v.mrp, mzp: v.mzp, pm: v.pm, minpen: v.minpen, minbase: v.minbase, soc: v.soc };
     IDX[y] = { mrp: v.mrp, mzp: v.mzp, soc: v.soc, opvr: v.opvr / 100 };
@@ -281,12 +285,18 @@
       en: { t: 'UNT (ENT) score calculator', l: 'Enter the score for each subject: we add up the total out of 140 and check the admission thresholds.', h: 'History of Kazakhstan', m: 'Mathematical literacy', r: 'Reading literacy', p1: 'Profile subject 1', p2: 'Profile subject 2', of: 'of', tot: 'Total', fail: 'The minimum for “{s}” is not met: you need at least {n}. With this result you cannot take part in the competition.', th: 'Threshold scores', ok: 'passes', no: '{n} short', g: ['Universities (except national)', 'National universities', 'Healthcare', 'Education (teaching)', 'Law', 'Agriculture and veterinary'], nb: '2026 thresholds set by the Ministry of Science. The grant score for a specific programme is usually higher than the threshold: check past competition results.' }
     });
     const SUB = [['h', 20, 5], ['m', 10, 3], ['r', 10, 3], ['p1', 50, 5], ['p2', 50, 5]];
-    const TH = [50, 65, 70, 75, 75, 50];
+    const EN = (window.TOOLO_RATES && window.TOOLO_RATES.ent) || {};
+    const TH = Array.isArray(EN.th) && EN.th.length === 6 ? EN.th : [50, 65, 70, 75, 75, 50];
     const GR = [[135, 'Международные отношения и дипломатия', 'Халықаралық қатынастар және дипломатия', 'International relations and diplomacy'], [132, 'Переводческое дело', 'Аударма ісі', 'Translation'], [131, 'Подготовка учителей иностранного языка', 'Шетел тілі мұғалімдерін даярлау', 'Foreign language teacher training'], [128, 'Финансы, экономика, банковское и страховое дело', 'Қаржы, экономика, банк және сақтандыру ісі', 'Finance, economics, banking and insurance'], [128, 'Спорт', 'Спорт', 'Sport'], [128, 'Востоковедение', 'Шығыстану', 'Oriental studies'], [127, 'Подготовка учителей казахского языка и литературы', 'Қазақ тілі мен әдебиеті мұғалімдерін даярлау', 'Kazakh language and literature teacher training'], [127, 'Религия и теология', 'Дін және теология', 'Religion and theology'], [127, 'Журналистика и репортёрское дело', 'Журналистика және репортерлік іс', 'Journalism and reporting'], [126, 'Подготовка учителей физической культуры', 'Дене шынықтыру мұғалімдерін даярлау', 'Physical education teacher training'], [126, 'Политология', 'Саясаттану', 'Political science'], [126, 'Аудит и налогообложение', 'Аудит және салық салу', 'Audit and taxation'], [126, 'Право', 'Құқық', 'Law'], [126, 'Туризм', 'Туризм', 'Tourism'], [125, 'Мода, дизайн', 'Сән, дизайн', 'Fashion and design'], [125, 'Тюркология', 'Түркітану', 'Turkic studies'], [125, 'Менеджмент и управление', 'Менеджмент және басқару', 'Management'], [125, 'Связь с общественностью', 'Қоғаммен байланыс', 'Public relations'], [124, 'Аудиовизуальные средства и медиапроизводство', 'Аудиовизуалды құралдар және медиа өндіріс', 'Audiovisual media and production'], [124, 'Филология', 'Филология', 'Philology'], [123, 'Подготовка учителей начальной военной подготовки', 'Алғашқы әскери дайындық мұғалімдерін даярлау', 'Basic military training teacher training'], [123, 'Театральное искусство', 'Театр өнері', 'Theatre arts'], [123, 'Хореография', 'Хореография', 'Choreography'], [122, 'Подготовка учителей художественного труда и черчения', 'Көркем еңбек және сызу мұғалімдерін даярлау', 'Art, crafts and drawing teacher training'], [122, 'Культурология', 'Мәдениеттану', 'Cultural studies'], [122, 'Архитектура', 'Сәулет', 'Architecture'], [122, 'Государственный аудит', 'Мемлекеттік аудит', 'State audit'], [121, 'Подготовка учителей музыки', 'Музыка мұғалімдерін даярлау', 'Music teacher training'], [121, 'Исполнительское искусство', 'Орындаушылық өнер', 'Performing arts'], [121, 'Досуг', 'Бос уақыт', 'Leisure']];
+    const GR2 = Array.isArray(EN.gr) && EN.gr.length ? EN.gr : null;
+    if (GR2) GR.splice(0, GR.length, ...GR2.slice().sort((a, b) => b[0] - a[0]));
     const GS = pick({ ru: { h: 'Шанс на грант', sel: 'Группа программ', oth: 'Другая группа (IT, медицина, инженерия и др.)', min: 'Самый низкий балл, с которым дали грант в 2026: <b>{n}</b>', hi: 'Хорошие шансы: ваш балл выше прошлогоднего минимума на {d}.', mid: 'Шанс есть: до прошлогоднего минимума не хватает {d}. Конкурс каждый год немного меняется.', lo: 'Шансы малы: до прошлогоднего минимума не хватает {d}. Попробуйте пересдать ЕНТ или рассмотрите соседние группы.', othT: 'В остальных 74 группах из 104 минимальный балл гранта в 2026 году был 120 или ниже. Точные цифры по своей группе смотрите в списке Миннауки.', nb: 'Данные общего конкурса на очное обучение 2026 года (список Миннауки от 7 августа 2026): самый низкий балл среди получивших грант. Сельская квота и отдельные госзаказы не учтены. Это ориентир, а не гарантия.', ent: 'Январское ЕНТ 2027: заявления до 30 декабря 18:00, тестирование с 10 января по 10 февраля. Бесплатное пробное ЕНТ — на сайте НЦТ.', pr: 'Пробное ЕНТ' },
       kk: { h: 'Грантқа мүмкіндік', sel: 'Білім беру бағдарламаларының тобы', oth: 'Басқа топ (IT, медицина, инженерия және т.б.)', min: '2026 жылы грант берілген ең төменгі балл: <b>{n}</b>', hi: 'Мүмкіндігіңіз жоғары: балыңыз өткен жылғы минимумнан {d} балға жоғары.', mid: 'Мүмкіндік бар: өткен жылғы минимумға {d} балл жетпейді. Конкурс жыл сайын сәл өзгереді.', lo: 'Мүмкіндік аз: өткен жылғы минимумға {d} балл жетпейді. ҰБТ-ны қайта тапсырып көріңіз немесе көрші топтарды қарастырыңыз.', othT: '104 топтың қалған 74-інде 2026 жылы гранттың ең төменгі балы 120 немесе одан төмен болды. Өз тобыңыздың нақты санын Ғылым министрлігінің тізімінен қараңыз.', nb: '2026 жылғы күндізгі оқуға жалпы конкурс деректері (Ғылым министрлігінің 2026 жылғы 7 тамыздағы тізімі): грант алғандардың ең төменгі балы. Ауыл квотасы мен жекелеген мемлекеттік тапсырыстар есепке алынбаған. Бұл кепілдік емес, бағдар.', ent: '2027 жылғы қаңтар ҰБТ: өтініштер 30 желтоқсан 18:00-ге дейін, тестілеу 10 қаңтардан 10 ақпанға дейін. Тегін сынақ ҰБТ — ҰТО сайтында.', pr: 'Сынақ ҰБТ' },
       en: { h: 'Grant chances', sel: 'Programme group', oth: 'Another group (IT, medicine, engineering, etc.)', min: 'Lowest score that won a grant in 2026: <b>{n}</b>', hi: 'Good chances: your score is {d} above last year’s minimum.', mid: 'There is a chance: you are {d} short of last year’s minimum. The competition shifts a little every year.', lo: 'Low chances: you are {d} short of last year’s minimum. Consider retaking the UNT or a neighbouring group.', othT: 'In the other 74 of the 104 groups, the lowest grant score in 2026 was 120 or below. Check your group’s exact figure in the Ministry of Science list.', nb: 'General competition, full-time study, 2026 (Ministry of Science list of 7 August 2026): the lowest score among grant winners. The rural quota and some state orders are not included. A guide, not a guarantee.', ent: 'January UNT 2027: applications until 30 December, 18:00; testing from 10 January to 10 February. Free practice UNT on the National Testing Centre website.', pr: 'Practice UNT' } });
     const LI = LG() === 'kk' ? 2 : LG() === 'en' ? 3 : 1;
+    if (EN.dates && EN.dates[LG()]) GS.ent = esc(EN.dates[LG()]);
+    if (EN.year) { const yy = String(EN.year); ['min', 'othT', 'nb'].forEach(k => { GS[k] = GS[k].replace(/2026/g, yy); }); }
+    GS.othT = GS.othT.replace('74', String(Math.max(0, 104 - GR.length))).replace('104', '104');
     const b = box(pane, S.t, S.l, `<div class="tm-row" style="flex-wrap:wrap">${SUB.map(([k, mx]) => `<div style="min-width:140px"><label class="tm-f">${S[k]} (${S.of} ${mx})</label><input data-s="${k}" type="number" min="0" max="${mx}" inputmode="numeric" value="${Math.round(mx * 0.6)}"></div>`).join('')}</div><div data-o></div><h4 style="margin:16px 0 6px">${GS.h}</h4><div class="tm-row"><div style="flex:1;min-width:220px"><label class="tm-f">${GS.sel}</label><select data-gr><option value="-1">${GS.oth}</option>${GR.map((x, i) => `<option value="${i}">${x[LI]} — ${x[0]}</option>`).join('')}</select></div></div><div data-gro></div><p class="tm-lead">${GS.nb}</p><div class="tm-msg">${GS.ent} <a href="https://prob-ent.testcenter.kz/" target="_blank" rel="noopener">${GS.pr} →</a></div>`);
     const run = () => {
       let tot = 0, bad = null;
@@ -309,14 +319,15 @@
       kk: { t: 'Оңайлатылған режимдегі ЖК салығы (910 нысан)', l: 'Жаңа Салық кодексі бойынша жарты жылдық салық және ЖК-ның өзі үшін міндетті төлемдері.', y: 'Жыл', inc: 'Жарты жылдағы табыс, ₸', rate: 'Салық мөлшерлемесі', base: 'Базалық 4%', loc: 'мәслихат шешімімен', dec: 'Өзі үшін әлеуметтік төлемдерге арналған айлық табыс, ₸', tax: 'Жарты жылдық салық (ЖТС)', soc: 'Өзі үшін айлық төлемдер', opv: 'МЗЖ 10%', opvr: 'ЖМЗЖ', so: 'ӘА 5%', vos: 'МӘМСҚ жарнасы, 1,4 ЕТЖ-дан 5%', soc6: '6 айдағы өзі үшін төлемдер', all: 'Жарты жылда барлығы', lim: 'Режим үшін жылдық табыс шегі — 600 000 АЕК = {s}.', over: 'Жарты жылдық табыс жылдық шектің жартысынан асты: жыл бойы шектен асып кетпейтініңізді тексеріңіз.', min: 'Әлеуметтік төлемдерге арналған табыс 1 ЕТЖ-дан ({s}) кем болмайды — ең төменгі мөлшерден есептедік.', nb: 'Салық жарты жылда бір рет төленеді, 910.00 декларациясы — 15 тамыз және 15 ақпанға дейін. Өзі үшін әлеуметтік төлемдер — ай сайын 25-не дейін. Өңіріңіздегі мөлшерлемені әкімдіктен нақтылаңыз.' },
       en: { t: 'Sole trader tax on the simplified regime (form 910)', l: 'The half-year tax and a sole trader’s mandatory payments for themselves under the new Tax Code.', y: 'Year', inc: 'Income for the half-year, ₸', rate: 'Tax rate', base: 'Basic 4%', loc: 'set by the local council', dec: 'Monthly income declared for own social payments, ₸', tax: 'Half-year tax (IIT)', soc: 'Own payments per month', opv: 'OPV 10%', opvr: 'OPVR', so: 'Social contributions 5%', vos: 'VOSMS 5% of 1.4 minimum wages', soc6: 'Own payments for 6 months', all: 'Total for the half-year', lim: 'The annual income limit for the regime is 600,000 MCI = {s}.', over: 'Half-year income is already above half of the annual limit: check that you will not exceed it for the year.', min: 'Income for social payments cannot be below 1 minimum wage ({s}), so the minimum was used.', nb: 'The tax is paid once per half-year; the 910.00 return is due by 15 August and 15 February. Own social payments are monthly, by the 25th. Check the rate for your region with the local akimat.' }
     });
+    for (const key of Object.keys(S)) if (typeof S[key] === 'string') S[key] = S[key].replace(/(ОПВ|МЗЖ|OPV) 10%/, `$1 ${cv('opv', 10)}%`).replace(/(СО|ӘА|Social contributions) 5%/, `$1 ${cv('so', 5)}%`).replace(/5% (от|of) 1,4/, `${cv('vosmsIp', 5)}% $1 ${String(cv('vosmsIpBase', 1.4)).replace('.', ',')}`).replace(/1,4 ЕТЖ-дан 5%/, `${String(cv('vosmsIpBase', 1.4)).replace('.', ',')} ЕТЖ-дан ${cv('vosmsIp', 5)}%`).replace(/Базовая 4%|Базалық 4%|Base 4%/, m => m.replace('4', cv('ip910', 4)));
     const b = box(pane, S.t, S.l, `<div class="tm-row">${ySel(S.y)}<div><label class="tm-f">${S.inc}</label><input data-i inputmode="decimal" value="6000000"></div></div>
-      <div class="tm-row"><div><label class="tm-f">${S.rate}</label><select data-r><option value="4">${S.base}</option>${[2, 3, 5, 6].map(r => `<option value="${r}">${r}% — ${S.loc}</option>`).join('')}</select></div><div><label class="tm-f">${S.dec}</label><input data-d inputmode="decimal" placeholder="1 МЗП"></div></div><div data-o></div><p class="tm-lead">${S.nb}</p>`);
+      <div class="tm-row"><div><label class="tm-f">${S.rate}</label><select data-r><option value="${cv('ip910', 4)}">${S.base}</option>${[2, 3, 5, 6].filter(r => r !== cv('ip910', 4)).map(r => `<option value="${r}">${r}% — ${S.loc}</option>`).join('')}</select></div><div><label class="tm-f">${S.dec}</label><input data-d inputmode="decimal" placeholder="1 МЗП"></div></div><div data-o></div><p class="tm-lead">${S.nb}</p>`);
     const run = () => {
       const P = IDX[g(b, '[data-y]').value], inc = Math.max(0, val(g(b, '[data-i]')) || 0), r = +g(b, '[data-r]').value / 100;
       let dec = val(g(b, '[data-d]')), note = '';
       if (!(dec >= P.mzp)) { if (dec > 0) note = `<div class="tm-msg warn">${S.min.replace('{s}', tg(P.mzp))}</div>`; dec = P.mzp; }
-      dec = Math.min(dec, 50 * P.mzp);
-      const tax = inc * r, opv = dec * 0.10, opvr = dec * P.opvr, so = Math.min(dec, 7 * P.mzp) * 0.05, vos = 1.4 * P.mzp * 0.05, soc = opv + opvr + so + vos;
+      dec = Math.min(dec, cv('opvMax', 50) * P.mzp);
+      const tax = inc * r, opv = dec * cv('opv', 10) / 100, opvr = dec * P.opvr, so = Math.min(dec, cv('soMax', 7) * P.mzp) * cv('so', 5) / 100, vos = cv('vosmsIpBase', 1.4) * P.mzp * cv('vosmsIp', 5) / 100, soc = opv + opvr + so + vos;
       const lim = 600000 * P.mrp;
       g(b, '[data-o]').innerHTML = note + tbl([[S.tax + ` ${n0(r * 100)}%`, tg(tax), 1]]) + `<h4 style="margin:12px 0 6px">${S.soc}</h4>` + tbl([[S.opv, tg(opv)], [`${S.opvr} ${n0(P.opvr * 100, 1)}%`, tg(opvr)], [S.so, tg(so)], [S.vos, tg(vos)], [S.soc, tg(soc), 1]]) + tbl([[S.soc6, tg(soc * 6)], [S.all, tg(tax + soc * 6), 1]]) + `<p class="tm-lead">${S.lim.replace('{s}', tg(lim))}</p>` + (inc > lim / 2 ? `<div class="tm-msg warn">${S.over}</div>` : '');
     };
@@ -351,7 +362,7 @@
         const P = IDX[ymd(st).slice(0, 4)] || IDX[2027];
         capNote = `<p class="tm-lead">${S.cap.replace('{s}', tg(25 * P.mrp)).replace('{m}', cut.length ? cut.join(', ') : '—')}</p>`;
       }
-      const opv = gross * 0.1, vos = gross * 0.02, ipn = (gross - opv - vos) * 0.1;
+      const opv = gross * cv('opv', 10) / 100, vos = gross * cv('vosms', 2) / 100, ipn = (gross - opv - vos) * cv('ipn', 10) / 100;
       o.innerHTML = tbl([[S.avg, n0(avg, 2) + ' ₸'], [S.wv, String(w)], [S.gross, tg(gross), 1], [S.net, tg(gross - opv - vos - ipn)]]) + `<p class="tm-lead">${S.netn}</p>` + capNote;
     };
     g(b, '[data-wd]').oninput = () => { auto = false; run(); };
@@ -370,7 +381,7 @@
     const b = box(pane, S.t, S.l, `<div class="tm-row">${ySel(S.y)}<div><label class="tm-f">${S.type}</label><select data-t><option value="126">${S.n}</option><option value="140">${S.c}</option></select></div><div><label class="tm-f">${S.ch}</label><select data-c><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4+</option></select></div></div>
       <div class="tm-row"><div><label class="tm-f">${S.inc12}</label><input data-a inputmode="decimal" value="350000"></div><div><label class="tm-f">${S.inc24}</label><input data-b inputmode="decimal" value="330000"></div></div><div data-o></div><p class="tm-lead">${S.nb}</p>`);
     const run = () => {
-      const P = IDX[g(b, '[data-y]').value], cap = 7 * P.mzp, days = +g(b, '[data-t]').value, ch = +g(b, '[data-c]').value;
+      const P = IDX[g(b, '[data-y]').value], cap = cv('decCap', 7) * P.mzp, days = +g(b, '[data-t]').value, ch = +g(b, '[data-c]').value;
       const a = Math.min(Math.max(0, val(g(b, '[data-a]')) || 0), cap), bb = Math.min(Math.max(0, val(g(b, '[data-b]')) || 0), cap);
       const br = a * days / 30 * 0.9;
       const minCare = [5.76, 6.81, 7.85, 8.9][ch - 1] * P.soc;
@@ -824,7 +835,7 @@
     const run = () => {
       const I = IDX[g(b, '[data-y]').value], mzp = I.mzp, inc = val(g(b, '[data-i]')) || mzp;
       const cl = (x, lo, hi) => Math.min(Math.max(x, lo * mzp), hi * mzp);
-      const R = [[S.opv, cl(inc, 1, 50), 0.10, '010'], [S.opvr, cl(inc, 1, 50), I.opvr, ''], [S.so, cl(inc, 1, 7), 0.05, '012'], [S.vosms, 1.4 * mzp, 0.05, '122']];
+      const R = [[S.opv, cl(inc, 1, cv('opvMax', 50)), cv('opv', 10) / 100, '010'], [S.opvr, cl(inc, 1, cv('opvMax', 50)), I.opvr, ''], [S.so, cl(inc, 1, cv('soMax', 7)), cv('so', 5) / 100, '012'], [S.vosms, cv('vosmsIpBase', 1.4) * mzp, cv('vosmsIp', 5) / 100, '122']];
       let t = 0;
       const rows = R.map(([n, base, r, k]) => { const v = Math.round(base * r); t += v; return `<tr><td>${n}${k ? `<br><span style="color:var(--muted);font-size:13px">${S.knp} ${k}</span>` : ''}</td><td class="r">${n0(base)} ₸</td><td class="r">${n0(r * 100, r * 100 % 1 ? 1 : 0)}%</td><td class="r"><b>${n0(v)} ₸</b></td><td class="r">${n0(v * 12)} ₸</td></tr>`; }).join('');
       g(b, '[data-out]').innerHTML = `<table class="tm-tbl" style="margin-top:10px"><tr><th>${S.p}</th><th class="r">${S.base}</th><th class="r">${S.rate}</th><th class="r">${S.m}</th><th class="r">${S.yr}</th></tr>${rows}<tr><td><b>${S.tot}</b></td><td></td><td></td><td class="r"><b>${n0(t)} ₸</b></td><td class="r"><b>${n0(t * 12)} ₸</b></td></tr></table><div class="tm-note">${S.mzp} ${g(b, '[data-y]').value}: ${n0(mzp)} ₸</div>`;
@@ -851,7 +862,7 @@
       if (isNaN(a) || isNaN(z) || !(s > 0)) { out.innerHTML = ''; return; }
       if (z <= a) { T.msg(out, S.bad, 'bad'); return; }
       const days = Math.round((z - a) / 864e5);
-      const r = c ? (val(g(b, '[data-cr]')) || 0) / 100 : (val(g(b, '[data-br]')) || 0) * 1.25 / 100 / 365;
+      const r = c ? (val(g(b, '[data-cr]')) || 0) / 100 : (val(g(b, '[data-br]')) || 0) * cv('penK', 1.25) / 100 / 365;
       let p = s * r * days; const cap = val(g(b, '[data-cap]')) || 0; if (c && cap > 0) p = Math.min(p, s * cap / 100);
       const row = (l, v) => `<tr><td>${l}</td><td class="r">${v}</td></tr>`;
       out.innerHTML = `<table class="tm-tbl" style="margin-top:10px">${row(S.days, '<b>' + days + '</b>')}${row(S.rate, n0(r * 100, 5) + '%')}${row(S.res, '<b>' + n0(p, 2) + ' ₸</b>')}${row(S.tot, n0(s + p, 2) + ' ₸')}</table>`;

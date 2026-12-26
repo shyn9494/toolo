@@ -9,6 +9,7 @@
 //   ADMIN_EMAILS  — почта администратора (несколько — через запятую)
 //   GH_TOKEN      — токен GitHub только на репозиторий toolo, право Contents: Read and write
 import { checkAuth } from '../../lib/auth.js';
+import { CONSTS, ISLAM_KEYS, ENT_DEF, validateExtra } from '../../lib/rates-schema.js';
 const REPO = 'shyn9494/toolo', FILE = 'public/assets/data/rates.js', BRANCH = 'main';
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
 
@@ -89,7 +90,7 @@ function validate(d) {
   if (!isFinite(br) || br <= 0 || br > 60) throw new Error('Базовая ставка должна быть от 0 до 60%.');
   out.baseRate = br;
   for (const l of ['ru', 'kk', 'en']) out.notice[l] = clean(d.notice && d.notice[l]);
-  out.ads = { promo: !(d.ads && d.ads.promo === false) };
+  validateExtra(d, out);
   return out;
 }
 const HELPER = `(function (R) {
@@ -114,6 +115,7 @@ export async function onRequest({ request, env }) {
   if (w.err) return w.err;
   try {
     if (request.method === 'GET' && a === 'me') return J({ email: w.email });
+    if (request.method === 'GET' && a === 'schema') return J({ consts: CONSTS, islam: ISLAM_KEYS, ent: ENT_DEF });
     if (request.method === 'GET' && a === 'rates') {
       const f = await gh(env, `/contents/${FILE}?ref=${BRANCH}`);
       return J({ sha: f.sha, data: parse(fromB64(f.content)) });
@@ -131,7 +133,7 @@ export async function onRequest({ request, env }) {
     if (request.method === 'POST' && a === 'save') {
       if (request.headers.get('origin') !== u.origin || request.headers.get('x-toolo-admin') !== '1') return J({ error: 'forbidden', message: 'Нет доступа.' }, 403);
       const len = +(request.headers.get('content-length') || 0);
-      if (len > 20000) return J({ error: 'big', message: 'Слишком большой запрос.' }, 413);
+      if (len > 60000) return J({ error: 'big', message: 'Слишком большой запрос.' }, 413);
       const body = await request.json().catch(() => null);
       if (!body || !/^[0-9a-f]{40}$/.test(body.sha || '')) return J({ error: 'bad', message: 'Нет версии файла — обновите страницу.' }, 400);
       let data; try { data = validate(body.data); } catch (e) { return J({ error: 'invalid', message: e.message }, 400); }
