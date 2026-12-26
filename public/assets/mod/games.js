@@ -12,6 +12,7 @@
   .gm-ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(15,36,48,.72);color:#fff;text-align:center;padding:20px}
   .gm-ov[hidden]{display:none}.gm-ov b{font-size:26px}.gm-ov p{margin:0;font-size:14px;opacity:.9}
   .gm-pad{display:grid;grid-template-columns:repeat(3,64px);gap:8px;justify-content:center;margin-top:12px}.gm-pad button{height:56px;border-radius:14px;font-size:22px;margin:0;padding:0;width:auto}
+  .gm-lb{margin-top:16px;border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--bg)}.gm-lb-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.gm-lb-l{list-style:none;margin:0;padding:0}.gm-lb-l li{display:flex;gap:10px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--line);font-size:14px}.gm-lb-l li:last-child{border:0}.gm-lb-l li span{width:26px;text-align:center;font-weight:800}.gm-lb-l li b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gm-lb-l li em{font-style:normal;font-weight:800}.gm-lb-l li.me{background:color-mix(in srgb,#f2b705 18%,transparent);border-radius:8px}.gm-lb-e{color:var(--muted);justify-content:center}.gm-lb-f{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.gm-lb-f span{flex:1 1 100%;font-size:14px}.gm-lb-f input{flex:1 1 160px;margin:0}.gm-lb-f button{margin:0}
   .gm-cr{margin-top:14px;text-align:center;font-size:13px;color:var(--muted)}.gm-cr a{font-weight:800;color:var(--accent)}
   .gm-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
   .gm-card{display:block;border-radius:18px;padding:16px;color:#fff;text-decoration:none;min-height:130px;position:relative;overflow:hidden}
@@ -70,13 +71,14 @@
       run = false; clearInterval(tm); const b = best('snake'); if (score > b) best('snake', score); g(box, '[data-b]').textContent = Math.max(b, score);
       ov.hidden = false; delete ov.dataset.resume; g(ov, 'b').textContent = score > b ? L({ ru: 'Новый рекорд!', kk: 'Жаңа рекорд!', en: 'New best!' }) : L({ ru: 'Игра окончена', kk: 'Ойын аяқталды', en: 'Game over' });
       g(ov, '[data-msg]').textContent = L({ ru: 'Очки', kk: 'Ұпай', en: 'Score' }) + ': ' + score; g(ov, '[data-go]').textContent = L({ ru: 'Ещё раз', kk: 'Тағы да', en: 'Play again' });
+      lb.offer(box, 'snake', score);
     }
     g(ov, '[data-go]').onclick = () => { if (ov.dataset.resume) { delete ov.dataset.resume; ov.hidden = true; run = false; start(); } else { ov.hidden = true; reset(); run = false; start(); } };
     box.onclick = e => { const d = e.target.closest('[data-d]'); if (d) turn(d.dataset.d); if (e.target.closest('[data-p]')) pause(); const sp = e.target.closest('[data-v]'); if (sp) { speed = +sp.dataset.v; T.qa('[data-v]', box).forEach(b => b.classList.toggle('on', b === sp)); if (run) { clearInterval(tm); tm = setInterval(step, speed); } } };
     const kd = e => { if (!document.body.contains(cv)) return document.removeEventListener('keydown', kd); const d = KEYS[e.code]; if (d) { e.preventDefault(); turn(d); } else if (e.code === 'Space' || e.code === 'KeyP') { e.preventDefault(); pause(); } };
     document.addEventListener('keydown', kd); swipe(g(box, '.gm-cv'), turn);
     document.addEventListener('visibilitychange', () => { if (document.hidden && run) pause(); });
-    reset(); draw();
+    reset(); draw(); lb.show(box, 'snake');
   };
 
   // ---------- 2048 ----------
@@ -127,6 +129,7 @@
       ov.hidden = false; g(ov, '[data-t]').textContent = win ? L({ ru: 'Вы собрали 2048!', kk: '2048 жинадыңыз!', en: 'You made 2048!' }) : L({ ru: 'Ходов больше нет', kk: 'Жүріс қалмады', en: 'No moves left' });
       g(ov, '[data-msg]').textContent = L({ ru: 'Очки', kk: 'Ұпай', en: 'Score' }) + ': ' + score;
       g(ov, '[data-go]').textContent = win ? L({ ru: 'Играть дальше', kk: 'Ары қарай ойнау', en: 'Keep going' }) : L({ ru: 'Новая игра', kk: 'Жаңа ойын', en: 'New game' }); ov.dataset.win = win ? 1 : '';
+      lb.offer(box, 'g2048', score);
     }
     function fresh() { grid = [0, 1, 2, 3].map(() => [null, null, null, null]); score = 0; won = false; keep = false; prev = null; gb.querySelectorAll('.g2-t').forEach(e => e.remove()); add(); add(); ov.hidden = true; render(); }
     g(ov, '[data-go]').onclick = () => { if (ov.dataset.win) { keep = true; ov.hidden = true; } else fresh(); };
@@ -135,7 +138,7 @@
     const kd = e => { if (!document.body.contains(gb)) return document.removeEventListener('keydown', kd); const d = KEYS[e.code]; if (d) { e.preventDefault(); move(d); } };
     document.addEventListener('keydown', kd); swipe(gb, move);
     window.addEventListener('resize', () => render());
-    fresh();
+    fresh(); lb.show(box, 'g2048');
   };
 
   // ---------- Каталог игр ----------
@@ -157,6 +160,49 @@
     return box;
   };
 
-  T.GM = { L, best, shell, swipe, KEYS, CREDIT };
+
+  // ---------- Общая таблица рекордов ----------
+  const NICK = 'toolo_nick';
+  const fmtV = (low, v) => low ? Math.floor(v / 60) + ':' + String(v % 60).padStart(2, '0') : Number(v).toLocaleString('ru-RU');
+  const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  const lb = {
+    el(box) {
+      let el = box.querySelector('.gm-lb');
+      if (!el) { el = document.createElement('div'); el.className = 'gm-lb'; const cr = box.querySelector('.gm-cr'); box.insertBefore(el, cr); }
+      return el;
+    },
+    async show(box, key, mine) {
+      const el = lb.el(box); el.dataset.key = key; if (!el.dataset.tab) el.dataset.tab = 'all';
+      if (!el.querySelector('[data-list]')) el.innerHTML = `<div class="gm-lb-h"><b>🏆 ${L({ ru: 'Таблица рекордов', kk: 'Рекордтар кестесі', en: 'Leaderboard' })}</b><div class="tm-chips"><button type="button" data-tab="all" class="on">${L({ ru: 'Всё время', kk: 'Барлық уақыт', en: 'All time' })}</button><button type="button" data-tab="today">${L({ ru: 'Сегодня', kk: 'Бүгін', en: 'Today' })}</button></div></div><div data-form></div><ol data-list class="gm-lb-l"><li class="gm-lb-e">…</li></ol>`;
+      el.onclick = e => { const t = e.target.closest('[data-tab]'); if (!t) return; el.dataset.tab = t.dataset.tab; T.qa('[data-tab]', el).forEach(x => x.classList.toggle('on', x === t)); lb.render(el); };
+      try { const r = await fetch('/api/scores?g=' + encodeURIComponent(key)); el._d = await r.json(); } catch (e) { el._d = { all: [], today: [] }; }
+      if (mine) el._mine = mine; lb.render(el);
+    },
+    render(el) {
+      const d = el._d || { all: [], today: [] }, rows = (el.dataset.tab === 'today' ? d.today : d.all) || [];
+      el.querySelector('[data-list]').innerHTML = rows.length ? rows.map((r, i) => `<li class="${el._mine && r.name === el._mine ? 'me' : ''}"><span>${['🥇', '🥈', '🥉'][i] || (i + 1)}</span><b>${esc(r.name)}</b><em>${fmtV(d.low, r.v)}</em></li>`).join('') : `<li class="gm-lb-e">${L({ ru: 'Пока пусто — станьте первым!', kk: 'Әзірге бос — бірінші болыңыз!', en: 'Empty so far — be the first!' })}</li>`;
+    },
+    offer(box, key, v) {
+      if (!(v > 0)) return; const el = lb.el(box); lb.show(box, key);
+      const low = /^(mines|klondike|spider)/.test(key); let nick = ''; try { nick = localStorage.getItem(NICK) || ''; } catch (e) {}
+      const f = () => el.querySelector('[data-form]');
+      setTimeout(() => {
+        if (!f()) return;
+        f().innerHTML = `<div class="gm-lb-f"><span>${L({ ru: 'Ваш результат', kk: 'Сіздің нәтижеңіз', en: 'Your result' })}: <b>${fmtV(low, v)}</b>. ${L({ ru: 'Записать в таблицу?', kk: 'Кестеге жазу керек пе?', en: 'Add to the leaderboard?' })}</span>
+          <input data-nick maxlength="16" placeholder="${L({ ru: 'Ваш ник', kk: 'Лақап атыңыз', en: 'Nickname' })}" value="${esc(nick)}" autocomplete="nickname"><button type="button" class="tm-btn sm" data-send>${L({ ru: 'Записать', kk: 'Жазу', en: 'Submit' })}</button></div>
+          <div class="tm-note" style="margin:4px 0 0">${L({ ru: 'Только ник, без имени и контактов. Ник виден всем.', kk: 'Тек лақап ат, атыңыз бен байланыссыз. Лақап атты бәрі көреді.', en: 'Nickname only, no real name or contacts. Everyone can see it.' })}</div>`;
+        f().querySelector('[data-send]').onclick = async () => {
+          const name = f().querySelector('[data-nick]').value.trim(); if (name.length < 2) return f().querySelector('[data-nick]').focus();
+          try { localStorage.setItem(NICK, name); } catch (e) {}
+          try {
+            const r = await fetch('/api/scores', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ g: key, v, name }) }), d = await r.json();
+            if (!r.ok) { const m = { name_bad: L({ ru: 'Этот ник нельзя использовать — выберите другой.', kk: 'Бұл лақап атты қолдануға болмайды — басқасын таңдаңыз.', en: 'This nickname is not allowed — pick another.' }), rate: L({ ru: 'Слишком много записей. Попробуйте позже.', kk: 'Жазба тым көп. Кейінірек көріңіз.', en: 'Too many entries. Try later.' }) }[d.error] || L({ ru: 'Не удалось записать. Попробуйте позже.', kk: 'Жазу мүмкін болмады. Кейінірек көріңіз.', en: 'Could not save. Try later.' }); f().insertAdjacentHTML('beforeend', `<div class="tm-msg bad" style="margin-top:6px">${m}</div>`); return; }
+            el._d = d; el._mine = name; f().innerHTML = `<div class="tm-msg ok">${L({ ru: 'Записано! Ваше место', kk: 'Жазылды! Орныңыз', en: 'Saved! Your place' })}: ${d.place}</div>`; lb.render(el);
+          } catch (e) { f().insertAdjacentHTML('beforeend', `<div class="tm-msg bad" style="margin-top:6px">${L({ ru: 'Нет связи. Попробуйте позже.', kk: 'Байланыс жоқ. Кейінірек көріңіз.', en: 'No connection. Try later.' })}</div>`); }
+        };
+      }, 300);
+    }
+  };
+  T.GM = { L, best, shell, swipe, KEYS, CREDIT, lb };
   T.games = function (c, sub, opts = {}) { c.innerHTML = ''; const pane = document.createElement('div'); c.appendChild(pane); (TOOL[opts.only] || TOOL.list)(pane); };
 })(window.TM);

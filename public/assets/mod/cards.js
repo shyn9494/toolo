@@ -94,6 +94,7 @@
   const win = (box, GM, key, st) => {
     const { L, best } = GM; if (st.done) return; st.done = true; const s = Math.floor((Date.now() - st.time0) / 1000), b = best(key);
     if (!b || s < b) best(key, s);
+    GM.lb.offer(box, key, s);
     g(box, '[data-res]').innerHTML = `<div class="tm-msg ok" style="text-align:center;margin-top:10px">🎉 ${L({ ru: 'Пасьянс сошёлся!', kk: 'Пасьянс жиналды!', en: 'Solved!' })} ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}, ${st.moves} ${L({ ru: 'ходов', kk: 'жүріс', en: 'moves' })}${!b || s < b ? ' — ' + L({ ru: 'рекорд!', kk: 'рекорд!', en: 'best time!' }) : ''}</div>`;
   };
 
@@ -124,7 +125,7 @@
     function deal() {
       const d = shuffle([].concat(...[0, 1, 2, 3].map(s => Array.from({ length: 13 }, (_, i) => ({ s, r: i + 1, up: false })))));
       const st = { stock: [], waste: [], f0: [], f1: [], f2: [], f3: [] };
-      for (let k = 0; k < 7; k++) { st['t' + k] = d.splice(0, k + 1); st['t' + k][k].up = true; } st.stock = d; g(box, '[data-res]').innerHTML = ''; eng.newGame(st);
+      for (let k = 0; k < 7; k++) { st['t' + k] = d.splice(0, k + 1); st['t' + k][k].up = true; } st.stock = d; g(box, '[data-res]').innerHTML = ''; eng.newGame(st); GM.lb.show(box, 'klondike' + (draw3 ? 3 : 1));
     }
     box.addEventListener('click', e => {
       if (e.target.closest('[data-n]')) deal(); if (e.target.closest('[data-u]')) eng.undo();
@@ -165,7 +166,7 @@
       for (let k = 0; k < 104; k++) d.push({ s: S[k % S.length], r: (k % 13) + 1, up: false });
       shuffle(d); const st = { done8: 0 };
       for (let k = 0; k < 10; k++) { st['t' + k] = d.splice(0, k < 4 ? 6 : 5); st['t' + k][st['t' + k].length - 1].up = true; }
-      st.stock = d; g(box, '[data-res]').innerHTML = ''; eng.newGame(st);
+      st.stock = d; g(box, '[data-res]').innerHTML = ''; eng.newGame(st); GM.lb.show(box, 'spider' + suits);
     }
     box.addEventListener('click', e => {
       if (e.target.closest('[data-n]')) deal(); if (e.target.closest('[data-u]')) eng.undo();
@@ -175,7 +176,7 @@
   }
 
   T.cards = async function (c, sub, opts = {}) {
-    if (!T.GM) await T.load('/assets/mod/games.js?v=15');
+    if (!T.GM) await T.load('/assets/mod/games.js?v=16');
     c.innerHTML = ''; const pane = document.createElement('div'); c.appendChild(pane); T.css('/assets/mod/mod.css');
     (opts.only === 'spider' ? spider : klondike)(pane, T.GM);
   };

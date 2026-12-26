@@ -19,7 +19,7 @@
   // кольцо стен вокруг юрты (в полуклетках)
   const RING = []; for (let i = 11; i <= 14; i++) for (let j = 23; j <= 25; j++) if (!(i >= 12 && i <= 13 && j >= 24)) RING.push([i, j]);
   T.tanks = async function (c) {
-    if (!T.GM) await T.load('/assets/mod/games.js?v=15');
+    if (!T.GM) await T.load('/assets/mod/games.js?v=16');
     const { L, best, shell, KEYS } = T.GM; c.innerHTML = ''; const pane = document.createElement('div'); c.appendChild(pane); T.css('/assets/mod/mod.css');
     const box = shell(pane, L({ ru: '🛡️ Танчики', kk: '🛡️ Танкілер', en: '🛡️ Tanks' }), `
       <div class="gm-top"><div class="gm-sc"><div><small>${L({ ru: 'Очки', kk: 'Ұпай', en: 'Score' })}</small><b data-s>0</b></div><div><small>${L({ ru: 'Рекорд', kk: 'Рекорд', en: 'Best' })}</small><b data-b>${best('tanks')}</b></div></div>
@@ -179,7 +179,7 @@
     let last = 0, acc = 0;
     function loop(t) { if (!document.body.contains(cv)) return; acc += last ? Math.min(100, t - last) : 16; last = t; while (acc >= 16) { if (run) step(); acc -= 16; } draw(); raf = requestAnimationFrame(loop); }
     function start() { score = 0; lives = 3; level = 1; power = 0; nextLife = 20000; load(); upd(); run = true; g(box, '[data-ov]').hidden = true; }
-    function end() { run = false; const b = best('tanks'); if (score > b) { best('tanks', score); g(box, '[data-b]').textContent = score; } const ov = g(box, '[data-ov]'); ov.hidden = false; g(ov, '[data-t]').textContent = baseDead ? L({ ru: 'Юрту разрушили', kk: 'Киіз үй қирады', en: 'The yurt fell' }) : L({ ru: 'Игра окончена', kk: 'Ойын аяқталды', en: 'Game over' }); g(ov, '[data-msg]').textContent = L({ ru: 'Очки', kk: 'Ұпай', en: 'Score' }) + ': ' + score + (score > b ? ' — ' + L({ ru: 'новый рекорд!', kk: 'жаңа рекорд!', en: 'new best!' }) : ''); g(ov, '[data-go]').textContent = L({ ru: 'Ещё раз', kk: 'Тағы да', en: 'Play again' }); }
+    function end() { run = false; T.GM.lb.offer(box, 'tanks', score); const b = best('tanks'); if (score > b) { best('tanks', score); g(box, '[data-b]').textContent = score; } const ov = g(box, '[data-ov]'); ov.hidden = false; g(ov, '[data-t]').textContent = baseDead ? L({ ru: 'Юрту разрушили', kk: 'Киіз үй қирады', en: 'The yurt fell' }) : L({ ru: 'Игра окончена', kk: 'Ойын аяқталды', en: 'Game over' }); g(ov, '[data-msg]').textContent = L({ ru: 'Очки', kk: 'Ұпай', en: 'Score' }) + ': ' + score + (score > b ? ' — ' + L({ ru: 'новый рекорд!', kk: 'жаңа рекорд!', en: 'new best!' }) : ''); g(ov, '[data-go]').textContent = L({ ru: 'Ещё раз', kk: 'Тағы да', en: 'Play again' }); }
     g(box, '[data-go]').onclick = start;
     T.qa('[data-d]', box).forEach(b => { b.addEventListener('pointerdown', e => { e.preventDefault(); held = b.dataset.d; }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => { if (held === b.dataset.d) held = null; })); });
     const fb = g(box, '[data-f]'); fb.addEventListener('pointerdown', e => { e.preventDefault(); fire = true; }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => fb.addEventListener(ev, () => { fire = false; }));
@@ -187,6 +187,6 @@
     const kd = e => { if (!document.body.contains(cv)) return document.removeEventListener('keydown', kd); const d = KEYS[e.code]; if (d) { e.preventDefault(); keys.add(d); held = d; } if (e.code === 'Space') { e.preventDefault(); fire = true; } };
     document.addEventListener('keydown', kd);
     document.addEventListener('keyup', e => { const d = KEYS[e.code]; if (d) { keys.delete(d); held = keys.size ? [...keys].pop() : null; } if (e.code === 'Space') fire = false; });
-    level = 1; load(); raf = requestAnimationFrame(loop);
+    level = 1; load(); raf = requestAnimationFrame(loop); T.GM.lb.show(box, 'tanks');
   };
 })(window.TM);

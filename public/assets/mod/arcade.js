@@ -35,7 +35,7 @@
       const sz = Math.max(22, Math.min(34, Math.floor((Math.min(560, box.clientWidth - 40)) / Math.min(lv.w, 16)) - 2));
       gb.style.gridTemplateColumns = `repeat(${lv.w},${sz}px)`;
       gb.innerHTML = cells.map((c, i) => `<button type="button" data-c="${i}" style="all:unset;box-sizing:border-box;width:${sz}px;height:${sz}px;border-radius:5px;background:#dfe7ec;box-shadow:inset 0 -2px #b6c3cb;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:${sz * .55}px;cursor:pointer;user-select:none"></button>`).join('');
-      g(box, '[data-m]').textContent = lv.m; g(box, '[data-tm]').textContent = 0; const b = best('mines_' + lv.k); g(box, '[data-b]').textContent = b ? b + ' c' : '—';
+      g(box, '[data-m]').textContent = lv.m; g(box, '[data-tm]').textContent = 0; GM.lb.show(box, 'mines_' + lv.k); const b = best('mines_' + lv.k); g(box, '[data-b]').textContent = b ? b + ' c' : '—';
     }
     function plant(safe) {
       const ban = new Set([safe, ...nb(safe)]); let k = 0;
@@ -56,6 +56,7 @@
         over = true; clearInterval(timer); const s = Math.max(1, Math.round((Date.now() - t0) / 1000)), b = best('mines_' + lv.k);
         cells.forEach(k => { if (k.m && !k.f) { k.f = true; paint(k); } }); g(box, '[data-m]').textContent = 0;
         if (!b || s < b) { best('mines_' + lv.k, s); g(box, '[data-b]').textContent = s + ' c'; }
+        GM.lb.offer(box, 'mines_' + lv.k, s);
         alert0(L({ ru: `Победа! ${s} c`, kk: `Жеңіс! ${s} с`, en: `You win! ${s} s` }) + (!b || s < b ? ' — ' + L({ ru: 'новый рекорд!', kk: 'жаңа рекорд!', en: 'new best!' }) : ''));
       }
     }
@@ -122,13 +123,13 @@
       g(box, '[data-s]').textContent = score; draw();
     }
     function start() { grid = Array.from({ length: H }, () => Array(W).fill(0)); score = 0; lines = 0; level = 1; bag = []; cur = piece(take()); next = take(); run = true; g(box, '[data-ov]').hidden = true; restart(); draw(); ['s', 'r'].forEach(k => { g(box, `[data-${k}]`).textContent = 0; }); g(box, '[data-l]').textContent = 1; }
-    function end() { run = false; clearInterval(tm); const b = best('blocks'); if (score > b) { best('blocks', score); g(box, '[data-b]').textContent = score; } overlay(box, L, score > b ? L({ ru: 'Новый рекорд!', kk: 'Жаңа рекорд!', en: 'New best!' }) : L({ ru: 'Игра окончена', kk: 'Ойын аяқталды', en: 'Game over' }), L({ ru: 'Очки', kk: 'Ұпай', en: 'Score' }) + ': ' + score); }
+    function end() { run = false; clearInterval(tm); GM.lb.offer(box, 'blocks', score); const b = best('blocks'); if (score > b) { best('blocks', score); g(box, '[data-b]').textContent = score; } overlay(box, L, score > b ? L({ ru: 'Новый рекорд!', kk: 'Жаңа рекорд!', en: 'New best!' }) : L({ ru: 'Игра окончена', kk: 'Ойын аяқталды', en: 'Game over' }), L({ ru: 'Очки', kk: 'Ұпай', en: 'Score' }) + ': ' + score); }
     g(box, '[data-go]').onclick = start;
     T.qa('[data-k]', box).forEach(b => hold(b, () => key(b.dataset.k), b.dataset.k === 'U' || b.dataset.k === 'X' ? 0 : 90));
     const kd = e => { if (!alive(cv)) return document.removeEventListener('keydown', kd); const k = KEYS[e.code] || (e.code === 'Space' ? 'X' : null); if (k && run) { e.preventDefault(); key(k); } };
     document.addEventListener('keydown', kd); swipe(g(box, '.gm-cv'), d => key(d === 'D' ? 'X' : d));
     document.addEventListener('visibilitychange', () => { if (document.hidden && run) { run = false; clearInterval(tm); overlay(box, L, '⏸', L({ ru: 'Пауза', kk: 'Үзіліс', en: 'Paused' }), L({ ru: 'Продолжить', kk: 'Жалғастыру', en: 'Resume' })); g(box, '[data-go]').onclick = () => { g(box, '[data-ov]').hidden = true; run = true; restart(); g(box, '[data-go]').onclick = start; }; } });
-    grid = Array.from({ length: H }, () => Array(W).fill(0)); draw();
+    grid = Array.from({ length: H }, () => Array(W).fill(0)); draw(); GM.lb.show(box, 'blocks');
   };
 
   // ---------- Арканоид ----------
@@ -177,13 +178,13 @@
       if (run && stuck) { x.fillStyle = 'rgba(255,255,255,.7)'; x.font = '600 15px system-ui'; x.textAlign = 'center'; x.fillText(L({ ru: 'Нажмите, чтобы запустить мяч', kk: 'Допты ұшыру үшін басыңыз', en: 'Tap to launch the ball' }), Wd / 2, Hd / 2 + 60); }
       raf = requestAnimationFrame(loop);
     }
-    function end() { run = false; const b = best('bricks'); if (score > b) { best('bricks', score); g(box, '[data-b]').textContent = score; } overlay(box, L, score > b ? L({ ru: 'Новый рекорд!', kk: 'Жаңа рекорд!', en: 'New best!' }) : L({ ru: 'Игра окончена', kk: 'Ойын аяқталды', en: 'Game over' }), L({ ru: 'Очки', kk: 'Ұпай', en: 'Score' }) + ': ' + score); raf = requestAnimationFrame(loop); }
+    function end() { run = false; GM.lb.offer(box, 'bricks', score); const b = best('bricks'); if (score > b) { best('bricks', score); g(box, '[data-b]').textContent = score; } overlay(box, L, score > b ? L({ ru: 'Новый рекорд!', kk: 'Жаңа рекорд!', en: 'New best!' }) : L({ ru: 'Игра окончена', kk: 'Ойын аяқталды', en: 'Game over' }), L({ ru: 'Очки', kk: 'Ұпай', en: 'Score' }) + ': ' + score); raf = requestAnimationFrame(loop); }
     const move = e => { const r = cv.getBoundingClientRect(); pad.x = (e.clientX - r.left) / r.width * Wd - pad.w / 2; };
     cv.addEventListener('pointermove', e => { if (run) move(e); }); cv.addEventListener('pointerdown', e => { if (!run) return; move(e); if (stuck) stuck = false; });
     cv.style.touchAction = 'none';
     const kd = e => { if (!alive(cv)) return document.removeEventListener('keydown', kd); if (e.code === 'ArrowLeft') { keys.L = true; e.preventDefault(); } if (e.code === 'ArrowRight') { keys.R = true; e.preventDefault(); } if (e.code === 'Space' && run) { stuck = false; e.preventDefault(); } };
     document.addEventListener('keydown', kd); document.addEventListener('keyup', e => { if (e.code === 'ArrowLeft') keys.L = false; if (e.code === 'ArrowRight') keys.R = false; });
-    g(box, '[data-go]').onclick = start; level = 1; build(); reset(); raf = requestAnimationFrame(loop);
+    g(box, '[data-go]').onclick = start; level = 1; build(); reset(); raf = requestAnimationFrame(loop); GM.lb.show(box, 'bricks');
   };
 
   // ---------- Захват поля ----------
@@ -242,16 +243,16 @@
       x.fillStyle = '#ef4444'; x.fillRect(p.x * S - 1, p.y * S - 1, S + 2, S + 2); x.strokeStyle = '#fff'; x.lineWidth = 2; x.strokeRect(p.x * S - 1, p.y * S - 1, S + 2, S + 2);
     }
     function start() { score = 0; lives = 3; level = 1; lvl(); run = true; g(box, '[data-ov]').hidden = true; g(box, '[data-s]').textContent = 0; g(box, '[data-lv]').textContent = 3; g(box, '[data-p]').textContent = '0%'; clearInterval(tm); tm = setInterval(step, 45); }
-    function end() { run = false; clearInterval(tm); const b = best('xonix'); if (score > b) { best('xonix', score); g(box, '[data-b]').textContent = score; } overlay(box, L, score > b ? L({ ru: 'Новый рекорд!', kk: 'Жаңа рекорд!', en: 'New best!' }) : L({ ru: 'Игра окончена', kk: 'Ойын аяқталды', en: 'Game over' }), L({ ru: 'Очки', kk: 'Ұпай', en: 'Score' }) + ': ' + score); }
+    function end() { run = false; clearInterval(tm); GM.lb.offer(box, 'xonix', score); const b = best('xonix'); if (score > b) { best('xonix', score); g(box, '[data-b]').textContent = score; } overlay(box, L, score > b ? L({ ru: 'Новый рекорд!', kk: 'Жаңа рекорд!', en: 'New best!' }) : L({ ru: 'Игра окончена', kk: 'Ойын аяқталды', en: 'Game over' }), L({ ru: 'Очки', kk: 'Ұпай', en: 'Score' }) + ': ' + score); }
     const go = d => { if (run) dir = d; };
     g(box, '[data-go]').onclick = start; T.qa('[data-d]', box).forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); go(b.dataset.d); }));
     const kd = e => { if (!alive(cv)) return document.removeEventListener('keydown', kd); const d = KEYS[e.code]; if (d) { e.preventDefault(); go(d); } if (e.code === 'Space') { e.preventDefault(); go('S'); } };
     document.addEventListener('keydown', kd); swipe(g(box, '.gm-cv'), go);
-    level = 1; lvl(); draw();
+    level = 1; lvl(); draw(); GM.lb.show(box, 'xonix');
   };
 
   T.arcade = async function (c, sub, opts = {}) {
-    if (!T.GM) await T.load('/assets/mod/games.js?v=15');
+    if (!T.GM) await T.load('/assets/mod/games.js?v=16');
     c.innerHTML = ''; const pane = document.createElement('div'); c.appendChild(pane);
     T.css('/assets/mod/mod.css'); (TOOL[opts.only] || TOOL.mines)(pane, T.GM);
   };

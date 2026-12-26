@@ -74,7 +74,7 @@ def make(slug, mod, only, section, section_hash, h1, title, desc, lead, article,
 <script type="application/ld+json">
 {json.dumps(ld, ensure_ascii=False)}
 </script>
-<script src="/assets/hit.js?v=9" defer></script>
+<script src="/assets/hit.js?v=10" defer></script>
 </head>
 <body>
 <header class="top"><a href="/">toolo<small>рабочий портал Казахстана</small></a>

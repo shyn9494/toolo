@@ -37,7 +37,7 @@
     '#tn .tn-kv{display:flex;justify-content:space-between;margin-top:5px}#tn .tn-kv b{color:var(--ink,#0f2430)}' +
     'html.tn-mini #tn{width:68px}html.tn-mini #tn .tn-t,html.tn-mini #tn .tn-c,html.tn-mini #tn .tn-ch,html.tn-mini #tn .tn-q,html.tn-mini #tn .tn-sub,html.tn-mini #tn .tn-foot,html.tn-mini #tn .tn-logo b{display:none}' +
     'html.tn-mini #tn .tn-top{flex-direction:column}html.tn-mini #tn .tn-g{justify-content:center;padding:6px 0}html.tn-mini #tn .tn-x{transform:rotate(180deg)}' +
-    '#tn-btn{position:fixed;left:12px;bottom:14px;z-index:43;display:flex;align-items:center;gap:7px;padding:11px 15px;border-radius:999px;border:0;background:#00648a;color:#fff;font:800 14px inherit;font-family:inherit;box-shadow:0 8px 24px rgba(0,60,90,.3);cursor:pointer}html.tn-on #tn-btn{display:none}' +
+    'html:not(.tn-on) body{padding-bottom:72px}#tn-btn{position:fixed;left:12px;bottom:14px;z-index:43;display:flex;align-items:center;gap:7px;padding:11px 15px;border-radius:999px;border:0;background:#00648a;color:#fff;font:800 14px inherit;font-family:inherit;box-shadow:0 8px 24px rgba(0,60,90,.3);cursor:pointer}html.tn-on #tn-btn{display:none}' +
     '@media print{#tn,#tn-btn,#tn-bd{display:none!important}html.tn-on body{padding-left:0!important}}';
 
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };

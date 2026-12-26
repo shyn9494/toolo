@@ -22,7 +22,7 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
   })();
   try { if (!/^\/(admin|statistika)(\/|$)/.test(location.pathname)) { var hm = 'open'; try { hm = localStorage.getItem('toolo_nav') || 'open'; } catch (e) {} var H = document.documentElement; if (matchMedia('(min-width: 1180px)').matches) H.classList.add('tn-on'); if (hm === 'mini') H.classList.add('tn-mini'); } } catch (e) {}
-  try { var nv = document.createElement('script'); nv.src = '/assets/nav.js?v=3'; document.head.appendChild(nv); } catch (e) {}
+  try { var nv = document.createElement('script'); nv.src = '/assets/nav.js?v=4'; document.head.appendChild(nv); } catch (e) {}
   if (navigator.webdriver) return;
   var first = true;
   window.tooloHit = function (path) {

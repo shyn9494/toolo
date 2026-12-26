@@ -44,7 +44,7 @@
       '##########  #########  ##########  #######  ######################  ######  ######################  ############################  '] }
   ];
   T.batyr = async function (c) {
-    if (!T.GM) await T.load('/assets/mod/games.js?v=15');
+    if (!T.GM) await T.load('/assets/mod/games.js?v=16');
     const { L, best, shell } = T.GM; c.innerHTML = ''; const pane = document.createElement('div'); c.appendChild(pane); T.css('/assets/mod/mod.css');
     const box = shell(pane, L({ ru: '🏇 Батыр', kk: '🏇 Батыр', en: '🏇 Batyr' }), `
       <div class="gm-cv" style="background:#000"><canvas width="${VW}" height="${VH}" style="width:100%;display:block"></canvas>
@@ -190,7 +190,7 @@
       else end(true);
     }
     function end(won) {
-      run = false; const b = best('batyr'); if (score > b) best('batyr', score);
+      run = false; T.GM.lb.offer(box, 'batyr', score); const b = best('batyr'); if (score > b) best('batyr', score);
       const ov = g(box, '[data-ov]'); ov.hidden = false;
       g(ov, '[data-t]').textContent = won ? L({ ru: 'Батыр дошёл до конца!', kk: 'Батыр мақсатқа жетті!', en: 'The batyr made it!' }) : L({ ru: 'Попробуйте ещё раз', kk: 'Тағы байқап көріңіз', en: 'Try again' });
       g(ov, '[data-msg]').textContent = L({ ru: 'Очки', kk: 'Ұпай', en: 'Score' }) + ': ' + score + (score > b ? ' — ' + L({ ru: 'новый рекорд!', kk: 'жаңа рекорд!', en: 'new best!' }) : ' · ' + L({ ru: 'Рекорд', kk: 'Рекорд', en: 'Best' }) + ': ' + Math.max(b, score));
@@ -205,6 +205,6 @@
     const kd = e => { if (!document.body.contains(cv)) return document.removeEventListener('keydown', kd); const k = MAP[e.code]; if (k) { e.preventDefault(); K[k] = 1; } };
     document.addEventListener('keydown', kd); document.addEventListener('keyup', e => { const k = MAP[e.code]; if (k) K[k] = 0; });
     document.addEventListener('visibilitychange', () => { if (document.hidden) Object.keys(K).forEach(k => { K[k] = 0; }); });
-    li = 0; score = 0; lives = 3; load(0); raf = requestAnimationFrame(loop);
+    li = 0; score = 0; lives = 3; load(0); raf = requestAnimationFrame(loop); T.GM.lb.show(box, 'batyr');
   };
 })(window.TM);
