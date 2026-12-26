@@ -1141,6 +1141,7 @@ window.TOOLO_DICT = Object.assign(window.TOOLO_DICT || {}, {
 "Установить приложение": "Install the app",
 "На iPhone: откройте сайт в Safari, нажмите <b>«Поделиться»</b> ⬆️ внизу экрана и выберите <b>«На экран Домой»</b>.": "On iPhone: open the site in Safari, tap <b>Share</b> ⬆️ at the bottom and choose <b>Add to Home Screen</b>.",
 "Откройте меню браузера ⋮ и выберите <b>«Установить приложение»</b> или <b>«Добавить на главный экран»</b>.": "Open the browser menu ⋮ and choose <b>Install app</b> or <b>Add to Home screen</b>.",
+"Реклама. Go Travel Un Limited · Авиасейлс": "Advertisement. Go Travel Un Limited · Aviasales",
 "Отслеживание Jana Post": "Jana Post tracking",
 "Посылки с Pinduoduo по трек-номеру и когда ждать заказ из Китая.": "Pinduoduo parcels by tracking number and when to expect an order from China.",
 "Отслеживание Казпочты": "Kazpost tracking",

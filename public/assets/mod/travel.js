@@ -20,6 +20,17 @@
   const apOpts = sel => AP.map(([c, n]) => `<option value="${c}" ${c === sel ? 'selected' : ''}>${n} (${c})</option>`).join('');
   const links = list => '<div class="tm-links">' + list.map(([u, t, s]) => `<a href="${esc(u)}" target="_blank" rel="noopener"><b>${t} ↗</b><span>${s}</span></a>`).join('') + '</div>';
 
+  // Форма поиска Авиасейлс (партнёрская программа Travelpayouts). Скрипт грузится, только когда блок виден на экране.
+  const AVIA = 'https://tpwdg.com/content?currency=kzt&trs=625373&shmarker=830124&show_hotels=true&powered_by=true&locale={L}&searchUrl=www.aviasales.kz%2Fsearch&primary_override=%2300afca&color_button=%2300afca&color_icons=%2300afca&dark=%23262626&light=%23FFFFFF&secondary=%23FFFFFF&special=%23C4C4C4&color_focused=%2300afca&border_radius=12&plain=false&promo_id=7879&campaign_id=100';
+  const aviaAd = pane => {
+    const w = document.createElement('div'); w.className = 'tm-box tp-ad';
+    w.innerHTML = '<div style="font-size:12px;opacity:.7;margin:0 0 8px">Реклама. Go Travel Un Limited · Авиасейлс</div><div data-slot style="min-height:200px"></div>';
+    pane.appendChild(w);
+    const go = () => { const sc = document.createElement('script'); sc.async = true; sc.charset = 'utf-8'; sc.src = AVIA.replace('{L}', /^\/en(\/|$)/.test(location.pathname) ? 'en' : 'ru'); w.querySelector('[data-slot]').appendChild(sc); };
+    if (!('IntersectionObserver' in window)) return go();
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); go(); } }, { rootMargin: '300px' }); io.observe(w);
+  };
+
   const TOOL = {};
   TOOL.flights = pane => {
     const b = box(pane, 'Поиск авиабилетов', 'Заполните маршрут — откроем поиск сразу с вашими датами на сервисах сравнения цен.', `
@@ -35,7 +46,7 @@
       if (!d1) { g(b, '[data-out]').innerHTML = '<div class="tm-msg warn">Укажите дату вылета.</div>'; return; }
       if (d2 && d2 < d1) { g(b, '[data-out]').innerHTML = '<div class="tm-msg warn">Дата возвращения раньше даты вылета.</div>'; return; }
       const dm = s => s.slice(8, 10) + s.slice(5, 7);
-      const av = `https://www.aviasales.kz/search/${f}${dm(d1)}${t}${d2 ? dm(d2) : ''}${p}`;
+      const av = `https://www.aviasales.kz/search/${f}${dm(d1)}${t}${d2 ? dm(d2) : ''}${p}?marker=830124.flights`; // партнёрская ссылка Travelpayouts
       const name = c => (AP.find(x => x[0] === c) || [c, c])[1];
       const gf = `https://www.google.com/travel/flights?hl=ru&curr=KZT&q=${encodeURIComponent(`Flights from ${f} to ${t} on ${d1}${d2 ? ' returning ' + d2 : ''} ${p} adults`)}`;
       g(b, '[data-out]').innerHTML = `<div class="tm-msg ok">${esc(name(f))} → ${esc(name(t))}, ${new Date(d1 + 'T12:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}${d2 ? ' — ' + new Date(d2 + 'T12:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }) : ''}, пассажиров: ${p}</div>` +
@@ -134,7 +145,7 @@
     T.css('/assets/mod/mod.css');
     c.innerHTML = opts.bare ? '' : '<h1 class="ttl">Путешествия</h1><p class="sub">Авиабилеты, отели, поезда, безвизовые страны и конвертер валют</p>';
     const wrap = document.createElement('div'); c.appendChild(wrap);
-    if (opts.only) { const p = document.createElement('div'); wrap.appendChild(p); TOOL[opts.only](p); return; }
+    if (opts.only) { const p = document.createElement('div'); wrap.appendChild(p); TOOL[opts.only](p); if (opts.only === 'flights' || opts.only === 'visa') aviaAd(p); return; }
     T.tabs(wrap, TOOLS, (id, pane) => TOOL[id](pane), sub, opts.noHash ? null : 'travel');
   };
 })(window.TM);
