@@ -13,10 +13,10 @@
     en: { t: 'Document templates', l: 'Pick a template and fill in the fields — the document builds as you type. Download it as Word or Excel. Templates are in Russian and Kazakh, as used in Kazakhstan.', q: 'Search (in Russian): отпуск, договор аренды, табель…', all: 'All', found: 'Templates', none: 'Nothing found. Try another word.', open: 'Fill in', back: '← All templates', fill: 'Fill in the fields', prev: 'Preview', word: 'Download Word', excel: 'Download Excel', print: 'Print or PDF', clear: 'Clear fields', saved: 'Fields are remembered in this browser.', disc: 'Templates are provided for reference and convenience. This is not legal advice: toolo is not responsible for the consequences of using them. Before signing, check the text against your situation and current rules, and see a lawyer or notary for complex deals.', load: 'Loading templates…', ex: 'Excel', wd: 'Word' }
   });
   const CATS = { hr: { ru: 'Кадры', kk: 'Кадрлар', en: 'HR' }, buh: { ru: 'Бухгалтерия и ИП', kk: 'Бухгалтерия және ЖК', en: 'Accounting' }, dog: { ru: 'Договоры', kk: 'Шарттар', en: 'Contracts' }, life: { ru: 'Личные', kk: 'Жеке', en: 'Personal' }, office: { ru: 'Офис', kk: 'Кеңсе', en: 'Office' }, kk: { ru: 'На казахском', kk: 'Қазақша', en: 'In Kazakh' } };
-  const PAIR = { priem: 'kk-priem', uvol: 'kk-uvol', otpusk: 'kk-otpusk', obyasn: 'kk-obyasn', sluzh: 'kk-sluzh', 'dover-prost': 'kk-dover' };
-  const RU_OF = Object.fromEntries(Object.entries(PAIR).map(([a, b]) => [b, a]));
+  // пары «русский — казахский» приходят из данных: поле alt
+  const PAIR = {}, RU_OF = {};
   let DATA = null;
-  const load = () => DATA ? Promise.resolve(DATA) : fetch('/assets/data/templates-v1.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(d => (DATA = d));
+  const load = () => DATA ? Promise.resolve(DATA) : fetch('/assets/data/templates-v1.json?v=2').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(d => { d.list.forEach(t => { if (t.alt) { if (t.lang === 'kk') RU_OF[t.id] = t.alt; else PAIR[t.id] = t.alt; } }); return (DATA = d); });
   const vals = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } };
   const keep = v => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} };
   const norm = s => String(s || '').toLowerCase().replace(/ё/g, 'е');
@@ -83,6 +83,7 @@
 
   // ---------- экраны ----------
   function list(pane, d, st) {
+    const show = tp => (LG() === 'kk' && PAIR[tp.id] && d.list.find(x => x.id === PAIR[tp.id])) || tp;
     const cats = d.cats.map(c => c[0]).filter(c => c !== 'kk');
     pane.innerHTML = `<div class="tm-box"><div class="tm-msg" style="font-size:13.5px;margin-top:0">⚖️ ${C.disc}</div>
       <label class="tm-f" for="tpl-q" style="margin-top:12px">${C.q.split(':')[0]}</label><input id="tpl-q" data-q placeholder="${esc(C.q)}" value="${esc(st.q || '')}" autocomplete="off">
@@ -91,7 +92,7 @@
     const draw = () => {
       const q = norm(st.q).split(/\s+/).filter(Boolean);
       const items = d.list.filter(tp => !RU_OF[tp.id] && (!st.cat || st.cat === 'all' || tp.cat === st.cat) && q.every(w => norm(tp.t + ' ' + tp.d + ' ' + tp.tags + ' ' + (PAIR[tp.id] ? (d.list.find(x => x.id === PAIR[tp.id]) || {}).t + ' ' : '') + (CATS[tp.cat] ? CATS[tp.cat].ru : '')).includes(w)));
-      g(pane, '[data-l]').innerHTML = items.length ? `<div class="tm-note" style="margin:0 0 8px">${C.found}: ${items.length}</div><div class="tm-links" data-notr>${items.map(tp => `<a href="#" data-id="${tp.id}"><i>${tp.kind === 'xlsx' ? C.ex : C.wd}</i><b>${esc(tp.t)}</b><span>${esc(tp.d)}</span></a>`).join('')}</div>` : `<div class="tm-msg">${C.none}</div>`;
+      g(pane, '[data-l]').innerHTML = items.length ? `<div class="tm-note" style="margin:0 0 8px">${C.found}: ${items.length}</div><div class="tm-links" data-notr>${items.map(tp => `<a href="#" data-id="${tp.id}"><i>${tp.kind === 'xlsx' ? C.ex : C.wd}</i><b>${esc(show(tp).t)}</b><span>${esc(show(tp).d)}</span></a>`).join('')}</div>` : `<div class="tm-msg">${C.none}</div>`;
     };
     let tm; g(pane, '[data-q]').addEventListener('input', e => { st.q = e.target.value; clearTimeout(tm); tm = setTimeout(draw, 150); });
     pane.onclick = e => {
