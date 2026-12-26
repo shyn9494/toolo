@@ -1136,6 +1136,8 @@ window.TOOLO_DICT = Object.assign(window.TOOLO_DICT || {}, {
 "Защитите юрту от вражеских танков.": "Defend the yurt from enemy tanks.",
 "Захват поля": "Field capture",
 "Отрезайте территорию от шаров, захватите 75%.": "Cut territory away from the balls, capture 75%.",
+"Игра «Батыр»": "The Batyr game",
+"Платформер о степном богатыре и ещё 10 игр": "A steppe hero platformer and 10 more games",
 "Отслеживание Jana Post": "Jana Post tracking",
 "Посылки с Pinduoduo по трек-номеру и когда ждать заказ из Китая.": "Pinduoduo parcels by tracking number and when to expect an order from China.",
 "Отслеживание Казпочты": "Kazpost tracking",

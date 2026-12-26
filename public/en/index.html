@@ -129,7 +129,7 @@
 </style>
 <link rel="stylesheet" href="/assets/theme.css?v=7">
 <link rel="stylesheet" href="/assets/home.css?v=3">
-<script src="/assets/i18n.js?v=13"></script>
+<script src="/assets/i18n.js?v=14"></script>
 <script>window.TOOLO_HUB=true</script>
 <script src="/assets/hit.js?v=8"></script>
 </head>
@@ -406,7 +406,7 @@ function renderHome(c){
   let pins; try{pins=JSON.parse(localStorage.getItem('toolo_pins')||'null');}catch(e){} if(!Array.isArray(pins))pins=DEF_PINS.slice();
   const savePins=()=>{try{localStorage.setItem('toolo_pins',JSON.stringify(pins));}catch(e){}};
   const esc=s=>String(s).replace(/[&<>"]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]));
-  const NEW=[['/shablony-dokumentov','📄','Шаблоны документов','39 заявлений, приказов и договоров в Word и Excel','#b45309'],['/foto-na-dokumenty','🪪','Фото на документы','3×4, виза, США — лист А4 для печати','#00afca'],['/prezentaciya-iz-teksta','📊','Презентация из текста','Напишите план — получите PowerPoint','#9333ea'],['/heic-v-jpg','🔁','HEIC в JPG','Фото с iPhone — в JPG за секунды','#0f766e']];
+  const NEW=[['/shablony-dokumentov','📄','Шаблоны документов','39 заявлений, приказов и договоров в Word и Excel','#b45309'],['/foto-na-dokumenty','🪪','Фото на документы','3×4, виза, США — лист А4 для печати','#00afca'],['/prezentaciya-iz-teksta','📊','Презентация из текста','Напишите план — получите PowerPoint','#9333ea'],['/igra-batyr','🏇','Игра «Батыр»','Платформер о степном богатыре и ещё 10 игр','#e11d48']];
   c.innerHTML=`<div class="hbw"><div class="hb">
    <div class="hb-main">
     <section class="hb-hero">
