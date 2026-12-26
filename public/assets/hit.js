@@ -3,6 +3,7 @@
   'use strict';
   // основной адрес сайта — toolokz.com: со старого адреса и с www переводим туда же, на ту же страницу
   if (location.hostname === 'toolo-kz.pages.dev' || location.hostname === 'www.toolokz.com') { location.replace('https://toolokz.com' + location.pathname + location.search + location.hash); return; }
+  try { var nh = /[?&]nohit=([01])/.exec(location.search); if (nh) { if (nh[1] === '1') localStorage.setItem('toolo_nohit', '1'); else localStorage.removeItem('toolo_nohit'); } } catch (e) {}
   if ('serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('/sw.js'); } catch (e) {} }
   // объявление из админки — только на главных страницах, только текстом
   try {
@@ -34,7 +35,10 @@
     if (navigator.sendBeacon && navigator.sendBeacon('/api/hit', new Blob([s], { type: 'application/json' }))) return;
     fetch('/api/hit', { method: 'POST', body: s, keepalive: true }).catch(function () {});
   }
+  // «Не считать меня»: ?nohit=1 в адресе ставит метку в этом браузере, ?nohit=0 снимает
+  var noHit = function () { try { return localStorage.getItem('toolo_nohit') === '1' || /^\/(admin|statistika)(\/|$)/.test(location.pathname); } catch (e) { return false; } };
   window.tooloHit = function (path) {
+    if (noHit()) return;
     try {
       var p = path || location.pathname, now = Date.now(), q = [], ss = null;
       try { q = JSON.parse(localStorage.getItem('toolo_hq') || '[]'); if (!Array.isArray(q)) q = []; } catch (e) { q = []; }
