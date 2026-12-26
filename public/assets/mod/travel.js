@@ -311,7 +311,8 @@
     T.css('/assets/mod/mod.css');
     c.innerHTML = opts.bare ? '' : '<h1 class="ttl">Путешествия</h1><p class="sub">Авиабилеты, отели, поезда, безвизовые страны и конвертер валют</p>';
     const wrap = document.createElement('div'); c.appendChild(wrap);
-    if (opts.only) { const p = document.createElement('div'); wrap.appendChild(p); TOOL[opts.only](p); if (opts.only === 'flights' || opts.only === 'visa') aviaAd(p);
+    if (opts.only) { const p = document.createElement('div'); wrap.appendChild(p); TOOL[opts.only](p); // форма Авиасейлс уводит на их сайт сразу после поиска, поэтому вместо неё — свой поиск с ценами на toolo
+      if (opts.only === 'visa') box(p, 'Билеты в безвизовые страны', 'Сравните цены по дням прямо на toolo — на сайт продавца перейдёте только для покупки.', '<a class="tm-btn" href="/deshevye-aviabilety">Найти билеты с ценами</a>');
       if (opts.only === 'hotels') widget(p, 'ostrovok', 'https://tpwdg.com/content?trs=625373&shmarker=830124&locale={L}&logo=false&powered_by=true&campaign_id=459&promo_id=7148', 260);
       if (opts.only === 'comp') widget(p, 'airhelp', 'https://tpwdg.com/content?trs=625373&shmarker=830124&lang={L}&powered_by=true&campaign_id=120&promo_id=8679', 220);
       if (opts.only === 'visa') box(p, 'Связь и трансфер в поездке', 'Интернет без роуминга и машина из аэропорта — две вещи, о которых лучше позаботиться до вылета.',
