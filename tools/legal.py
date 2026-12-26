@@ -87,7 +87,7 @@ PAGES={
     <li>Google Fonts — шрифты; Google Translate — переводчик;</li>
     <li>Национальный Банк РК, KASE, data.egov.kz, АО «Казпочта» — официальные данные;</li>
     <li>YouTube — встроенные видео и эфиры телеканалов (используется режим повышенной конфиденциальности);</li>
-    <li>OpenStreetMap — карты; Open-Meteo, MET Norway — погода;</li>
+    <li>OpenStreetMap — карты; MET Norway — погода;</li>
     <li>LanguageTool — проверка орфографии; Pollinations и Cloudflare Workers AI — ИИ-ответы и картинки;</li>
     <li>сервисы спортивной статистики и новостные RSS-ленты СМИ.</li>
   </ul>

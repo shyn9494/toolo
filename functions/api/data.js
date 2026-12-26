@@ -199,25 +199,76 @@ async function sportnews(debug) {
   return { source: 'RSS спортивных СМИ', list: list.slice(0, 60) };
 }
 
-// Погода сейчас: Open-Meteo, запасные — MET Norway и wttr.in. Координаты округляются, ответ кэшируется.
-async function weather(lat, lon) {
+// Погода: MET Norway (api.met.no) — бесплатно и для коммерческих сайтов по лицензии CC BY 4.0, с подписью «Данные: MET Norway».
+const MET_UA = { 'User-Agent': 'toolo-kz.pages.dev https://toolo-kz.pages.dev/o-proekte' };
+// коды MET Norway → коды WMO, с которыми работают значки на сайте
+function wmo(sym) {
+  const s = String(sym || '').replace(/_(day|night|polartwilight)$/, '');
+  if (!s) return null;
+  if (/thunder/.test(s)) return 95;
+  if (s === 'clearsky') return 0; if (s === 'fair') return 1; if (s === 'partlycloudy') return 2; if (s === 'cloudy') return 3; if (s === 'fog') return 45;
+  const heavy = /^heavy/.test(s), light = /^light/.test(s), show = /showers/.test(s);
+  if (/snow/.test(s)) return show ? (heavy ? 86 : 85) : heavy ? 75 : light ? 71 : 73;
+  if (/sleet/.test(s)) return heavy ? 67 : 66;
+  if (/rain/.test(s)) return show ? (heavy ? 82 : light ? 80 : 81) : heavy ? 65 : light ? 61 : 63;
+  return 3;
+}
+const coords = (lat, lon) => {
   lat = Math.round(parseFloat(lat) * 100) / 100; lon = Math.round(parseFloat(lon) * 100) / 100;
   if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) throw new Error('Неверные координаты');
+  return [lat, lon];
+};
+// часовой пояс города: Казахстан — UTC+5, для остальных — по долготе (ориентировочно)
+const tzOf = (lat, lon) => (lat > 40 && lat < 56 && lon > 46 && lon < 88) ? 5 : Math.round(lon / 15);
+async function metno(lat, lon) {
+  const m = await get(`https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${lat}&lon=${lon}`, 900, 'json', MET_UA);
+  const ts = m && m.properties && m.properties.timeseries;
+  if (!ts || !ts.length) throw new Error('Погода недоступна');
+  return ts;
+}
+const feels = (t, w) => t <= 10 && w > 1.3 ? Math.round((13.12 + 0.6215 * t - 11.37 * Math.pow(w * 3.6, 0.16) + 0.3965 * t * Math.pow(w * 3.6, 0.16)) * 10) / 10 : t;
+async function weather(lat, lon) {
+  [lat, lon] = coords(lat, lon);
+  const t = (await metno(lat, lon))[0], i = t.data.instant.details, sym = t.data.next_1_hours && t.data.next_1_hours.summary.symbol_code;
+  return { source: 'MET Norway', temp: i.air_temperature, wind: i.wind_speed, hum: i.relative_humidity, code: wmo(sym) };
+}
+async function forecast(lat, lon) {
+  [lat, lon] = coords(lat, lon);
+  const tz = tzOf(lat, lon), ts = await metno(lat, lon);
+  const loc = iso => new Date(Date.parse(iso) + tz * 3600e3).toISOString().slice(0, 16); // местное время города
+  const sym = x => (x.next_1_hours || x.next_6_hours || x.next_12_hours || {}).summary;
+  const c = ts[0].data.instant.details;
+  const cur = { temp: c.air_temperature, feels: feels(c.air_temperature, c.wind_speed), wind: c.wind_speed, dir: c.wind_from_direction, hum: c.relative_humidity,
+    pres: c.air_pressure_at_sea_level, code: wmo((sym(ts[0].data) || {}).symbol_code), time: loc(ts[0].time) };
+  const hours = ts.filter(x => x.data.next_1_hours).slice(0, 24).map(x => ({ t: loc(x.time), temp: x.data.instant.details.air_temperature, code: wmo(x.data.next_1_hours.summary.symbol_code), mm: x.data.next_1_hours.details.precipitation_amount || 0 }));
+  const days = {};
+  ts.forEach(x => {
+    const l = loc(x.time), d = l.slice(0, 10), h = +l.slice(11, 13), v = x.data.instant.details.air_temperature, D = days[d] || (days[d] = { d, max: -99, min: 99, mm: 0, code: null, ch: 99 });
+    D.max = Math.max(D.max, v); D.min = Math.min(D.min, v);
+    const p = x.data.next_1_hours || x.data.next_6_hours;
+    if (p && p.details) D.mm += x.data.next_1_hours ? p.details.precipitation_amount || 0 : (h % 6 === 0 ? p.details.precipitation_amount || 0 : 0);
+    const s6 = x.data.next_6_hours || x.data.next_1_hours;
+    if (s6 && Math.abs(h - 12) < D.ch) { D.ch = Math.abs(h - 12); D.code = wmo(s6.summary.symbol_code); }
+  });
+  const list = Object.values(days).filter(D => D.max > -99).slice(0, 7).map(D => ({ d: D.d, max: D.max, min: D.min, mm: Math.round(D.mm * 10) / 10, code: D.code }));
+  let sun = null;
   try {
-    const d = await get(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,wind_speed_10m,relative_humidity_2m,weather_code&wind_speed_unit=ms&timezone=auto`, 900, 'json');
-    if (d && d.current && !d.error) return { source: 'Open-Meteo', temp: d.current.temperature_2m, wind: d.current.wind_speed_10m, hum: d.current.relative_humidity_2m, code: d.current.weather_code };
-  } catch (e) { /* запасной источник */ }
-  let m = null;
-  try { m = await get(`https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${lat}&lon=${lon}`, 900, 'json', { 'User-Agent': 'toolo-kz.pages.dev (toolo portal)' }); } catch (e) { /* третий источник */ }
-  const t = m && m.properties && m.properties.timeseries && m.properties.timeseries[0];
-  if (!t) {
-    const w = await get(`https://wttr.in/${lat},${lon}?format=j1`, 900, 'json');
-    const c = w && w.current_condition && w.current_condition[0];
-    if (!c) throw new Error('Погода недоступна');
-    return { source: 'wttr.in', temp: +c.temp_C, wind: Math.round(+c.windspeedKmph / 3.6 * 10) / 10, hum: +c.humidity };
-  }
-  const i = t.data.instant.details;
-  return { source: 'MET Norway', temp: i.air_temperature, wind: i.wind_speed, hum: i.relative_humidity, symbol: t.data.next_1_hours && t.data.next_1_hours.summary.symbol_code };
+    const off = (tz >= 0 ? '+' : '-') + String(Math.abs(tz)).padStart(2, '0') + ':00';
+    const r = await get(`https://api.met.no/weatherapi/sunrise/3.0/sun?lat=${lat}&lon=${lon}&date=${cur.time.slice(0, 10)}&offset=${off}`, 21600, 'json', MET_UA);
+    const p = r && r.properties;
+    if (p && p.sunrise && p.sunset) sun = { rise: String(p.sunrise.time).slice(11, 16), set: String(p.sunset.time).slice(11, 16) };
+  } catch (e) { /* без восхода */ }
+  return { source: 'MET Norway', tz, cur, hours, days: list, sun };
+}
+// Поиск города: OpenStreetMap Nominatim, ответ хранится в кэше месяц
+async function geo(q) {
+  q = String(q || '').trim().slice(0, 80);
+  if (q.length < 2) throw new Error('Введите город');
+  const r = await get(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=jsonv2&limit=1&accept-language=ru&featureType=settlement`, 2592000, 'json', MET_UA);
+  const p = r && r[0];
+  if (!p) return { found: false };
+  const a = String(p.display_name || '').split(',').map(x => x.trim());
+  return { found: true, name: p.name || a[0], country: a[a.length - 1] || '', lat: +p.lat, lon: +p.lon, source: '© OpenStreetMap' };
 }
 
 // ТВ: официальные YouTube-каналы телеканалов. Находим ID канала и текущий прямой эфир (если идёт).
@@ -254,6 +305,8 @@ const SOURCES = {
   table: { ttl: 900, run: u => table(u.searchParams.get('l') || 'eng.1') },
   sportnews: { ttl: 900, run: u => sportnews(u.searchParams.get('debug')) },
   weather: { ttl: 900, run: u => weather(u.searchParams.get('lat'), u.searchParams.get('lon')) },
+  forecast: { ttl: 900, run: u => forecast(u.searchParams.get('lat'), u.searchParams.get('lon')) },
+  geo: { ttl: 2592000, run: u => geo(u.searchParams.get('q')) },
   tv: { ttl: 600, run: u => tv(u.searchParams.get('c')) },
   // главная: погода в Астане и курсы одним запросом вместо двух
   home: { ttl: 600, run: async () => { const [w, n] = await Promise.allSettled([weather('51.1605', '71.4704'), nbk()]); return { weather: w.status === 'fulfilled' ? w.value : null, nbk: n.status === 'fulfilled' ? n.value : null }; } },

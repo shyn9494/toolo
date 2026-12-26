@@ -28,27 +28,20 @@
       const out = g(b, '[data-out]'); T.progress(out, 'Загружаю прогноз…');
       T.qa('[data-city]', b).forEach(x => x.classList.toggle('on', x.dataset.city === name));
       try { localStorage.setItem('toolo_city', name); } catch (e) {}
-      const d = await T.json(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,wind_direction_10m,weather_code,surface_pressure,is_day&hourly=temperature_2m,weather_code,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,sunrise,sunset,wind_speed_10m_max&timezone=auto&forecast_days=7&wind_speed_unit=ms`, 15000);
-      if (!d || !d.current) {
-        const f = await T.json(`/api/data?s=weather&lat=${lat}&lon=${lon}`, 12000);
-        if (f && isFinite(f.temp)) { out.innerHTML = `<div class="tm-msg"><div style="font-size:15px;color:var(--muted)">${esc(name)} · сейчас</div><div style="font-size:40px;font-weight:800">${Math.round(f.temp)}°</div><div>Ветер ${num(f.wind, 1)} м/с · влажность ${Math.round(f.hum)}%</div></div><div class="tm-note">Подробный прогноз сейчас недоступен — показана текущая погода (${esc(f.source)}). Обновите страницу позже.</div>`; return; }
-        T.msg(out, 'Сервис погоды сейчас не ответил. Попробуйте через минуту.', 'bad'); return;
-      }
-      const c = d.current, [ic, tx] = W(c.weather_code);
-      const nowI = d.hourly.time.findIndex(t => t >= c.time.slice(0, 13));
-      const hrs = d.hourly.time.slice(Math.max(0, nowI), Math.max(0, nowI) + 24).map((t, i) => [t, d.hourly.temperature_2m[nowI + i], d.hourly.weather_code[nowI + i], d.hourly.precipitation_probability[nowI + i]]);
-      out.innerHTML = `<div class="tm-msg" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div style="font-size:52px;line-height:1">${ic}</div><div><div style="font-size:15px;color:var(--muted)">${esc(name)} · сейчас</div><div style="font-size:40px;font-weight:800;letter-spacing:-1px">${Math.round(c.temperature_2m)}°</div><div>${tx}, ощущается как ${Math.round(c.apparent_temperature)}°</div></div>
-        <div class="tm-kv" style="flex:1;margin:0"><div><div class="k">Ветер</div><div class="v">${num(c.wind_speed_10m, 1)} м/с</div><div class="d">${DIR(c.wind_direction_10m)}</div></div><div><div class="k">Влажность</div><div class="v">${c.relative_humidity_2m}%</div></div><div><div class="k">Давление</div><div class="v">${Math.round(c.surface_pressure * 0.750062)}</div><div class="d">мм рт. ст.</div></div><div><div class="k">Восход / закат</div><div class="v" style="font-size:16px">${d.daily.sunrise[0].slice(11)} / ${d.daily.sunset[0].slice(11)}</div></div></div></div>
-        <div style="display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px">${hrs.map(([t, v, w, p]) => `<div style="flex:none;text-align:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-width:58px"><div style="font-size:12px;color:var(--muted)">${t.slice(11, 13)}:00</div><div style="font-size:20px">${W(w)[0]}</div><div style="font-weight:700">${Math.round(v)}°</div>${p ? `<div style="font-size:11px;color:var(--accent)">💧${p}%</div>` : ''}</div>`).join('')}</div>
-        <table class="tm-tbl">${d.daily.time.map((t, i) => { const dt = new Date(t + 'T12:00'); return `<tr><td style="width:34%"><b>${i ? dt.toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'short' }) : 'Сегодня'}</b></td><td>${W(d.daily.weather_code[i])[0]} ${W(d.daily.weather_code[i])[1]}</td><td class="r"><b>${Math.round(d.daily.temperature_2m_max[i])}°</b> <span style="color:var(--muted)">${Math.round(d.daily.temperature_2m_min[i])}°</span></td><td class="r" style="color:var(--muted)">${d.daily.precipitation_sum[i] ? '💧' + num(d.daily.precipitation_sum[i], 1) + ' мм' : ''}</td></tr>`; }).join('')}</table>
-        <div class="tm-note">Данные: Open-Meteo (модели метеослужб). Время — местное для города.</div>`;
+      const d = await T.json(`/api/data?s=forecast&lat=${lat}&lon=${lon}`, 15000);
+      if (!d || !d.cur) { T.msg(out, 'Сервис погоды сейчас не ответил. Попробуйте через минуту.', 'bad'); return; }
+      const c = d.cur, [ic, tx] = W(c.code);
+      out.innerHTML = `<div class="tm-msg" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div style="font-size:52px;line-height:1">${ic}</div><div><div style="font-size:15px;color:var(--muted)">${esc(name)} · сейчас</div><div style="font-size:40px;font-weight:800;letter-spacing:-1px">${Math.round(c.temp)}°</div><div>${tx}, ощущается как ${Math.round(c.feels)}°</div></div>
+        <div class="tm-kv" style="flex:1;margin:0"><div><div class="k">Ветер</div><div class="v">${num(c.wind, 1)} м/с</div><div class="d">${DIR(c.dir)}</div></div><div><div class="k">Влажность</div><div class="v">${Math.round(c.hum)}%</div></div><div><div class="k">Давление</div><div class="v">${Math.round(c.pres * 0.750062)}</div><div class="d">мм рт. ст.</div></div>${d.sun ? `<div><div class="k">Восход / закат</div><div class="v" style="font-size:16px">${d.sun.rise} / ${d.sun.set}</div></div>` : ''}</div></div>
+        <div style="display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px">${d.hours.map(h => `<div style="flex:none;text-align:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px 10px;min-width:58px"><div style="font-size:12px;color:var(--muted)">${h.t.slice(11, 13)}:00</div><div style="font-size:20px">${W(h.code)[0]}</div><div style="font-weight:700">${Math.round(h.temp)}°</div>${h.mm >= 0.1 ? `<div style="font-size:11px;color:var(--accent)">💧${num(h.mm, 1)}</div>` : ''}</div>`).join('')}</div>
+        <table class="tm-tbl">${d.days.map((x, i) => { const dt = new Date(x.d + 'T12:00'); return `<tr><td style="width:34%"><b>${i ? dt.toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'short' }) : 'Сегодня'}</b></td><td>${W(x.code)[0]} ${W(x.code)[1]}</td><td class="r"><b>${Math.round(x.max)}°</b> <span style="color:var(--muted)">${Math.round(x.min)}°</span></td><td class="r" style="color:var(--muted)">${x.mm >= 0.1 ? '💧' + num(x.mm, 1) + ' мм' : ''}</td></tr>`; }).join('')}</table>
+        <div class="tm-note">Данные: <a href="https://www.met.no/en" target="_blank" rel="noopener">MET Norway</a> (CC BY 4.0). Время — местное для города${d.tz === 5 ? '' : ', для зарубежных городов ориентировочное'}.</div>`;
     };
     const search = async () => {
       const q = g(b, '[data-q]').value.trim(); if (!q) return;
-      const r = await T.json(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=ru&format=json`, 12000);
-      const p = r && r.results && r.results[0];
-      if (!p) { T.msg(g(b, '[data-out]'), 'Город не найден. Проверьте написание.', 'bad'); return; }
-      show(p.name + (p.country_code !== 'KZ' && p.country ? ', ' + p.country : ''), p.latitude, p.longitude);
+      const p = await T.json(`/api/data?s=geo&q=${encodeURIComponent(q)}`, 12000);
+      if (!p || !p.found) { T.msg(g(b, '[data-out]'), 'Город не найден. Проверьте написание.', 'bad'); return; }
+      show(p.name + (p.country && p.country !== 'Казахстан' ? ', ' + p.country : ''), p.lat, p.lon);
     };
     b.addEventListener('click', e => { const c = e.target.closest('[data-city]'); if (c) show(c.dataset.city, ...CITIES[c.dataset.city]); });
     g(b, '[data-s]').onclick = search; g(b, '[data-q]').addEventListener('keydown', e => e.key === 'Enter' && search());

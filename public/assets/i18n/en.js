@@ -1290,6 +1290,8 @@ window.TOOLO_DICT = Object.assign(window.TOOLO_DICT || {}, {
 "Найти билеты с ценами": "Find flights with prices",
 "Авиабилеты с ценами, отели, eSIM, трансферы, аренда авто и безвиз.": "Flights with prices, hotels, eSIM, transfers, car rental and visa-free travel.",
 "Счёт матчей, турнирные таблицы, новости футбола и спорт-ТВ.": "Match scores, league tables, football news and sports TV.",
+"Данные:": "Data:",
+"Время — местное для города": "Times are local to the city",
 "Отслеживание Jana Post": "Jana Post tracking",
 "Посылки с Pinduoduo по трек-номеру и когда ждать заказ из Китая.": "Pinduoduo parcels by tracking number and when to expect an order from China.",
 "Отслеживание Казпочты": "Kazpost tracking",
