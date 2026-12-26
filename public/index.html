@@ -129,11 +129,11 @@
   .tt-tag{display:inline-block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;border-radius:6px;padding:1px 6px;margin-left:7px;vertical-align:2px}
   .tt-egov{background:color-mix(in srgb,#7c3aed 16%,var(--panel));color:#8b5cf6}.tt-new{background:color-mix(in srgb,#16a34a 16%,var(--panel));color:#16a34a}
 </style>
-<link rel="stylesheet" href="/assets/theme.css?v=7">
-<link rel="stylesheet" href="/assets/home.css?v=3">
+<link rel="stylesheet" href="/assets/theme.css?v=8">
+<link rel="stylesheet" href="/assets/home.css?v=4">
 <script src="/assets/i18n.js?v=20"></script>
 <script>window.TOOLO_HUB=true</script>
-<script src="/assets/hit.js?v=13"></script>
+<script src="/assets/hit.js?v=14"></script>
 </head>
 <body class="hub">
 <aside id="side">
@@ -289,7 +289,7 @@
     <span class="tt-ico">💱</span>
     <span class="tt-body"><span class="tt-t">Конвертер валют<span class="tt-tag tt-new">онлайн-курс</span></span><span class="tt-d">Курс доллара, евро, рубля и других валют к тенге.</span></span>
     <span class="tt-go">→</span></a></div></section><section class="tt-group" id="check" style="--gc:#7c3aed">
-      <div class="tt-head"><span class="tt-gico">🔎</span><div><h2>Проверки и госреестры <span class="tt-count">18</span></h2><p>Живые данные data.egov.kz: компании, банкроты, должники, адвокаты.</p></div></div>
+      <div class="tt-head"><span class="tt-gico">🔎</span><div><h2>Проверки и госреестры <span class="tt-count">19</span></h2><p>Живые данные data.egov.kz: компании, банкроты, должники, адвокаты.</p></div></div>
       <div class="tt-grid"><a class="tt-card" href="/poisk-oked" data-k="поиск кода окэд вид деятельности по словам или цифрам: весь классификатор нк рк 03-2019. окэд код вид деятельности поиск классификатор ип тоо эқжж oked">
     <span class="tt-ico">🏷️</span>
     <span class="tt-body"><span class="tt-t">Поиск кода ОКЭД</span><span class="tt-d">Вид деятельности по словам или цифрам: весь классификатор НК РК 03-2019.</span></span>
@@ -308,6 +308,9 @@
     <span class="tt-go">→</span></a><a class="tt-card" href="/proverka-dolgov" data-k="проверка долгов иин/бин сразу по спискам банкротов и должников кгд + официальные проверки. долги должник чси выезд налог">
     <span class="tt-ico">⚖️</span>
     <span class="tt-body"><span class="tt-t">Проверка долгов<span class="tt-tag tt-egov">данные egov</span></span><span class="tt-d">ИИН/БИН сразу по спискам банкротов и должников КГД + официальные проверки.</span></span>
+    <span class="tt-go">→</span></a><a class="tt-card" href="/proverit-shtrafy" data-k="проверить штрафы скидка 50%: до какого дня платить, и где проверить штрафы по иин. штраф штрафы пдд скидка 50 qamqor камера 1414 айыппұл fine">
+    <span class="tt-ico">🚔</span>
+    <span class="tt-body"><span class="tt-t">Проверить штрафы</span><span class="tt-d">Скидка 50%: до какого дня платить, и где проверить штрафы по ИИН.</span></span>
     <span class="tt-go">→</span></a><a class="tt-card" href="/bankroty" data-k="реестр банкротов несостоятельные должники по решению суда — поиск по номеру или названию. банкрот несостоятельный">
     <span class="tt-ico">📉</span>
     <span class="tt-body"><span class="tt-t">Реестр банкротов<span class="tt-tag tt-egov">данные egov</span></span><span class="tt-d">Несостоятельные должники по решению суда — поиск по номеру или названию.</span></span>
@@ -651,7 +654,7 @@
 </main>
 
 <script src="/assets/egov.js"></script>
-<script src="/assets/catalog.js?v=2"></script>
+<script src="/assets/catalog.js?v=3"></script>
 <script src="/assets/data/rates.js?v=1"></script>
 <script src="/assets/mod/core.js?v=14"></script>
 <script>
@@ -1081,7 +1084,7 @@ function chkIIN(){
       info=`<table style="margin-top:8px"><tr><td>Тип</td><td style="text-align:right"><b>БИН (${ty})</b></td></tr></table>`;
     }
     r.innerHTML=`<div class="res ok">✅ Номер корректен по контрольной цифре.${info}</div>
-      <div class="note">Проверить в реестрах: <a href="https://kgd.gov.kz/ru/app/culs-taxpayer-search-web" target="_blank" rel="noopener">КГД (налогоплательщик)</a> · <a href="https://stat.gov.kz" target="_blank" rel="noopener">Бюро нацстатистики</a> · <a href="https://egov.kz" target="_blank" rel="noopener">eGov</a></div>`;
+      <div class="note">Проверить в реестрах: <a href="https://portal.kgd.gov.kz/ru/pages/info-services/find-information-for-ip-ul" target="_blank" rel="noopener">КГД (налогоплательщик)</a> · <a href="https://stat.gov.kz" target="_blank" rel="noopener">Бюро нацстатистики</a> · <a href="https://egov.kz" target="_blank" rel="noopener">eGov</a></div>`;
   }else{
     r.innerHTML=`<div class="res bad">❌ Неверно${cs!==-1&&cs!==d[11]?' (контрольная цифра не сходится)':''}${!dateOk?' / дата некорректна':''}.</div>`;
   }

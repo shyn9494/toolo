@@ -99,3 +99,7 @@ html.tn-on .hb-cats{display:none}
 @container (max-width:520px){.hb .hb-hero{padding:22px 18px 18px;border-radius:20px}.hb-sun{width:150px;height:150px;right:-40px;top:-50px}.hb-search button{padding:11px 13px}.hb-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .hb-chips a i{font-style:normal;margin-right:5px}
 .hb-promo{order:3}.hb-promo:empty{display:none}.hb-promo #tl-promo{margin:0}
+/* солнце не наезжает на заголовок на средней ширине */
+.hb .hb-hero>*:not(.hb-sun):not(.hb-orn){position:relative;z-index:1}
+@container (max-width:780px){.hb-sun{width:160px;height:160px;right:-52px;top:-62px}}
+@container (max-width:520px){.hb-sun{width:140px;height:140px;right:-46px;top:-56px}}

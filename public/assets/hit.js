@@ -24,7 +24,7 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
   })();
   try { if (!/^\/(admin|statistika)(\/|$)/.test(location.pathname)) { var hm = 'open'; try { hm = localStorage.getItem('toolo_nav') || 'open'; } catch (e) {} var H = document.documentElement; if (matchMedia('(min-width: 1180px)').matches) H.classList.add('tn-on'); if (hm === 'mini') H.classList.add('tn-mini'); } } catch (e) {}
-  try { var nv = document.createElement('script'); nv.src = '/assets/nav.js?v=5'; document.head.appendChild(nv); } catch (e) {}
+  try { var nv = document.createElement('script'); nv.src = '/assets/nav.js?v=6'; document.head.appendChild(nv); } catch (e) {}
   if (navigator.webdriver) return;
   // Просмотры копятся в браузере и уходят пачкой: первый просмотр за визит — сразу, остальные по 4 штуки
   // или через 10 минут. Так счётчик тратит в разы меньше запросов к бесплатному лимиту Cloudflare.
