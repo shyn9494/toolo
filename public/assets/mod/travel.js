@@ -202,12 +202,28 @@
         <option value="0.3">Карты, такси, мессенджеры — около 0,3 ГБ в день</option><option value="1" selected>Плюс соцсети и фото — около 1 ГБ в день</option>
         <option value="2.5">Плюс видео и звонки по видео — около 2,5 ГБ в день</option><option value="5">Раздаю интернет на ноутбук — около 5 ГБ в день</option></select>
       <div data-out></div>`);
+    // цены пакетов Airalo из их открытого фида (обновляется раз в неделю), курс доллара — Нацбанк
+    let FEED = null, USD = 0;
+    Promise.all([T.json('/assets/data/esim.json?v=' + new Date().toISOString().slice(0, 10), 12000), T.json('/api/data?s=nbk', 12000)]).then(([f, n]) => {
+      FEED = f && f.c ? f : null; const u = n && n.rates && n.rates.find(r => r.code === 'USD'); USD = u ? u.rate / (u.quant || 1) : 0; run();
+    });
+    const pkgs = (c, days, need) => {
+      const o = FEED && FEED.c[c[1]]; if (!o) return '';
+      const fit = o.p.filter(r => r[0] >= days).map(r => ({ d: r[0], gb: r[1], usd: r[2], op: r[3] || o.op }));
+      if (!fit.length) return '';
+      const minD = Math.min(...fit.map(x => x.d)), list = fit.filter(x => x.d === minD || (x.gb < 0 && x.d <= minD + 5)).sort((a, b) => a.usd - b.usd);
+      const best = list.filter(x => x.gb < 0 || x.gb >= need).sort((a, b) => a.usd - b.usd)[0];
+      const price = x => (USD ? money(x.usd * USD) + ' · ' : '') + '$' + x.usd;
+      const url = x => `https://www.airalo.com/${c[1]}-esim/${x.op}-${x.d}days-${x.gb < 0 ? 'unlimited' : x.gb + 'gb'}`;
+      return `<h4 style="margin:16px 0 6px">Пакеты Airalo для страны «${esc(c[0])}» на ${minD} дн.</h4>` + list.slice(0, 8).map(x => `<div class="tp-t"${x === best ? ' style="border-color:var(--accent)"' : ''}><div style="font-size:24px">📶</div><div class="m"><b>${x.gb < 0 ? 'Безлимит' : String(x.gb).replace('.', ',') + ' ГБ'}</b> на ${x.d} дн.${x === best ? ' · <b style="color:var(--ok);font-size:13px">подходит вам</b>' : ''}<br>${price(x)}</div><a href="${esc(go('airalo', url(x), 'esim'))}" target="_blank" rel="sponsored noopener">Купить<small>на Airalo</small></a></div>`).join('') +
+        `<p class="tm-note">Цены Airalo в долларах${USD ? ', в тенге — по курсу Нацбанка' : ''}, обновляются раз в неделю. ${ad('airalo')}</p>`;
+    };
     const run = () => {
       const c = ESIM[+g(b, '[data-c]').value], days = Math.max(1, Math.min(90, +g(b, '[data-days]').value || 1)), per = +g(b, '[data-u]').value;
       const need = days * per * 1.15, pack = [1, 3, 5, 10, 20, 50].find(x => x >= need);
       g(b, '[data-out]').innerHTML = `<div class="tm-msg ok">${esc(c[0])}, ${days} дн.: нужно примерно <b>${need.toFixed(1).replace('.', ',')} ГБ</b> с запасом 15%. ${pack ? `Берите пакет <b>${pack} ГБ</b> на ${days <= 7 ? 7 : days <= 15 ? 15 : 30} дней.` : 'Выгоднее безлимитный пакет.'}</div>` +
-        pcards([['airalo', 'Airalo — ' + c[0], 'eSIM за пару минут, оплата картой, установка по QR-коду', `https://www.airalo.com/${c[1]}-esim`],
-          ['yesim', 'Yesim — ' + c[0], 'пакеты и безлимит, приложение на русском', `https://yesim.app/country/${c[2]}/`],
+        pkgs(c, days, need) + '<h4 style="margin:16px 0 6px">Другие сервисы eSIM</h4>' +
+        pcards([['yesim', 'Yesim — ' + c[0], 'пакеты и безлимит, приложение на русском', `https://yesim.app/country/${c[2]}/`],
           ['drimsim', 'Дримсим', 'одна SIM-карта для 200 стран, работает и без eSIM']], 'esim');
     };
     b.addEventListener('input', run); b.addEventListener('change', run); run();

@@ -12,7 +12,7 @@ import json, html, os, re
 ROOT = '/home/claude/toolo/public/'
 DATE_ISO, DATE_RU = '2026-12-16', '16 декабря 2026'
 SITE = 'https://toolo-kz.pages.dev'
-MODV = '15'
+MODV = '16'
 
 
 def _strip(t):
