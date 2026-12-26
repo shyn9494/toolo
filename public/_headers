@@ -11,6 +11,14 @@
   ! Cache-Control
   Cache-Control: no-cache
 
+/assets/catalog.js
+  ! Cache-Control
+  Cache-Control: no-cache
+
+/assets/i18n/*
+  ! Cache-Control
+  Cache-Control: no-cache
+
 /admin/*
   X-Robots-Tag: noindex, nofollow
   ! Cache-Control

@@ -70,7 +70,7 @@
     mq.addEventListener && mq.addEventListener('change', function () { nav.querySelector('[data-x]').textContent = mq.matches ? '«' : '✕'; });
     var R = window.TOOLO_RATES, y = R && R.cur && R.years && R.years[R.cur()];
     if (y) nav.querySelector('[data-f]').insertAdjacentHTML('afterbegin', '<div class="tn-kv"><span>МРП ' + R.cur() + '</span><b>' + y.mrp.toLocaleString('ru-RU') + ' ₸</b></div><div class="tn-kv" style="margin-bottom:8px"><span>МЗП ' + R.cur() + '</span><b>' + y.mzp.toLocaleString('ru-RU') + ' ₸</b></div>');
-    if (typeof TOOLO_TOOLS !== 'undefined') fill(nav); else { var s = D.createElement('script'); s.src = '/assets/catalog.js'; s.onload = function () { fill(nav); }; D.head.appendChild(s); }
+    if (typeof TOOLO_TOOLS !== 'undefined') fill(nav); else { var s = D.createElement('script'); s.src = '/assets/catalog.js?v=2'; s.onload = function () { fill(nav); }; D.head.appendChild(s); }
   }
 
   function fill(nav) {
