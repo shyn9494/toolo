@@ -8,6 +8,7 @@
 //   ACCESS_AUD    — Application Audience (AUD) Tag приложения Access для /admin
 //   ADMIN_EMAILS  — почта администратора (несколько — через запятую)
 //   GH_TOKEN      — токен GitHub только на репозиторий toolo, право Contents: Read and write
+import { checkAuth } from '../../lib/auth.js';
 const REPO = 'shyn9494/toolo', FILE = 'public/assets/data/rates.js', BRANCH = 'main';
 const J = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
 
@@ -26,6 +27,8 @@ function cookie(req, name) {
   return m ? m[1] : '';
 }
 async function who(request, env) {
+  // основной вход: общий логин и пароль служебных страниц (секреты STATS_USER и STATS_PASS)
+  if (env.STATS_USER && env.STATS_PASS && !checkAuth(request, env)) return { email: String(env.STATS_USER) };
   const team = (env.ACCESS_TEAM || '').trim(), aud = (env.ACCESS_AUD || '').trim();
   const allow = (env.ADMIN_EMAILS || '').toLowerCase().split(',').map(s => s.trim()).filter(Boolean);
   if (!team || !aud || !allow.length) return { err: J({ error: 'disabled', message: 'Админка выключена: в Cloudflare не настроены ACCESS_TEAM, ACCESS_AUD и ADMIN_EMAILS.' }, 503) };
@@ -86,6 +89,7 @@ function validate(d) {
   if (!isFinite(br) || br <= 0 || br > 60) throw new Error('Базовая ставка должна быть от 0 до 60%.');
   out.baseRate = br;
   for (const l of ['ru', 'kk', 'en']) out.notice[l] = clean(d.notice && d.notice[l]);
+  out.ads = { promo: !(d.ads && d.ads.promo === false) };
   return out;
 }
 const HELPER = `(function (R) {

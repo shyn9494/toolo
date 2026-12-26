@@ -21,7 +21,7 @@
   } catch (e) {}
   // блок Daiyn Studio после оглавления статьи
   (function () {
-    var go = function () { if (!document.querySelector('nav.toc') && !document.getElementById('tl-promo-slot')) return; var sc = document.createElement('script'); sc.src = '/assets/promo.js?v=4'; sc.async = true; document.head.appendChild(sc); };
+    var go = function () { try { var RR = window.TOOLO_RATES; if (RR && RR.ads && RR.ads.promo === false) return; } catch (e) {} if (!document.querySelector('nav.toc') && !document.getElementById('tl-promo-slot')) return; var sc = document.createElement('script'); sc.src = '/assets/promo.js?v=4'; sc.async = true; document.head.appendChild(sc); };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
   })();
   try { if (!/^\/(admin|statistika)(\/|$)/.test(location.pathname)) { var hm = 'open'; try { hm = localStorage.getItem('toolo_nav') || 'open'; } catch (e) {} var H = document.documentElement; if (matchMedia('(min-width: 1180px)').matches) H.classList.add('tn-on'); if (hm === 'mini') H.classList.add('tn-mini'); } } catch (e) {}

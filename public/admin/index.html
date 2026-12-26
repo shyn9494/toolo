@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Админка toolo</title>
+<link rel="stylesheet" href="/assets/theme.css?v=8">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <style>
 :root{--ink:#0f2433;--muted:#5b6b78;--line:#dbe4ea;--bg:#f4f8fb;--card:#fff;--accent:#0e6e9e;--gold:#e8b23a;--ok:#15803d;--bad:#dc2626}
@@ -30,6 +31,26 @@ label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:#cbd5e1}
 .h li{margin:6px 0;font-size:14px}.h small{color:var(--muted)}
 .diff{font-size:13.5px;background:#fbfdfe;border:1px dashed var(--line);border-radius:10px;padding:8px 12px;margin-top:10px}
+
+.per{display:flex;gap:6px;flex-wrap:wrap}
+.per button{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.per button.on{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:20px 0}
+.kpi div{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.kpi span{display:block;color:var(--muted);font-size:13.5px}.kpi b{font-size:28px;font-family:var(--display)}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+.box h2{font-size:17px;margin:0 0 12px}
+.chart{display:flex;align-items:flex-end;gap:4px;height:180px;padding-top:10px;overflow-x:auto}
+.bar{flex:1 0 14px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;height:100%;min-width:14px}
+.bar i{display:block;width:100%;background:var(--accent);border-radius:6px 6px 0 0;min-height:2px}
+.bar small{font-size:10.5px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top}td.n{text-align:right;font-weight:700;white-space:nowrap}
+.line{height:6px;background:var(--sky);border-radius:4px;margin-top:4px}.line i{display:block;height:100%;background:var(--accent);border-radius:4px}
+
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}.tabs button{background:var(--card);color:var(--ink);border:1px solid var(--line)}.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.sec[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -37,6 +58,20 @@ label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
 <main>
   <div id="gate"></div>
   <div id="app" hidden>
+  <nav class="tabs" id="tabs" hidden><button type="button" data-t="stats" class="on">📊 Статистика</button><button type="button" data-t="ideas">💡 Предложения</button><button type="button" data-t="rates">⚙️ Показатели и объявление</button><button type="button" data-t="ads">📣 Реклама</button><button type="button" data-t="src">🔌 Источники данных</button></nav>
+  <div class="sec" data-s="stats" hidden>
+    <div class="per" id="per"><button data-d="1">Сегодня</button><button data-d="7" class="on">7 дней</button><button data-d="30">30 дней</button><button data-d="90">90 дней</button></div>
+    <div id="sOut"><div class="msg info">Загружаю…</div></div>
+    <p class="n">Собственный счётчик toolo: без cookie и без хранения IP-адресов. Посетители считаются за каждый день отдельно. Время — по Астане.</p>
+    <button type="button" class="alt" id="nohit"></button>
+  </div>
+  <div class="sec" data-s="ideas" hidden><section class="card"><h2>Предложения посетителей</h2><p class="n">Что пишут через кнопку «Предложить идею» на сайте. Последние 100.</p><div id="ideas">Загрузка…</div></section></div>
+  <div class="sec" data-s="ads" hidden><section class="card"><h2>Реклама и партнёры</h2>
+    <div class="row"><div><label><input type="checkbox" id="adPromo" style="width:auto;min-width:0;margin-right:8px">Блок Daiyn Studio после оглавления статей</label></div></div>
+    <p class="n">Сохраняется кнопкой «Сохранить на сайт» во вкладке «Показатели и объявление».</p>
+    <div class="st"><div><span class="dot" style="background:var(--ok)"></span>Travelpayouts (авиабилеты, отели, eSIM и др.) — работает</div><div><span class="dot"></span>Google AdSense — не подключено</div><div><span class="dot"></span>Яндекс РСЯ — не подключено</div></div>
+  </section></div>
+  <div class="sec" data-s="rates" hidden>
     <section class="card">
       <h2>Показатели по годам</h2>
       <p class="n">Калькуляторы сами переключаются на новый год в дату «Действует с». Изменённые поля подсвечиваются. После сохранения сайт обновится примерно через минуту.</p>
@@ -72,13 +107,15 @@ label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
       <p class="n">Кнопка «Открыть» загружает старую версию в форму — проверьте и нажмите «Сохранить», чтобы вернуть её.</p>
       <ul class="h" id="hist"><li>Загрузка…</li></ul>
     </section>
+  </div>
+  <div class="sec" data-s="src" hidden>
     <section class="card">
       <h2>Источники данных</h2>
       <p class="n">Проверка прямо сейчас: зелёный — отвечает, красный — не отвечает или пусто.</p>
       <div class="row" style="margin-bottom:10px"><div><button class="alt" id="chk" type="button">Проверить ещё раз</button></div></div>
       <div class="st" id="st"></div>
-      <p class="n" style="margin-top:12px"><a href="/statistika/" style="color:var(--accent)">Статистика посещений →</a></p>
     </section>
+  </div>
   </div>
 </main>
 <script>
@@ -90,7 +127,7 @@ label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const say = (el, t, k) => { el.innerHTML = t ? `<div class="msg ${k || 'info'}">${esc(t)}</div>` : ''; };
   async function api(a, opt) {
-    const r = await fetch('/api/admin?a=' + a, Object.assign({ credentials: 'same-origin', cache: 'no-store' }, opt || {}));
+    const r = await fetch('/admin/api?a=' + a, Object.assign({ credentials: 'same-origin', cache: 'no-store' }, opt || {}));
     const d = await r.json().catch(() => ({ message: 'Ошибка ответа сервера (' + r.status + ').' }));
     if (!r.ok) { const e = new Error(d.message || ('Ошибка ' + r.status)); e.code = d.error; e.status = r.status; throw e; }
     return d;
@@ -102,12 +139,14 @@ label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
       F.map(([k, t]) => `<tr><td>${t}</td>${ys.map(y => `<td><input data-y="${y}" data-k="${k}" value="${esc(data.years[y][k] ?? '')}" ${k === 'from' ? '' : 'inputmode="decimal"'}></td>`).join('')}</tr>`).join('');
     $('#br').value = data.baseRate;
     ['ru', 'kk', 'en'].forEach(l => $('#n_' + l).value = (data.notice && data.notice[l]) || '');
+    $('#adPromo').checked = !(data.ads && data.ads.promo === false);
     mark();
   }
   function read() {
     document.querySelectorAll('#tbl input').forEach(i => { const v = i.value.trim(); data.years[i.dataset.y][i.dataset.k] = i.dataset.k === 'from' ? v : Number(v.replace(/\s/g, '').replace(',', '.')); });
     data.baseRate = Number($('#br').value.replace(',', '.'));
     data.notice = { ru: $('#n_ru').value.trim(), kk: $('#n_kk').value.trim(), en: $('#n_en').value.trim() };
+    data.ads = { promo: $('#adPromo').checked };
   }
   function changes() {
     const ch = [];
@@ -115,6 +154,7 @@ label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
     Object.keys(orig.years).forEach(y => { if (!data.years[y]) ch.push(`${y}: год удалён`); });
     if (String(orig.baseRate) !== String(data.baseRate)) ch.push(`Базовая ставка: ${orig.baseRate} → ${data.baseRate}`);
     ['ru', 'kk', 'en'].forEach(l => { if (((orig.notice || {})[l] || '') !== data.notice[l]) ch.push(`Объявление (${l}) изменено`); });
+    if (!(orig.ads && orig.ads.promo === false) !== data.ads.promo) ch.push('Блок Daiyn Studio: ' + (data.ads.promo ? 'включён' : 'выключен'));
     return ch;
   }
   function mark() {
@@ -124,7 +164,7 @@ label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
     $('#diff').innerHTML = ch.length ? `<div class="diff"><b>Будет изменено:</b><br>${ch.map(esc).join('<br>')}</div>` : '';
     $('#save').disabled = !ch.length;
   }
-  async function load() {
+  async function load_() {
     const d = await api('rates'); sha = d.sha; orig = JSON.parse(JSON.stringify(d.data)); data = d.data; draw();
   }
   async function hist() {
@@ -144,6 +184,7 @@ label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
     }));
   }
   document.addEventListener('input', e => { if (e.target.closest('#app') && data) mark(); });
+  document.addEventListener('change', e => { if (e.target.id === 'adPromo' && data) mark(); });
   document.addEventListener('click', async e => {
     const d = e.target.closest('[data-del]');
     if (d) { if (confirm('Удалить ' + d.dataset.del + ' год из формы? На сайте он пропадёт только после сохранения.')) { read(); delete data.years[d.dataset.del]; draw(); } return; }
@@ -170,13 +211,49 @@ label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
   (async () => {
     try {
       const m = await api('me'); $('#me').textContent = 'Вы вошли как ' + m.email;
-      $('#app').hidden = false; await load(); hist(); check();
+      $('#app').hidden = false; $('#tabs').hidden = false; const t0 = (location.hash.slice(1) || 'stats'); const tb = document.querySelector('#tabs [data-t="' + t0 + '"]') || document.querySelector('#tabs [data-t="stats"]'); tb.click(); load(7); try { await load_(); } catch (er) { say($('#out'), er.message, 'bad'); } hist(); check();
     } catch (e) {
       $('#me').textContent = 'Нет доступа';
-      say($('#gate'), e.code === 'disabled' ? 'Админка ещё не включена: нужно настроить вход через Cloudflare Access и токен GitHub.' : e.message, 'bad');
+      say($('#gate'), e.message, 'bad');
     }
   })();
 })();
+</script>
+<script>
+const NAMES={'/':'Главная','/#home':'Главная','/#calc':'Калькуляторы','/#checks':'Проверки и статусы','/#gov':'Госреестры','/#ref':'Справочники','/#text':'Текст и язык','/#finance':'Финансы и рынки','/#islam':'Ислам','/#docs':'Документы (PDF)','/#info':'Инфо-панель','/#ai':'ИИ-инструменты','/#travel':'Путешествия','/#sport':'Спорт'};
+const esc2=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>Number(n||0).toLocaleString('ru-RU');
+const key=new URLSearchParams(location.search).get('key');
+function list(rows,label,valKey='views'){
+  if(!rows.length) return '<p style="color:var(--muted)">Пока нет данных</p>';
+  const max=Math.max(...rows.map(r=>r[valKey]));
+  return '<table>'+rows.map(r=>`<tr><td>${esc2(label(r))}<div class="line"><i style="width:${Math.max(2,r[valKey]/max*100)}%"></i></div></td><td class="n">${fmt(r[valKey])}</td></tr>`).join('')+'</table>';
+}
+async function load(days){
+  const out=document.getElementById('sOut');
+  out.innerHTML='<div class="msg info">Загружаю…</div>';
+  let d;
+  try{ const r=await fetch('/admin/stats?days='+days,{credentials:'same-origin'}); d=await r.json(); }catch(e){ d={error:'net'}; }
+  if(d.error==='not_connected'){ out.innerHTML='<div class="msg info"><b>База статистики ещё не подключена.</b><br>Cloudflare → Storage &amp; Databases → D1 → Create database «toolo-stats». Затем Workers &amp; Pages → toolo-kz → Settings → Bindings → Add → D1 database, имя переменной <b>STATS</b>, база toolo-stats. После этого сделайте любой новый деплой (или попросите меня).</div>'; return; }
+  if(d.error==='forbidden'){ out.innerHTML='<div class="msg info">Нужен ключ доступа: откройте страницу по ссылке с ?key=…</div>'; return; }
+  if(d.error){ out.innerHTML='<div class="msg info">Не удалось загрузить статистику. Обновите страницу.</div>'; return; }
+  const max=Math.max(1,...d.series.map(s=>s.views));
+  const avg=d.series.length?Math.round(d.total.views/d.series.length):0;
+  const SE=['Google','Яндекс','Bing','DuckDuckGo','Mail.ru'], seRows=(d.sources||[]).filter(r=>SE.includes(r.src)), se=seRows.reduce((a,r)=>a+(+r.views||0),0);
+  out.innerHTML=`<div class="kpi"><div><span>Просмотры</span><b>${fmt(d.total.views)}</b></div><div><span>Посетители</span><b>${fmt(d.total.visitors)}</b></div><div><span>Просмотров в день</span><b>${fmt(avg)}</b></div><div><span>Из поисковиков</span><b>${fmt(se)}</b><small style="display:block;color:var(--muted);font-size:12px">${d.total.views?Math.round(se/d.total.views*100):0}% всех просмотров</small></div><div><span>Страниц на посетителя</span><b>${d.total.visitors?(d.total.views/d.total.visitors).toFixed(1).replace('.',','):'—'}</b></div></div>
+   <div class="box"><h2>По дням</h2><div class="chart">${d.series.map(s=>`<div class="bar" title="${s.day}: ${s.views} просмотров, ${s.visitors} посетителей"><small>${s.views}</small><i style="height:${s.views/max*100}%"></i><small>${s.day.slice(8)}.${s.day.slice(5,7)}</small></div>`).join('')||'<p style="color:var(--muted)">Пока нет данных</p>'}</div></div>
+   <div class="grid">
+     <div class="box"><h2>Страницы</h2>${list(d.pages,r=>NAMES[r.path]||r.path)}</div>
+     <div class="box"><h2>Откуда пришли</h2>${list(d.sources,r=>r.src)}</div>
+     <div class="box"><h2>Поисковики</h2>${seRows.length?list(seRows,r=>r.src):'<p style="color:var(--muted)">Пока нет переходов из Google, Яндекса и Bing — сайт ещё индексируется.</p>'}</div>
+     <div class="box"><h2>Города и страны</h2>${list(d.geo,r=>(r.city&&r.city!=='—'?r.city+', ':'')+r.country)}</div>
+     <div class="box"><h2>Устройства</h2>${list(d.devices,r=>r.dev)}</div>
+   </div>`;
+  document.getElementById('ideas').innerHTML=((d.ideas||[]).length?'<table>'+d.ideas.map(r=>`<tr><td><b>${esc2(r.text)}</b><div style="color:var(--muted);font-size:12px">${esc2(r.ts)} · ${esc2(r.lang)} · ${esc2(NAMES[r.page]||r.page)}</div></td></tr>`).join('')+'</table>':'<p style="color:var(--muted)">Пока нет предложений</p>');
+}
+document.getElementById('per').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#per button').forEach(x=>x.classList.toggle('on',x===b));load(+b.dataset.d);});
+(function(){const b=document.getElementById('nohit');const on=()=>{try{return localStorage.getItem('toolo_nohit')==='1'}catch(e){return false}};const t=()=>b.textContent=on()?'✓ Мои заходы с этого устройства не считаются (отменить)':'Не считать мои заходы с этого устройства';t();b.onclick=()=>{try{on()?localStorage.removeItem('toolo_nohit'):localStorage.setItem('toolo_nohit','1')}catch(e){}t();};})();
+document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.sec').forEach(s=>s.hidden=s.dataset.s!==b.dataset.t);try{history.replaceState(null,'','#'+b.dataset.t)}catch(e){}});
 </script>
 </body>
 </html>
