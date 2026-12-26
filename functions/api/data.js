@@ -255,14 +255,24 @@ const SOURCES = {
   sportnews: { ttl: 900, run: u => sportnews(u.searchParams.get('debug')) },
   weather: { ttl: 900, run: u => weather(u.searchParams.get('lat'), u.searchParams.get('lon')) },
   tv: { ttl: 600, run: u => tv(u.searchParams.get('c')) },
+  // главная: погода в Астане и курсы одним запросом вместо двух
+  home: { ttl: 600, run: async () => { const [w, n] = await Promise.allSettled([weather('51.1605', '71.4704'), nbk()]); return { weather: w.status === 'fulfilled' ? w.value : null, nbk: n.status === 'fulfilled' ? n.value : null }; } },
   post: { ttl: 300, run: u => post((u.searchParams.get('t') || '').toUpperCase().replace(/\s/g, '')) }
 };
 
-export async function onRequestGet({ request, env }) {
+export async function onRequestGet({ request, env, waitUntil }) {
   const url = new URL(request.url);
   const s = SOURCES[url.searchParams.get('s')];
   if (!s) return json({ error: 'unknown_source' }, 0, 400);
-  try { return json(await s.run(url, env), s.ttl); }
+  // готовый ответ хранится в кэше Cloudflare: повторный запрос не ходит к источникам и почти не тратит время
+  const cache = typeof caches !== 'undefined' && !url.searchParams.get('debug') ? caches.default : null;
+  const key = new Request(url.toString(), { method: 'GET' });
+  if (cache) { try { const hit = await cache.match(key); if (hit) return hit; } catch (e) { /* без кэша */ } }
+  try {
+    const res = json(await s.run(url, env), s.ttl);
+    if (cache && s.ttl) { try { const put = cache.put(key, res.clone()); if (waitUntil) waitUntil(put); else await put; } catch (e) { /* без кэша */ } }
+    return res;
+  }
   catch (e) { return json({ error: 'upstream', message: String(e.message || e) }, 0, 502); }
 }
 export async function onRequestOptions() { return new Response(null, { headers: HDR }); }

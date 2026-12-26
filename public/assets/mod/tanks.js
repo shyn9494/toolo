@@ -19,7 +19,7 @@
   // кольцо стен вокруг юрты (в полуклетках)
   const RING = []; for (let i = 11; i <= 14; i++) for (let j = 23; j <= 25; j++) if (!(i >= 12 && i <= 13 && j >= 24)) RING.push([i, j]);
   T.tanks = async function (c) {
-    if (!T.GM) await T.load('/assets/mod/games.js?v=16');
+    if (!T.GM) await T.load('/assets/mod/games.js?v=17');
     const { L, best, shell, KEYS } = T.GM; c.innerHTML = ''; const pane = document.createElement('div'); c.appendChild(pane); T.css('/assets/mod/mod.css');
     const box = shell(pane, L({ ru: '🛡️ Танчики', kk: '🛡️ Танкілер', en: '🛡️ Tanks' }), `
       <div class="gm-top"><div class="gm-sc"><div><small>${L({ ru: 'Очки', kk: 'Ұпай', en: 'Score' })}</small><b data-s>0</b></div><div><small>${L({ ru: 'Рекорд', kk: 'Рекорд', en: 'Best' })}</small><b data-b>${best('tanks')}</b></div></div>

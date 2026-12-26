@@ -252,7 +252,7 @@
   };
 
   T.arcade = async function (c, sub, opts = {}) {
-    if (!T.GM) await T.load('/assets/mod/games.js?v=16');
+    if (!T.GM) await T.load('/assets/mod/games.js?v=17');
     c.innerHTML = ''; const pane = document.createElement('div'); c.appendChild(pane);
     T.css('/assets/mod/mod.css'); (TOOL[opts.only] || TOOL.mines)(pane, T.GM);
   };

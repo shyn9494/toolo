@@ -131,7 +131,7 @@
 <link rel="stylesheet" href="/assets/home.css?v=3">
 <script src="/assets/i18n.js?v=14"></script>
 <script>window.TOOLO_HUB=true</script>
-<script src="/assets/hit.js?v=11"></script>
+<script src="/assets/hit.js?v=12"></script>
 </head>
 <body class="hub">
 <aside id="side">
@@ -485,13 +485,14 @@ async function loadHome(){
   const WI=c=>c==null?'⛅':c===0?'☀️':c<=2?'🌤️':c===3?'☁️':c<=48?'🌫️':c<=67?'🌧️':c<=77?'🌨️':c<=82?'🌦️':c<=86?'🌨️':'⛈️';
   const WD={ru:c=>c===0?'Ясно':c<=3?'Облачно':c<=48?'Туман':c<=67?'Дождь':c<=77?'Снег':c<=82?'Ливень':c<=86?'Снегопад':'Гроза',kk:c=>c===0?'Ашық':c<=3?'Бұлтты':c<=48?'Тұман':c<=67?'Жаңбыр':c<=77?'Қар':c<=82?'Нөсер':c<=86?'Қар жауады':'Найзағай',en:c=>c===0?'Clear':c<=3?'Cloudy':c<=48?'Fog':c<=67?'Rain':c<=77?'Snow':c<=82?'Showers':c<=86?'Snowfall':'Storm'}[L];
   const kick=$('#hbKick');
-  getJSON(`/api/data?s=weather&lat=${ASTANA.lat}&lon=${ASTANA.lon}`,12000).then(w=>{
+  const HOME=getJSON('/api/data?s=home',12000);
+  HOME.then(h=>h&&h.weather).then(w=>{
     if(!w||!isFinite(w.temp))return set('hbWT','—');
     const t=(w.temp>0?'+':'')+Math.round(w.temp)+'°';
     set('hbWI',WI(w.code)); set('hbWT',t); set('hbWD',(w.code!=null?WD(w.code)+'<br>':'')+(isFinite(w.wind)?Math.round(w.wind)+' '+({ru:'м/с',kk:'м/с',en:'m/s'}[L]):''));
     if(kick)kick.innerHTML+=' · '+({ru:'Астана',kk:'Астана',en:'Astana'}[L])+' '+t;
   });
-  getJSON('/api/data?s=nbk',12000).then(nbk=>{
+  HOME.then(h=>h&&h.nbk).then(nbk=>{
     if(!nbk||!nbk.rates)return;
     const R={}; nbk.rates.forEach(r=>R[r.code]=r);
     const fl={USD:'🇺🇸',EUR:'🇪🇺',RUB:'🇷🇺',CNY:'🇨🇳'};

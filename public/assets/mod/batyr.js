@@ -44,7 +44,7 @@
       '##########  #########  ##########  #######  ######################  ######  ######################  ############################  '] }
   ];
   T.batyr = async function (c) {
-    if (!T.GM) await T.load('/assets/mod/games.js?v=16');
+    if (!T.GM) await T.load('/assets/mod/games.js?v=17');
     const { L, best, shell } = T.GM; c.innerHTML = ''; const pane = document.createElement('div'); c.appendChild(pane); T.css('/assets/mod/mod.css');
     const box = shell(pane, L({ ru: '🏇 Батыр', kk: '🏇 Батыр', en: '🏇 Batyr' }), `
       <div class="gm-cv" style="background:#000"><canvas width="${VW}" height="${VH}" style="width:100%;display:block"></canvas>

@@ -39,20 +39,29 @@ export async function onRequestPost({ request, env }) {
   let body = {};
   try { body = JSON.parse(await request.text() || '{}'); } catch (e) { return ok; }
   const url = new URL(request.url);
-  let path = String(body.p || '/').split('?')[0].slice(0, 120);
-  if (!/^\/[\w\-./#а-яё]*$/i.test(path)) path = '/';
+  const norm = v => { let p = String(v || '/').split('?')[0].slice(0, 120); return /^\/[\w\-./#а-яё]*$/i.test(p) ? p : '/'; };
   const cf = request.cf || {};
-  const day = new Date(Date.now() + 5 * 3600e3).toISOString().slice(0, 10); // день по времени Казахстана
-  const src = body.r === undefined ? 'Внутри сайта' : source(String(body.r || ''), url.hostname);
+  const KZ = 5 * 3600e3, now = Date.now();
+  const dayOf = t => new Date((isFinite(t) && t <= now + 6e4 && t > now - 3 * 864e5 ? t : now) + KZ).toISOString().slice(0, 10); // день по времени Казахстана
+  // пачка просмотров { q: [{p, t}] } или старый формат { p }
+  const list = Array.isArray(body.q) ? body.q.slice(-20).map(x => ({ p: norm(x && x.p), day: dayOf(Number(x && x.t)) })) : [{ p: norm(body.p), day: dayOf(now) }];
+  if (!list.length) return ok;
   const ip = request.headers.get('cf-connecting-ip') || '';
-  const h = await sha(day + '|' + ip + '|' + ua + '|' + (env.STATS_SALT || 'toolo-salt'));
+  const country = cf.country || '—', city = (cf.city || '—').slice(0, 60), dev = device(ua);
+  const firstSrc = body.r === undefined ? 'Внутри сайта' : source(String(body.r || ''), url.hostname);
+  const agg = new Map();
+  list.forEach((x, i) => { const src = i === list.length - 1 ? firstSrc : 'Внутри сайта', k = x.day + '\u0001' + x.p + '\u0001' + src; agg.set(k, (agg.get(k) || 0) + 1); });
+  const days = [...new Set(list.map(x => x.day))];
   try {
     await schema(db);
-    await db.batch([
-      db.prepare('INSERT INTO hits (day, path, src, country, city, dev, n) VALUES (?1, ?2, ?3, ?4, ?5, ?6, 1) ON CONFLICT (day, path, src, country, city, dev) DO UPDATE SET n = n + 1')
-        .bind(day, path, src, cf.country || '—', (cf.city || '—').slice(0, 60), device(ua)),
-      db.prepare('INSERT OR IGNORE INTO visitors (day, h) VALUES (?1, ?2)').bind(day, h)
-    ]);
+    const st = [];
+    for (const [k, n] of agg) {
+      const [day, path, src] = k.split('\u0001');
+      st.push(db.prepare('INSERT INTO hits (day, path, src, country, city, dev, n) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7) ON CONFLICT (day, path, src, country, city, dev) DO UPDATE SET n = n + ?7')
+        .bind(day, path, src, country, city, dev, n));
+    }
+    for (const day of days) st.push(db.prepare('INSERT OR IGNORE INTO visitors (day, h) VALUES (?1, ?2)').bind(day, await sha(day + '|' + ip + '|' + ua + '|' + (env.STATS_SALT || 'toolo-salt'))));
+    await db.batch(st);
   } catch (e) { /* счётчик никогда не ломает сайт */ }
   return ok;
 }

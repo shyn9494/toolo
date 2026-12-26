@@ -24,14 +24,26 @@
   try { if (!/^\/(admin|statistika)(\/|$)/.test(location.pathname)) { var hm = 'open'; try { hm = localStorage.getItem('toolo_nav') || 'open'; } catch (e) {} var H = document.documentElement; if (matchMedia('(min-width: 1180px)').matches) H.classList.add('tn-on'); if (hm === 'mini') H.classList.add('tn-mini'); } } catch (e) {}
   try { var nv = document.createElement('script'); nv.src = '/assets/nav.js?v=5'; document.head.appendChild(nv); } catch (e) {}
   if (navigator.webdriver) return;
+  // Просмотры копятся в браузере и уходят пачкой: первый просмотр за визит — сразу, остальные по 4 штуки
+  // или через 10 минут. Так счётчик тратит в разы меньше запросов к бесплатному лимиту Cloudflare.
   var first = true;
+  function send(d) {
+    var s = JSON.stringify(d);
+    if (navigator.sendBeacon && navigator.sendBeacon('/api/hit', new Blob([s], { type: 'application/json' }))) return;
+    fetch('/api/hit', { method: 'POST', body: s, keepalive: true }).catch(function () {});
+  }
   window.tooloHit = function (path) {
     try {
-      var d = { p: path || location.pathname };
-      if (first) { d.r = document.referrer || ''; first = false; }
-      var s = JSON.stringify(d);
-      if (navigator.sendBeacon) navigator.sendBeacon('/api/hit', new Blob([s], { type: 'application/json' }));
-      else fetch('/api/hit', { method: 'POST', body: s, keepalive: true });
+      var p = path || location.pathname, now = Date.now(), q = [], ss = null;
+      try { q = JSON.parse(localStorage.getItem('toolo_hq') || '[]'); if (!Array.isArray(q)) q = []; } catch (e) { q = []; }
+      try { ss = sessionStorage.getItem('toolo_hs'); sessionStorage.setItem('toolo_hs', '1'); } catch (e) {}
+      q.push({ p: p, t: now });
+      var d = { q: q.slice(-20) };
+      if (first && !ss) { d.r = document.referrer || ''; }
+      var flush = (first && !ss) || q.length >= 4 || now - q[0].t > 600000;
+      first = false;
+      if (flush) { send(d); q = []; }
+      try { localStorage.setItem('toolo_hq', JSON.stringify(q.slice(-20))); } catch (e) { if (!flush) send(d); }
     } catch (e) {}
   };
   if (!window.TOOLO_HUB) window.tooloHit();

@@ -175,6 +175,9 @@
       const el = lb.el(box); el.dataset.key = key; if (!el.dataset.tab) el.dataset.tab = 'all';
       if (!el.querySelector('[data-list]')) el.innerHTML = `<div class="gm-lb-h"><b>🏆 ${L({ ru: 'Таблица рекордов', kk: 'Рекордтар кестесі', en: 'Leaderboard' })}</b><div class="tm-chips"><button type="button" data-tab="all" class="on">${L({ ru: 'Всё время', kk: 'Барлық уақыт', en: 'All time' })}</button><button type="button" data-tab="today">${L({ ru: 'Сегодня', kk: 'Бүгін', en: 'Today' })}</button></div></div><div data-form></div><ol data-list class="gm-lb-l"><li class="gm-lb-e">…</li></ol>`;
       el.onclick = e => { const t = e.target.closest('[data-tab]'); if (!t) return; el.dataset.tab = t.dataset.tab; T.qa('[data-tab]', el).forEach(x => x.classList.toggle('on', x === t)); lb.render(el); };
+      // таблица грузится, только когда до неё долистали: меньше запросов к бесплатному лимиту
+      if (!mine && !el._seen && 'IntersectionObserver' in window) await new Promise(res => { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); res(); } }, { rootMargin: '150px' }); io.observe(el); });
+      el._seen = true;
       try { const r = await fetch('/api/scores?g=' + encodeURIComponent(key)); el._d = await r.json(); } catch (e) { el._d = { all: [], today: [] }; }
       if (mine) el._mine = mine; lb.render(el);
     },
