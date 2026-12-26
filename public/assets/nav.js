@@ -68,6 +68,23 @@
     (mq.addEventListener ? mq.addEventListener('change', function () { setMode(mode); close(); }) : mq.addListener(function () { setMode(mode); }));
     if (!mq.matches) nav.querySelector('[data-x]').textContent = '✕';
     mq.addEventListener && mq.addEventListener('change', function () { nav.querySelector('[data-x]').textContent = mq.matches ? '«' : '✕'; });
+    // установка сайта как приложения: Android/компьютер — системное окно, iPhone — подсказка
+    var standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    if (!standalone) {
+      var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var f = nav.querySelector('[data-f]');
+      f.insertAdjacentHTML('afterbegin', '<button type="button" data-inst style="all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;padding:9px 10px;margin:0 0 10px;border-radius:11px;background:color-mix(in srgb,#00afca 14%,transparent);color:var(--ink,#0f2430);font-weight:800;font-size:13.5px">📲 <span>Установить приложение</span></button><div data-ih hidden style="font-size:12.5px;line-height:1.45;margin:-4px 0 10px;color:var(--ink,#0f2430)"></div>');
+      var deferred = null;
+      window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; });
+      window.addEventListener('appinstalled', function () { var b = f.querySelector('[data-inst]'); if (b) b.remove(); });
+      f.querySelector('[data-inst]').onclick = function () {
+        var h = f.querySelector('[data-ih]');
+        if (deferred) { deferred.prompt(); deferred.userChoice.then(function () { deferred = null; }); return; }
+        h.hidden = !h.hidden;
+        var lg = (P.match(/^\/(kk|en)(\/|$)/) || [])[1] || 'ru', TX = { ru: ['На iPhone: откройте сайт в Safari, нажмите <b>«Поделиться»</b> ⬆️ внизу экрана и выберите <b>«На экран Домой»</b>.', 'Откройте меню браузера ⋮ и выберите <b>«Установить приложение»</b> или <b>«Добавить на главный экран»</b>.'], kk: ['iPhone-да: сайтты Safari-де ашып, экранның төменгі жағындағы <b>«Бөлісу»</b> ⬆️ батырмасын басып, <b>«Басты экранға»</b> таңдаңыз.', 'Браузер мәзірін ⋮ ашып, <b>«Қосымшаны орнату»</b> не <b>«Басты экранға қосу»</b> таңдаңыз.'], en: ['On iPhone: open the site in Safari, tap <b>Share</b> ⬆️ at the bottom and choose <b>Add to Home Screen</b>.', 'Open the browser menu ⋮ and choose <b>Install app</b> or <b>Add to Home screen</b>.'] }[lg];
+        h.setAttribute('data-notr', ''); h.innerHTML = ios ? TX[0] : TX[1];
+      };
+    }
     var R = window.TOOLO_RATES, y = R && R.cur && R.years && R.years[R.cur()];
     if (y) nav.querySelector('[data-f]').insertAdjacentHTML('afterbegin', '<div class="tn-kv"><span>МРП ' + R.cur() + '</span><b>' + y.mrp.toLocaleString('ru-RU') + ' ₸</b></div><div class="tn-kv" style="margin-bottom:8px"><span>МЗП ' + R.cur() + '</span><b>' + y.mzp.toLocaleString('ru-RU') + ' ₸</b></div>');
     if (typeof TOOLO_TOOLS !== 'undefined') fill(nav); else { var s = D.createElement('script'); s.src = '/assets/catalog.js?v=2'; s.onload = function () { fill(nav); }; D.head.appendChild(s); }
